@@ -1,0 +1,178 @@
+WEBVTT
+
+1
+00:00:00.285 --> 00:00:04.089
+Meet ElfOS: less admin, more Christmas.
+
+2
+00:00:04.430 --> 00:00:10.298
+We built this North Pole workspace with
+OpenCode, powered by GPT-6.1
+
+3
+00:00:10.298 --> 00:00:10.773
+Sol.
+
+4
+00:00:11.101 --> 00:00:14.642
+React, TypeScript, and Vite bring it to
+the browser.
+
+5
+00:00:14.983 --> 00:00:17.944
+Vitest and Playwright check the workflows.
+
+6
+00:00:22.285 --> 00:00:23.444
+Prefer less motion?
+
+7
+00:00:23.798 --> 00:00:25.589
+The hero becomes a static sleigh.
+
+8
+00:00:25.930 --> 00:00:30.956
+Switching motion back on never replays its
+single arrival flight and golden
+
+9
+00:00:30.956 --> 00:00:31.549
+trail.
+
+10
+00:00:31.891 --> 00:00:37.325
+Below, the dashboard brings toy production
+progress, wish metrics, a sleigh
+
+11
+00:00:37.325 --> 00:00:41.984
+plan, and clear daily priorities into one
+calm workshop overview.
+
+12
+00:00:43.285 --> 00:00:46.694
+The task checklist turns that overview
+into action.
+
+13
+00:00:47.035 --> 00:00:51.799
+I can mark a priority task complete and
+see its state change immediately.
+
+14
+00:00:52.141 --> 00:00:57.009
+That small interaction keeps everyday
+coordination visible, without another
+
+15
+00:00:57.009 --> 00:00:59.155
+meeting or a separate to-do app.
+
+16
+00:01:00.285 --> 00:01:01.602
+Now into the workshop.
+
+17
+00:01:01.969 --> 00:01:06.707
+Batches are organized into Queued,
+Crafting, Quality, and Ready.
+
+18
+00:01:07.048 --> 00:01:12.102
+I can switch between a visual board and a
+compact list, then use search and filters
+
+19
+00:01:12.206 --> 00:01:14.326
+to focus on the work that matters.
+
+20
+00:01:14.680 --> 00:01:18.247
+This is a functional module, not just a
+presentation screen.
+
+21
+00:01:23.285 --> 00:01:24.549
+Let's create a new batch.
+
+22
+00:01:24.891 --> 00:01:27.392
+I enter the required details and submit.
+
+23
+00:01:27.746 --> 00:01:30.707
+The batch appears in the queue, ready for
+the next step.
+
+24
+00:01:31.062 --> 00:01:36.101
+The workflow makes the next action obvious
+and keeps the form short, so an elf can
+
+25
+00:01:36.101 --> 00:01:39.063
+return to making toys instead of managing
+software.
+
+26
+00:01:47.272 --> 00:01:49.694
+Opening the batch reveals its details.
+
+27
+00:01:50.035 --> 00:01:55.536
+I advance it through crafting and quality
+to ready, watching the status change.
+
+28
+00:01:55.891 --> 00:02:00.720
+These edits are saved locally in this
+browser, so a reload preserves the work.
+
+29
+00:02:01.048 --> 00:02:04.313
+There is no account or backend pretending
+to be live.
+
+30
+00:02:10.254 --> 00:02:14.531
+On a narrow screen, the same experience
+adapts for quick checks around the
+
+31
+00:02:14.531 --> 00:02:15.174
+workshop.
+
+32
+00:02:15.474 --> 00:02:19.984
+Clear labels, readable contrast, and
+keyboard-friendly controls guide the
+
+33
+00:02:19.984 --> 00:02:20.517
+design.
+
+34
+00:02:20.854 --> 00:02:22.932
+The prototype uses demonstration data;
+
+35
+00:02:23.330 --> 00:02:27.981
+sleigh planning is illustrative, not live
+routing or a delivery promise.
+
+36
+00:02:29.272 --> 00:02:34.497
+ElfOS connects the overview to real
+actions, while keeping the North Pole warm
+
+37
+00:02:34.680 --> 00:02:35.299
+and human.
+
+38
+00:02:35.654 --> 00:02:36.418
+Less admin.
+
+39
+00:02:36.772 --> 00:02:37.681
+More Christmas.
