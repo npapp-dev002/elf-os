@@ -17,7 +17,7 @@ Local checks and public GitHub Pages deployment were verified on November 30, 20
 | Dependency audit | Zero reported vulnerabilities |
 | Pitch rehearsal and capture | All 13 real UI and animation checkpoints passed |
 | Narrated video | Fresh Andrew export: 160 seconds, H.264/AAC, 39 word-aligned caption cues, full decoding passed, zero recording errors |
-| GitHub Pages | Deployed publicly; successful Pages build and unauthenticated hosted verification |
+| GitHub Pages | Refreshed from `9b2f891`; successful Pages deployment and unauthenticated site/hero verification |
 
 ## Browser coverage
 
@@ -48,6 +48,7 @@ The reliability suite covers blocked storage, corrupted/legacy data, quota recov
 - Production result: `artifacts/production-check.json`.
 - Latest video timing/interactions: `artifacts/pitch-andrew-animated-report.json`; automated review: `artifacts/pitch-andrew-animated-review.json`.
 - Public-site verification: `artifacts/hosted-check.json` and `docs/github-pages.md`.
+- Deployed animation verification: `artifacts/hosted-hero-check.json`.
 
 The Firefox 159/macOS native reflection crash was isolated and handled with a narrowly gated test-only compatibility path. Full document scope, rules, contrast checks, and negative controls remain intact; no production application behavior was changed for it. See `docs/accessibility.md`.
 

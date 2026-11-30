@@ -33,6 +33,20 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 
 ## Verified publication
 
+### Latest tested release — sleigh arrival
+
+- Source commit: `9b2f891a9f2ec375fd86aef99efd3d087e6dc82f`.
+- Static `gh-pages` commit: `f5c45e2fb4c5918be97f8adb5a909600eebf0bf1`.
+- [Successful Pages deployment](https://github.com/npapp-dev002/elf-os/actions/runs/46443658825).
+- `npm run test:all`: 836 passed, zero failed, six expected skips.
+- Public-site verification passed again without authentication, including all five pages and the production workflow.
+- A separate fresh-browser check confirmed the deployed one-shot sleigh, correct `/elf-os/` artwork URL, no replay after navigation, and static reduced-motion alternative with no trail.
+- The flow-diagram study is committed in the repository but is not installed in the production Workshop or included in this Pages build.
+
+Latest local evidence: `artifacts/hosted-check.json`, `artifacts/hosted-hero-check.json`, and `artifacts/pages-publication-latest.json`. The regenerated Andrew video remains a local deliverable, not a published video URL.
+
+### Initial publication
+
 - Source commit: `7984c6f7ef7fdc6b958b5dea43ee72b6fb325cdb`.
 - Static `gh-pages` commit: `cad2adf971132edaaa21e7fc762df8ad2ce4d4ef`.
 - [Successful Pages build/deployment](https://github.com/npapp-dev002/elf-os/actions/runs/46421739133).

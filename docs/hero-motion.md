@@ -24,3 +24,7 @@ The artwork URL uses `assetUrl`, so local `/` and GitHub Pages `/elf-os/` hostin
 All 45 dedicated tests passed across Chromium, Firefox, WebKit, and the two mobile projects. They cover finite motion, no replay, reload, initial/dynamic reduced motion, crop dimensions, pointer safety, and responsive layout. The full application and isolated workshop-flow matrix are included in `npm run test:all` before committing and publishing.
 
 The updated pitch uses the user’s existing **Microsoft Andrew Multilingual Neural** voice and fresh UI footage. Its narration and capture show the flight, the static fallback, and the no-replay behavior; it must pass export, caption, duration, and audio checks before it replaces any earlier deliverable. Earlier videos are preserved.
+
+## Published release
+
+The tested motion is live at https://npapp-dev002.github.io/elf-os/ from source commit `9b2f891`. A fresh unauthenticated browser verified one flight, the project-subpath artwork, no return-navigation replay, and the static reduced-motion alternative. The new 160-second Andrew export passed all 13 capture checkpoints and full media/caption checks; it is saved at `artifacts/elfos-pitch-andrew-animated.mp4`. No earlier video was overwritten, and the video itself has not been published.
