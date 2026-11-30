@@ -1,18 +1,18 @@
 # ElfOS video pitch
 
-**Target:** 2:40 total, including introduction and closing. **Maximum:** strictly under 3:00. The narration below contains 318 spoken words; rehearse at about 120 words per minute and use the timestamps as editing targets.
+**Target:** 2:40 total, including introduction and closing. **Maximum:** strictly under 3:00. The narration below contains 307 spoken words, including a 33-word introduction. Preserve the eight chapter timings as editing targets.
 
-The eight paragraphs match the canonical [`scripts/pitch-narration.txt`](../scripts/pitch-narration.txt). Timed subtitles are in [`scripts/pitch-captions.srt`](../scripts/pitch-captions.srt); keep these sources and the narration below synchronized.
+The eight paragraphs match the canonical [`scripts/pitch-narration.txt`](../scripts/pitch-narration.txt). [`scripts/pitch-captions.srt`](../scripts/pitch-captions.srt) contains source timing estimates; the final Andrew captions are generated from actual speech word boundaries. Keep the source text and the narration below synchronized. See [`video-production.md`](video-production.md) for generation and verification details.
 
 ## Timed narration
 
 ### 0:00–0:22 · Product and AI-tools introduction
 
-Meet ElfOS: less admin, more Christmas. OpenCode, powered by GPT-6.1 Sol, coordinated parallel coding agents. React, TypeScript, and Vite bring it to the browser. Vitest and Playwright check the workflows. AI accelerated development; our product direction stayed focused on clarity, usefulness, and Christmas character.
+Meet ElfOS: less admin, more Christmas. We built this North Pole workspace with OpenCode, powered by GPT-6.1 Sol. React, TypeScript, and Vite bring it to the browser. Vitest and Playwright check the workflows.
 
-### 0:22–0:43 · Dashboard
+### 0:22–0:43 · Reduced motion and dashboard
 
-The dashboard gives Santa and the head elves a calm starting point: a personal greeting, a workshop scene, useful metrics, production progress, a sleigh plan, and a short briefing. Evergreen, cream, mint, and gold make it feel like a workshop, not a spreadsheet.
+Prefer less motion? The hero becomes a static sleigh. Switching motion back on never replays its single arrival flight and golden trail. Below, the dashboard brings toy production progress, wish metrics, a sleigh plan, and clear daily priorities into one calm workshop overview.
 
 ### 0:43–1:00 · Complete a task
 
@@ -42,37 +42,52 @@ ElfOS connects the overview to real actions, while keeping the North Pole warm a
 
 | Time | Show and do |
 | --- | --- |
-| 0:00–0:22 | Start on the dashboard. Add a simple title overlay: **ElfOS — Less admin. More Christmas.** Credit **OpenCode + GPT-6.1 Sol** and show the React/TypeScript/Vite and Vitest/Playwright stack. The automated recorder also identifies its synthetic voice. |
-| 0:22–0:43 | Hold the desktop overview, then move slowly toward the metrics, production glimpse, route plan, and briefing. Avoid frantic scrolling. |
+| 0:00–0:22 | Begin on the actual production dashboard while the single 4.8-second ArrivalSleigh flight is active. Show its short golden trail and completion; do not restart it for the shot. Credit **OpenCode + GPT-6.1 Sol**, the React/TypeScript/Vite and Vitest/Playwright stack, and **Microsoft Andrew (Neural)**. |
+| 0:22–0:43 | At **0:23**, enable the browser's real reduced-motion preference and hold the static sleigh/no moving trail through **0:27**. Restore motion without replay; hold briefly until **0:29**, then move to overview metrics, production progress, route plan, and briefing. Close the briefing before continuing. |
 | 0:43–1:00 | Show the checklist clearly and complete one unfinished task. Pause so its changed state is visible. |
 | 1:00–1:23 | Open the workshop. Show the board, switch to list, apply a search or filter with a matching result, then clear it. |
 | 1:23–1:47 | Open the batch-creation form. Enter valid details, submit, and show the new queued batch. The automated recorder creates “Aurora music box.” |
 | 1:47–2:10 | Inspect that batch and advance it through the three transitions to Ready. Close the dialog and reload once to demonstrate persistence. |
-| 2:10–2:29 | Show the app in a real 390-pixel viewport, using a narrow browser window or the recorder's framed mobile view. Show readable navigation and open a workshop action; keep developer tools out of the shot. |
-| 2:29–2:40 | Return to the dashboard or a clean brand frame. End on the tagline without adding a long outro. |
+| 2:10–2:29 | Show the app in a real 390 × 844 viewport inside the recorder's phone frame. Show readable navigation and the saved batch detail. Use the static motion preference for this new document so the arrival does not repeat. |
+| 2:29–2:40 | Return to the dashboard with the static motion preference, or a clean brand frame. End on the tagline without repeating the arrival or adding a long outro. |
+
+**Scope guardrail:** the Flow/PromiseThread diagram is a separate local design study, not an integrated or deployed production feature. Keep it out of this pitch and recording.
 
 ## Record and export
 
 ### Automated local recording
 
-With project dependencies installed, run:
+The selected voice is **Microsoft Andrew (Neural)**, exactly **`en-US-AndrewMultilingualNeural`**. Use the existing isolated **edge-tts 7.4.1** environment; do not substitute Samantha or another voice. Set `PITCH_PYTHON` to the retained interpreter documented in [`video-production.md`](video-production.md), which also covers Chrome/Chromium and full FFmpeg prerequisites.
+
+After the complete project test pipeline passes, check the prerequisites and real UI before the requested full recording:
 
 ```sh
+# Offline narration prerequisite check; sends no text to Microsoft.
+"$PITCH_PYTHON" scripts/generate-andrew-narration.py --check
+
+# Short real-UI preflight, without narration or timed chapter holds.
+npm run pitch:record -- --fast
+
+# Full refreshed capture and Andrew generation, only when requested.
 npm run pitch:record
 ```
 
-The recorder captures the actual local interface, follows the eight-chapter timeline, and uses the canonical narration and captions above. It requires Chrome/Chromium, macOS `say` for synthetic narration, and FFmpeg for the final encode. A successful full run exports a **local narrated MP4** at `artifacts/pitch-*/elfos-pitch.mp4`, targeting 160 seconds, with a recording report in the same printed run directory.
+Full narration generation sends the public canonical script to Microsoft Edge online Read Aloud through the unofficial `edge-tts 7.4.1` client, using the user's approved Andrew voice. This is a video-production workflow, not an app integration. The helper fits all eight spoken chapters to their existing timings and creates word-aligned captions; it does not reuse the old footage or switch voices on failure.
 
-Review the report and watch the whole exported file before using it. A `--check` diagnostic run or a silent fallback is **not** the finished narrated pitch. Running the recorder does not deploy the prototype, upload the video, generate a public URL, or send the submission email; publishing remains a separate step.
+The recorder captures fresh production UI at **1440 × 1000**, including the actual arrival, static fallback, no-replay check, and workshop/mobile journey. A complete successful preflight has **13 UI checkpoints**. A successful full export writes a **local narrated H.264/AAC MP4**, targeting 160 seconds, to `artifacts/pitch-andrew-animated-<timestamp>-<unique>/elfos-pitch-andrew-animated.mp4`, with its SRT and recording/generation reports in the same fresh run directory. Previous videos remain preserved.
+
+**Current status:** the refreshed Andrew animated video is generated at `artifacts/elfos-pitch-andrew-animated.mp4`, with its `.srt` sidecar. The 160-second export passed all 13 checkpoints, full decoding, audio-level checks, and word-aligned caption validation. Review the reports and watch/listen to the whole exported file before publishing it. Earlier exports are preserved. Running the recorder itself does not upload the video, generate a public video URL, or send email.
 
 ### Manual recording and export
+
+If assembling the video manually, retain the approved Andrew narration generated by the workflow in [`video-production.md`](video-production.md), the canonical text, and all eight chapter timings.
 
 1. Finish the implementation and check the actual controls against this script. Adjust any wording that the final interface does not support; never narrate nonexistent functionality.
 2. Prefer recording the final deployed prototype. For a local rehearsal, install dependencies with `npm install` and start Vite with `npm run dev`.
 3. Use a fresh browser profile for predictable demonstration data. Do not erase unrelated browser storage. Rehearse the batch name, required fields, filters, and three stage transitions before recording.
-4. Capture a clean browser window with a screen recorder such as the operating system's recorder or OBS. Aim for readable desktop framing, a quiet microphone, and deliberate pointer movement. Record the mobile segment separately if resizing interrupts the flow.
+4. Capture a clean browser window with a screen recorder such as the operating system's recorder or OBS. Aim for readable desktop framing, clear Andrew voiceover, and deliberate pointer movement. Capture the real arrival once and the reduced-motion demonstration at the specified times.
 5. Trim pauses and combine the shots. Export an MP4 using H.264 video and AAC audio, ideally 1080p at 30 fps. Avoid tiny text, distracting music, and unnecessary transitions.
 6. Watch the exported file from start to finish. Confirm the full runtime is **under 3:00**, audio is intelligible, and the AI-tools introduction is included.
 7. Publish the finished video as public or unlisted, then verify its link in a signed-out/private browser. See [`submission.md`](submission.md) for the final handoff.
 
-**Honest AI credit:** OpenCode, powered by GPT-6.1 Sol, coordinated parallel coding agents for the build. This is a development-tool credit, not a claim that ElfOS has a live AI backend. The automated recorder's voiceover is synthetic macOS speech, not a human-recorded performance. This document itself creates no video file, deployment, public URL, or email submission.
+**Honest AI credit:** OpenCode, powered by GPT-6.1 Sol, coordinated parallel coding agents for the build. Microsoft Andrew (Neural), `en-US-AndrewMultilingualNeural`, supplies provider-generated AI speech through `edge-tts 7.4.1`, not a human recording or impersonation. These are development/video-production credits, not a claim that ElfOS has a live AI backend. This document itself creates no video file, deployment, public URL, or email submission.

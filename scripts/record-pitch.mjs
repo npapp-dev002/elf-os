@@ -14,13 +14,17 @@ const BASE_URL = 'http://127.0.0.1:4173'
 const VIEWPORT = { width: 1440, height: 1000 }
 const DURATION = 160
 const BATCH_NAME = 'Aurora music box'
-const VOICE = process.env.PITCH_VOICE || 'Samantha'
+const VOICE = 'en-US-AndrewMultilingualNeural'
+const VOICE_CREDIT = 'Microsoft Andrew (Neural)'
+const REVISION = 'andrew-animated-arrival-v2'
+const OUTPUT_FILE = 'elfos-pitch-andrew-animated.mp4'
+const RETAINED_PYTHON = '/private/var/folders/wp/46c3gkdx4v128ccxlb9d53280000gn/T/opencode/elfos-neural-voice-pxayu0q3/bin/python'
 const require = createRequire(import.meta.url)
 const ownedChildren = new Set()
 
 const CHAPTERS = [
-  { start: 0, end: 22, title: 'ElfOS · Less admin. More Christmas.', subtitle: `Built with OpenCode + GPT-6.1 Sol · React / TypeScript / Vite · Vitest / Playwright · AI voice: ${VOICE}` },
-  { start: 22, end: 43, title: 'A calmer start to the day', subtitle: 'Personal greeting · Production pulse · Sleigh readiness · A warm daily briefing' },
+  { start: 0, end: 22, title: 'ElfOS · Less admin. More Christmas.', subtitle: `Built with OpenCode + GPT-6.1 Sol · React / TypeScript / Vite · Vitest / Playwright · AI voice: ${VOICE_CREDIT}` },
+  { start: 22, end: 43, title: 'A calmer start to the day', subtitle: 'One sleigh arrival · A golden trail · Static reduced-motion fallback · Everyday workshop priorities' },
   { start: 43, end: 60, title: 'Overview → action', subtitle: 'Complete a real priority task. Keep everyday coordination visible.' },
   { start: 60, end: 83, title: 'One workshop. Every stage.', subtitle: 'Board + list · Search + category filters · Queued → Ready' },
   { start: 83, end: 107, title: 'A new little wonder', subtitle: 'Create Aurora music box · Assign a maker · Choose a destination' },
@@ -101,7 +105,7 @@ async function ensureServer() {
     return
   }
   server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', '4173', '--strictPort', '--clearScreen', 'false'], {
-    cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: ROOT, env: { ...process.env, ELFOS_VITE_CACHE_DIR: 'node_modules/.vite-recording' }, stdio: ['ignore', 'pipe', 'pipe'],
   })
   ownedChildren.add(server)
   await new Promise((resolveReady, rejectReady) => {
@@ -129,66 +133,90 @@ async function stopServer() {
   })
 }
 
-// `say` writes AIFF/AIFC. Reading COMM avoids needing a separate ffprobe package.
-async function aiffDuration(path) {
-  const bytes = await readFile(path)
-  if (bytes.toString('ascii', 0, 4) !== 'FORM' || !['AIFF', 'AIFC'].includes(bytes.toString('ascii', 8, 12))) throw new Error(`Expected an AIFF narration file: ${path}`)
-  for (let offset = 12; offset + 8 <= bytes.length;) {
-    const size = bytes.readUInt32BE(offset + 4)
-    if (bytes.toString('ascii', offset, offset + 4) === 'COMM' && size >= 18 && offset + 26 <= bytes.length) {
-      const data = offset + 8
-      const frames = bytes.readUInt32BE(data + 2)
-      const exponent = (bytes.readUInt16BE(data + 8) & 0x7fff) - 16383
-      const significand = bytes.readUInt32BE(data + 10) / 2 ** 31 + bytes.readUInt32BE(data + 14) / 2 ** 63
-      const rate = significand * 2 ** exponent
-      if (!Number.isFinite(rate) || rate <= 0 || frames <= 0) break
-      return frames / rate
+async function createNarration(directory, ffmpeg) {
+  if (!ffmpeg) throw new Error('Full FFmpeg is required for Andrew WAV generation. No other voice will be used.')
+  const helper = join(ROOT, 'scripts/generate-andrew-narration.py')
+  const candidates = process.env.PITCH_PYTHON ? [process.env.PITCH_PYTHON] : [RETAINED_PYTHON, 'python3']
+  let python
+  let lastError
+  for (const candidate of candidates) {
+    try {
+      const executable = candidate.replace(/^~(?=\/)/, homedir())
+      await run(executable, [helper, '--check', '--ffmpeg', ffmpeg], { timeout: 30_000 })
+      python = executable
+      break
+    } catch (error) { lastError = error; if (interrupted) throw error }
+  }
+  if (!python) throw new Error(`Andrew's edge-tts 7.4.1 environment is unavailable. Set PITCH_PYTHON.\n${lastError?.message || ''}`)
+  await run(python, [helper, '--output-dir', directory, '--narration-file', join(directory, 'pitch-narration.txt'), '--ffmpeg', ffmpeg], { timeout: 300_000 })
+  const generated = JSON.parse(await readFile(join(directory, 'generation-report.json'), 'utf8'))
+  if (generated.revision !== REVISION || generated.narration.voice !== VOICE || !generated.narration.timed || generated.narration.durationSeconds !== DURATION || !generated.captions.canonicalTextPreserved) {
+    throw new Error('Andrew generation did not provide the required timed voice and real word-boundary captions.')
+  }
+  if (generated.narration.segments.length !== CHAPTERS.length || generated.narration.segments.some((segment, index) => segment.start !== CHAPTERS[index].start || segment.end !== CHAPTERS[index].end)) {
+    throw new Error('Neural narration chapter timings do not match the recording.')
+  }
+  generated.narration.python = python
+  return generated
+}
+
+function useGeneratedNarration(report, generated, directory, narrationDirectory = directory) {
+  const prefix = relative(directory, narrationDirectory)
+  report.narration = {
+    ...generated.narration, provider: generated.provider, clientVersion: generated.clientVersion,
+    file: join(prefix, generated.narration.file),
+    segments: generated.narration.segments.map((segment) => ({
+      ...segment, file: join(prefix, segment.file), rawAudio: join(prefix, segment.rawAudio), wordMetadata: join(prefix, segment.wordMetadata),
+    })),
+  }
+  report.captions = { ...generated.captions, file: join(prefix, generated.captions.file) }
+  report.generationReport = join(prefix, 'generation-report.json')
+}
+
+// Observe native CSS events without delaying, restarting, or changing the app animation.
+function installFlightProbe() {
+  if (window.top !== window.self) return
+  window.__elfosPitchFlight = { starts: [], ends: [], iterations: [] }
+  for (const [name, field] of [['animationstart', 'starts'], ['animationend', 'ends'], ['animationiteration', 'iterations']]) {
+    document.addEventListener(name, (event) => {
+      if (event.animationName === 'elfos-sleigh-arrival' && event.target?.getAttribute?.('data-testid') === 'hero-sleigh-flight') {
+        window.__elfosPitchFlight[field].push({ atMilliseconds: performance.now(), elapsedSeconds: event.elapsedTime })
+      }
+    }, true)
+  }
+}
+
+async function waitForArrival(page) {
+  const events = await page.evaluate(async () => {
+    const state = window.__elfosPitchFlight
+    if (!state.ends.length) {
+      await new Promise((resolveEnded, rejectEnded) => {
+        const timer = window.setTimeout(() => { document.removeEventListener('animationend', onEnd, true); rejectEnded(new Error('The one-shot sleigh did not finish within 7.5 seconds.')) }, 7_500)
+        function onEnd(event) {
+          if (event.animationName === 'elfos-sleigh-arrival' && event.target?.getAttribute?.('data-testid') === 'hero-sleigh-flight') {
+            window.clearTimeout(timer)
+            document.removeEventListener('animationend', onEnd, true)
+            resolveEnded()
+          }
+        }
+        document.addEventListener('animationend', onEnd, true)
+      })
     }
-    offset += 8 + size + (size % 2)
-  }
-  throw new Error(`Could not read narration duration: ${path}`)
-}
-
-async function composeNarration(ffmpeg, directory, narration) {
-  const inputs = narration.segments.flatMap((segment) => ['-i', join(directory, segment.file)])
-  const filters = narration.segments.map((segment, index) => {
-    const length = segment.end - segment.start
-    // Speed up only as much as needed. Never truncate spoken words to fit a chapter.
-    const tempo = Math.max(1, segment.durationSeconds / (length - 0.65))
-    if (tempo > 1.6) throw new Error(`Narration chapter ${index + 1} needs an unintelligible speed-up. Use a faster PITCH_SPEECH_RATE.`)
-    segment.tempo = Number(tempo.toFixed(6))
-    return `[${index}:a]atempo=${segment.tempo},aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=mono,adelay=180:all=1,apad,atrim=duration=${length},asetpts=PTS-STARTPTS[a${index}]`
+    return state
   })
-  filters.push(`${narration.segments.map((_, index) => `[a${index}]`).join('')}concat=n=8:v=0:a=1,loudnorm=I=-16:TP=-1.5:LRA=11[narration]`)
-  await run(ffmpeg, ['-hide_banner', '-y', ...inputs, '-filter_complex', filters.join(';'), '-map', '[narration]', '-t', String(DURATION), '-c:a', 'pcm_s16be', '-ar', '48000', join(directory, 'pitch-narration.aiff')])
-  narration.timed = true
-  narration.file = 'pitch-narration.aiff'
-  narration.durationSeconds = await aiffDuration(join(directory, narration.file))
-  delete narration.alignmentError
+  await expect(page.getByTestId('hero-sleigh-flight')).toHaveCount(0)
+  if (events.starts.length !== 1 || events.ends.length !== 1 || events.iterations.length !== 0) throw new Error('The hero greeting must complete exactly one flight, without looping.')
+  return events
 }
 
-async function createNarration(directory, paragraphs, ffmpeg) {
-  const rate = Number(process.env.PITCH_SPEECH_RATE || 120)
-  if (!Number.isInteger(rate) || rate < 100 || rate > 200) throw new Error('PITCH_SPEECH_RATE must be an integer from 100 to 200.')
-  await access('/usr/bin/say', constants.X_OK)
-  const narration = { kind: 'AI-generated local macOS TTS', voice: VOICE, rate, timed: false, segments: [] }
-  await mkdir(join(directory, 'narration-parts'))
-  for (const [index, paragraph] of paragraphs.entries()) {
-    const stem = `narration-parts/${String(index + 1).padStart(2, '0')}`
-    await writeFile(join(directory, `${stem}.txt`), `${paragraph}\n`)
-    await run('/usr/bin/say', ['-v', VOICE, '-r', String(rate), '-o', join(directory, `${stem}.aiff`), '-f', join(directory, `${stem}.txt`)], { timeout: 30_000 })
-    narration.segments.push({ start: CHAPTERS[index].start, end: CHAPTERS[index].end, file: `${stem}.aiff`, durationSeconds: await aiffDuration(join(directory, `${stem}.aiff`)) })
-  }
-  if (ffmpeg) {
-    try { await composeNarration(ffmpeg, directory, narration) } catch (error) { narration.alignmentError = error.message }
-  }
-  if (!narration.timed) {
-    // Useful standalone audio without an encoder. --export later aligns the retained parts.
-    await run('/usr/bin/say', ['-v', VOICE, '-r', String(rate), '-o', join(directory, 'pitch-narration.aiff'), '-f', join(directory, 'pitch-narration.txt')], { timeout: 30_000 })
-    narration.file = 'pitch-narration.aiff'
-    narration.durationSeconds = await aiffDuration(join(directory, narration.file))
-  }
-  return narration
+async function assertNoReplay(page) {
+  // Let the actual matchMedia change and its next paint commit, not a guessed sleep.
+  await page.evaluate(() => new Promise((resolvePaint) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolvePaint))))
+  await expect(page.getByTestId('hero-sleigh-flight')).toHaveCount(0)
+  await expect(page.getByTestId('hero-sleigh-static')).toHaveCount(0)
+  await expect(page.getByTestId('hero-stardust')).toHaveCount(0)
+  const events = await page.evaluate(() => window.__elfosPitchFlight)
+  if (events.starts.length !== 1 || events.ends.length !== 1 || events.iterations.length !== 0) throw new Error('Re-enabling motion replayed the sleigh greeting.')
 }
 
 // Recording-only DOM: no React state, app source, or demo fixtures are modified.
@@ -260,11 +288,12 @@ async function launchBrowser() {
 async function record(directory, report) {
   await ensureServer()
   browser = await launchBrowser()
-  context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, colorScheme: 'light', recordVideo: { dir: join(directory, 'raw'), size: VIEWPORT } })
+  context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, colorScheme: 'light', reducedMotion: 'no-preference', recordVideo: { dir: join(directory, 'raw'), size: VIEWPORT } })
   const openingChapter = checkOnly
     ? { ...CHAPTERS[0], subtitle: 'Built with OpenCode + GPT-6.1 Sol · Silent UI preflight, not a submission pitch' }
     : report.narration ? CHAPTERS[0] : { ...CHAPTERS[0], subtitle: 'Built with OpenCode + GPT-6.1 Sol · Silent capture: narration unavailable' }
   await context.addInitScript(installOverlay, openingChapter)
+  await context.addInitScript(installFlightProbe)
   const pageCreatedAt = performance.now()
   const page = await context.newPage()
   video = page.video()
@@ -278,9 +307,30 @@ async function record(directory, report) {
   await expect(page.getByRole('heading', { name: 'Good morning, Juniper', exact: true })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   await page.locator('.dash-hero img').evaluate((image) => image.decode())
-  if (!checkOnly) await page.waitForTimeout(600) // A deliberate clean opening frame, not a readiness poll.
+  // Start at the first clean hero paint; do not wait out or restart the 4.8s flight.
+  await page.evaluate(() => new Promise((resolvePaint) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolvePaint))))
   const start = performance.now()
   report.recordingOffsetSeconds = (start - pageCreatedAt) / 1000
+  const hasFlight = await page.getByTestId('hero-sleigh-flight').count() === 1
+  report.heroAnimation = { integrationAvailable: hasFlight, firstFrameActive: false, goldTrailVerified: false, arrivalVerified: false, reducedMotionStaticVerified: false, noReplayVerified: false }
+  if (!hasFlight) {
+    const priorEvents = await page.evaluate(() => window.__elfosPitchFlight)
+    if (priorEvents.starts.length || priorEvents.ends.length) throw new Error('Startup hid the whole sleigh flight. Warm the server/assets and use a new capture; do not replay the app animation.')
+    if (!checkOnly) throw new Error('ArrivalSleigh is not integrated in the production dashboard. A narrated animation pitch cannot be exported yet.')
+    report.warnings.push('Hero test IDs are not integrated: only prior workflow checks ran. The refreshed hero smoke is incomplete.')
+  } else {
+    const initialFlight = await page.getByTestId('hero-sleigh-flight').evaluate((element) => {
+      const animation = element.getAnimations({ subtree: true }).find((item) => item.animationName === 'elfos-sleigh-arrival')
+      const timing = animation?.effect?.getComputedTiming()
+      return { active: Boolean(animation && (animation.playState === 'running' || animation.pending) && Number(animation.currentTime || 0) < timing.endTime), iterations: timing?.iterations, endMilliseconds: timing?.endTime, reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches }
+    })
+    if (!initialFlight.active || initialFlight.iterations !== 1 || initialFlight.reducedMotion || initialFlight.endMilliseconds > 6_000) throw new Error('The opening must capture one active, finite hero flight with normal motion.')
+    await expect(page.getByTestId('hero-stardust')).toBeVisible()
+    const trailColor = await page.getByTestId('hero-stardust').evaluate((element) => window.getComputedStyle(element).color)
+    const rgb = trailColor.match(/[\d.]+/g)?.map(Number)
+    if (!rgb || !(rgb[0] > rgb[1] && rgb[1] > rgb[2] && rgb[0] > 160 && rgb[1] > 100)) throw new Error(`The visible sleigh trail is not the expected warm gold: ${trailColor}`)
+    Object.assign(report.heroAnimation, { firstFrameActive: true, goldTrailVerified: true, trailColor, expectedDurationSeconds: initialFlight.endMilliseconds / 1000 })
+  }
 
   async function at(second) {
     if (interrupted) throw new Error('Recording interrupted.')
@@ -304,11 +354,40 @@ async function record(directory, report) {
 
   await caption(openingChapter)
   checkpoint('Actual dashboard and illustration loaded')
+  await at(6)
+  if (hasFlight) {
+    report.heroAnimation.events = await waitForArrival(page)
+    report.heroAnimation.arrivalVerified = true
+    checkpoint('One-shot hero sleigh flight and gold trail completed without looping')
+  }
   await at(12)
   await page.locator('.dash-hero').hover()
   await at(22)
   await caption(CHAPTERS[1])
+  await at(23)
+  if (hasFlight) {
+    await caption({ title: 'A little less motion. The same magic.', subtitle: 'Reduced-motion preference · A static sleigh · No moving golden trail' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const staticSleigh = page.getByTestId('hero-sleigh-static')
+    await expect(staticSleigh).toBeVisible()
+    await expect(page.getByTestId('hero-stardust')).toHaveCount(0)
+    const staticState = await staticSleigh.evaluate((element) => ({ reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches, activeAnimations: element.getAnimations({ subtree: true }).filter((animation) => animation.playState === 'running' || animation.pending).length }))
+    if (!staticState.reducedMotion || staticState.activeAnimations) throw new Error('Reduced motion must display an actually static sleigh.')
+    report.heroAnimation.reducedMotionStaticVerified = true
+    checkpoint('Reduced motion displayed the static hero sleigh')
+  }
   await at(27)
+  if (hasFlight) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await assertNoReplay(page)
+    await caption({ ...CHAPTERS[1], subtitle: 'Motion re-enabled without replay · Production pulse · Sleigh readiness · Daily priorities' })
+  }
+  await at(29)
+  if (hasFlight) {
+    await assertNoReplay(page)
+    report.heroAnimation.noReplayVerified = true
+    checkpoint('Re-enabling motion did not replay that document’s greeting')
+  }
   await focus('.dash-metrics')
   await at(32)
   await focus('.dash-lower-grid', 125)
@@ -407,6 +486,9 @@ async function record(directory, report) {
 
   await at(130)
   await caption(CHAPTERS[6])
+  // New iframe/document and closing frames use the real static preference so the
+  // pitch shows one opening flight, not another greeting in every new document.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.evaluate((url) => {
     const scene = document.createElement('div')
     scene.id = 'elfos-pitch-mobile-scene'
@@ -465,65 +547,91 @@ async function record(directory, report) {
 }
 
 async function exportPitch(ffmpeg, directory, report) {
+  if (report.revision !== REVISION || report.sourceFootageReused !== false) throw new Error('Prior-version artifacts are read-only. This exporter accepts only a fresh Andrew animated recording from this recorder.')
   if (report.mode !== 'pitch' || !report.captureSucceeded || report.runtimeErrors.length) throw new Error('Only a successfully checked full recording can be exported. --check/--fast is not a submission video.')
-  if (report.narration?.segments?.length !== CHAPTERS.length) throw new Error('The eight narration parts are missing. The silent recording and narration text remain available.')
-  if (!report.narration.timed) await composeNarration(ffmpeg, directory, report.narration)
-  const output = join(directory, 'elfos-pitch.mp4')
+  if (!report.heroAnimation?.firstFrameActive || !report.heroAnimation.goldTrailVerified || !report.heroAnimation.arrivalVerified || !report.heroAnimation.reducedMotionStaticVerified || !report.heroAnimation.noReplayVerified) throw new Error('The fresh flight, static fallback, and no-replay checks must pass before exporting this pitch.')
+  const output = join(directory, OUTPUT_FILE)
+  const sidecar = join(directory, 'elfos-pitch-andrew-animated.srt')
+  for (const path of [output, sidecar]) {
+    try { await access(path) } catch (error) { if (error.code === 'ENOENT') continue; throw error }
+    throw new Error(`An output already exists and will not be overwritten: ${path}`)
+  }
+  if (!report.narration?.timed || !report.captions?.canonicalTextPreserved) {
+    // A retry gets a fresh subdirectory; preserve any earlier failed narration parts.
+    const retryDirectory = await mkdtemp(join(directory, 'andrew-narration-retry-'))
+    await copyFile(join(directory, 'pitch-narration.txt'), join(retryDirectory, 'pitch-narration.txt'), constants.COPYFILE_EXCL)
+    useGeneratedNarration(report, await createNarration(retryDirectory, ffmpeg), directory, retryDirectory)
+  }
+  if (report.narration.voice !== VOICE || report.narration.segments?.length !== CHAPTERS.length || report.narration.durationSeconds !== DURATION || report.narration.postGenerationSpeedUp !== false) throw new Error('Exactly eight timed Microsoft Andrew neural chapters are required; no different-voice fallback is allowed.')
   await run(ffmpeg, [
-    '-hide_banner', '-y', '-ss', String(report.recordingOffsetSeconds.toFixed(3)), '-i', join(directory, report.video),
-    '-i', join(directory, report.narration.file), '-i', join(directory, 'pitch-captions.srt'),
+    '-hide_banner', '-nostats', '-n', '-ss', String(report.recordingOffsetSeconds.toFixed(3)), '-i', join(directory, report.video),
+    '-i', join(directory, report.narration.file), '-i', join(directory, report.captions.file),
     '-map', '0:v:0', '-map', '1:a:0', '-map', '2:s:0',
     '-vf', 'tpad=stop_mode=clone:stop_duration=2,setsar=1', '-t', String(DURATION), '-r', '30',
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-threads', '2',
     '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-c:s', 'mov_text', '-disposition:s:0', '0',
-    '-metadata:s:s:0', 'language=eng', '-map_metadata', '-1', '-metadata', 'title=ElfOS — Less admin. More Christmas.',
-    '-metadata', `comment=Actual local UI recording. AI voice: macOS ${report.narration.voice}. Development: OpenCode + GPT-6.1 Sol.`,
+    '-metadata:s:a:0', 'language=eng', '-metadata:s:s:0', 'language=eng', '-map_metadata', '-1', '-metadata', 'title=ElfOS — Less admin. More Christmas. (Andrew, animated greeting)',
+    '-metadata', `comment=Fresh local ElfOS UI capture, including the one-shot sleigh and static fallback. AI voice: ${VOICE_CREDIT}, ${VOICE}, via Microsoft Edge online Read Aloud / unofficial edge-tts 7.4.1. Development: OpenCode + GPT-6.1 Sol; React, TypeScript, Vite, Vitest, Playwright.`,
     '-movflags', '+faststart', output,
   ], { timeout: 120_000 })
-  const inspection = await run(ffmpeg, ['-hide_banner', '-i', output], { allowFailure: true, timeout: 15_000 })
+  await run(ffmpeg, ['-hide_banner', '-v', 'error', '-xerror', '-i', output, '-map', '0:v:0', '-map', '0:a:0', '-f', 'null', '-'], { timeout: 60_000 })
+  const inspection = await run(ffmpeg, ['-hide_banner', '-nostats', '-i', output, '-vn', '-sn', '-af', 'volumedetect', '-f', 'null', '-'], { timeout: 60_000 })
   const duration = inspection.stderr.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/)
-  if (!duration || !/Video: h264/.test(inspection.stderr) || !/Audio: aac/.test(inspection.stderr)) throw new Error('The exported MP4 did not report the expected H.264 video and AAC audio streams.')
+  if (!duration || !/Video: h264/.test(inspection.stderr) || !/1440x1000/.test(inspection.stderr) || !/Audio: aac/.test(inspection.stderr) || !/Subtitle: mov_text/.test(inspection.stderr)) throw new Error('The exported MP4 did not report the expected 1440×1000 H.264, AAC, and caption streams.')
   const seconds = Number(duration[1]) * 3600 + Number(duration[2]) * 60 + Number(duration[3])
   if (seconds > DURATION + 0.1 || seconds >= 180 || seconds < DURATION - 0.5) throw new Error(`Unexpected exported runtime: ${seconds}s; expected 160s and strictly under 3:00.`)
+  const meanVolumeDb = Number(inspection.stderr.match(/mean_volume:\s*([\d.-]+) dB/)?.[1])
+  const peakVolumeDb = Number(inspection.stderr.match(/max_volume:\s*([\d.-]+) dB/)?.[1])
+  if (!Number.isFinite(meanVolumeDb) || !Number.isFinite(peakVolumeDb) || meanVolumeDb <= -35 || peakVolumeDb >= 0) throw new Error('Andrew narration must be non-silent and must not clip.')
+  await copyFile(join(directory, report.captions.file), sidecar, constants.COPYFILE_EXCL)
   delete report.failure
-  report.export = { file: 'elfos-pitch.mp4', durationSeconds: seconds, videoCodec: 'H.264', audioCodec: 'AAC', captions: 'Selectable English subtitle track plus SRT sidecar', humanReviewCompleted: false }
-  console.log(`MP4 with AI narration created: ${output}\nRuntime: ${seconds}s. Watch the whole file before submitting. No upload or public URL was created.`)
+  report.export = { file: OUTPUT_FILE, sidecar: 'elfos-pitch-andrew-animated.srt', durationSeconds: seconds, videoCodec: 'H.264', audioCodec: 'AAC', voice: VOICE, voiceCredit: VOICE_CREDIT, meanVolumeDb, peakVolumeDb, fullDecodePassed: true, captions: 'Actual word-boundary English captions, selectable plus sidecar', humanReviewCompleted: false }
+  console.log(`Fresh MP4 with ${VOICE_CREDIT} narration created: ${output}\nRuntime: ${seconds}s. Watch the whole file before submitting. Stable copies/deployment are the parent's responsibility; no upload or public URL was created.`)
 }
 
 let directory
 let report
+let writeReportAllowed = false
 try {
   const ffmpeg = checkOnly ? null : await findFfmpeg()
   if (interrupted) throw new Error('Recording interrupted.')
   if (exportDirectory) {
     directory = exportDirectory
     report = JSON.parse(await readFile(join(directory, 'recording-report.json'), 'utf8'))
+    if (report.revision !== REVISION || report.sourceFootageReused !== false) throw new Error('This is a prior-version or unrelated directory. It is read-only; make a new animated Andrew capture instead.')
+    writeReportAllowed = true
     if (!ffmpeg) throw new Error('FFmpeg is unavailable. Set FFMPEG_BIN to a full executable or provide ffmpeg-static, then retry --export.')
     await exportPitch(ffmpeg, directory, report)
   } else {
     const artifactRoot = resolve(ROOT, process.env.PITCH_OUTPUT_DIR || 'artifacts')
     await mkdir(artifactRoot, { recursive: true })
     // Atomic unique creation also handles simultaneous runs or a frozen system clock.
-    directory = await mkdtemp(join(artifactRoot, `${checkOnly ? 'pitch-check' : 'pitch'}-${new Date().toISOString().replace(/[:.]/g, '-')}-`))
-    await copyFile(join(ROOT, 'scripts/pitch-narration.txt'), join(directory, 'pitch-narration.txt'))
-    await copyFile(join(ROOT, 'scripts/pitch-captions.srt'), join(directory, 'pitch-captions.srt'))
-    report = { schema: 1, mode: checkOnly ? 'check' : 'pitch', source: BASE_URL, viewport: VIEWPORT, targetSeconds: DURATION, captureSucceeded: false, checkpoints: [], runtimeErrors: [], warnings: [] }
+    directory = await mkdtemp(join(artifactRoot, `${checkOnly ? 'pitch-check' : 'pitch-andrew-animated'}-${new Date().toISOString().replace(/[:.]/g, '-')}-`))
+    writeReportAllowed = true
+    await copyFile(join(ROOT, 'scripts/pitch-narration.txt'), join(directory, 'pitch-narration.txt'), constants.COPYFILE_EXCL)
+    await copyFile(join(ROOT, 'scripts/pitch-captions.srt'), join(directory, 'pitch-captions-draft.srt'), constants.COPYFILE_EXCL)
+    report = { schema: 2, revision: REVISION, mode: checkOnly ? 'check' : 'pitch', source: BASE_URL, sourceFootageReused: false, viewport: VIEWPORT, targetSeconds: DURATION, captureSucceeded: false, checkpoints: [], runtimeErrors: [], warnings: [] }
     if (!checkOnly) {
       const paragraphs = (await readFile(join(directory, 'pitch-narration.txt'), 'utf8')).trim().split(/\n\s*\n/).map((paragraph) => paragraph.trim())
       if (paragraphs.length !== CHAPTERS.length) throw new Error('pitch-narration.txt must contain exactly eight paragraphs, one per timed chapter.')
-      if (!ffmpeg) report.warnings.push('FFmpeg unavailable: a silent WebM and untimed standalone AI narration will be saved. No final MP4 will be claimed.')
-      try { report.narration = await createNarration(directory, paragraphs, ffmpeg) } catch (error) {
-        report.warnings.push(`AI narration could not be generated: ${error.message}. Capture will remain silent; the narration text and captions are available.`)
+      if (!ffmpeg) report.warnings.push('FFmpeg unavailable: Andrew WAV generation/export cannot run. Silent capture and draft captions only; no final MP4 will be claimed.')
+      try { useGeneratedNarration(report, await createNarration(directory, ffmpeg), directory) } catch (error) {
+        report.warnings.push(`Andrew generation failed: ${error.message}. No different voice will be used. Capture remains silent; text, draft captions, and any partial neural outputs are retained.`)
       }
     }
     console.log(`${checkOnly ? 'UI preflight (no timed holds or narration)' : 'Recording a 2:40 pitch'} → ${relative(ROOT, directory)}`)
     await record(directory, report)
-    if (checkOnly) console.log(`UI preflight passed: ${join(directory, report.video)}. This is a short diagnostic capture, not the pitch.`)
+    if (checkOnly) {
+      if (!report.heroAnimation.arrivalVerified) {
+        console.log(`Prior workflow smoke passed, but refreshed hero checks are PENDING integration: ${join(directory, report.video)}. Not a complete animated-pitch preflight.`)
+        process.exitCode = 2
+      } else console.log(`UI preflight passed, including flight/static/no-replay: ${join(directory, report.video)}. This is a short silent diagnostic capture, not the pitch.`)
+    }
     else if (ffmpeg && report.narration) await exportPitch(ffmpeg, directory, report)
-    else console.log(`SILENT CAPTURE ONLY: ${join(directory, report.video)}\nNarration/captions: ${directory}\nNo final narrated video was created. See docs/video-production.md; after providing FFmpeg, use npm run pitch:record -- --export "${relative(ROOT, directory)}".`)
+    else console.log(`SILENT CAPTURE ONLY: ${join(directory, report.video)}\nNarration assets/draft captions: ${directory}\nNo final narrated video was created. Fix Andrew's Python/network/FFmpeg prerequisites, then use npm run pitch:record -- --export "${relative(ROOT, directory)}". A retry preserves earlier partial assets.`)
   }
 } catch (error) {
-  if (report) report.failure = error.stack || error.message
+  if (report && writeReportAllowed) report.failure = error.stack || error.message
   console.error(error.message)
   process.exitCode = interrupted ? 130 : 1
 } finally {
@@ -534,7 +642,7 @@ try {
   }
   if (browser) await browser.close().catch(() => {})
   await stopServer()
-  if (report && directory) {
+  if (report && directory && writeReportAllowed) {
     if (captureExceeded) report.failure = 'Hard capture-duration cap reached.'
     await writeFile(join(directory, 'recording-report.json'), `${JSON.stringify(report, null, 2)}\n`).catch((error) => console.error(`Could not save recording report: ${error.message}`))
     for (const warning of report.warnings || []) console.warn(warning)

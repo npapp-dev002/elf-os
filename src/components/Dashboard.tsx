@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import type { ToyBatch, WorkshopTask } from '../types';
 import { assetUrl } from '../lib/assetUrl';
+import { ArrivalSleigh } from './ArrivalSleigh';
 import './Dashboard.css';
 
 type DashboardProps = {
@@ -151,6 +152,7 @@ export function Dashboard({
         <div className="dash-hero-visual">
           <img src={assetUrl('illustrations/north-pole-workshop.svg')} alt="Snow-covered North Pole toy workshop with glowing windows" decoding="async" draggable={false} />
         </div>
+        <ArrivalSleigh />
         <Star className="dash-hero-star dash-hero-star--one" size={11} fill="currentColor" strokeWidth={0.6} aria-hidden="true" />
         <Star className="dash-hero-star dash-hero-star--two" size={7} fill="currentColor" strokeWidth={0.6} aria-hidden="true" />
         <Sparkles className="dash-hero-star dash-hero-star--three" size={15} strokeWidth={1} aria-hidden="true" />

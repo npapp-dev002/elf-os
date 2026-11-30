@@ -14,10 +14,11 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:flow": "playwright test --config prototypes/workshop-flow/playwright.config.ts",
     "test:production": "npm run build && node scripts/verify-production.mjs",
     "test:pages": "npm run build:pages && node scripts/verify-production.mjs /elf-os/",
     "test:hosted": "node scripts/verify-hosted.mjs",
-    "test:all": "npm run lint && npm run test && npm run build && npm run test:e2e && node scripts/verify-production.mjs",
+    "test:all": "npm run lint && npm run test && npm run build && npm run test:e2e && npm run test:flow && node scripts/verify-production.mjs && npm run test:pages",
     "pitch:record": "node scripts/record-pitch.mjs"
   },
   "dependencies": {

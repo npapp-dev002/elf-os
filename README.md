@@ -24,7 +24,7 @@ npm run preview
 
 ## Explore the magic
 
-- **Overview:** production metrics, batch details, a persistent task checklist, sleigh readiness, and the daily briefing.
+- **Overview:** production metrics, batch details, a persistent task checklist, sleigh readiness, and the daily briefing. A single gentle sleigh arrival has a static reduced-motion alternative.
 - **Toy workshop:** create a batch, search/filter, switch board/list views, inspect details, and move toys from **Queued → In production → Quality check → Ready to go**.
 - **Wish map:** explore destinations and optimize a simulated Christmas Eve route.
 - **Elf team:** find a maker and send a little cheer.
@@ -43,7 +43,7 @@ npm run test:e2e
 npm run test:production
 ```
 
-`npm run test:all` runs lint, unit tests, desktop/mobile browser tests across Chromium, Firefox, and WebKit, and verification of the actual production build. Browser coverage includes workflow persistence, validation, navigation, search, keyboard interactions, responsive layouts, and axe accessibility checks. For a smaller smoke run, use `npm run test:e2e -- --project=chromium`. See [tests/e2e/README.md](tests/e2e/README.md).
+`npm run test:all` runs lint, unit tests, desktop/mobile browser tests across Chromium, Firefox, and WebKit, the isolated flow-study suite, and root/GitHub Pages build verification. The verified full run has **836 passing tests and six expected skips**. For a smaller smoke run, use `npm run test:e2e -- --project=chromium`. See [tests/e2e/README.md](tests/e2e/README.md).
 
 Actual results and any remaining limitations are recorded in [docs/validation.md](docs/validation.md).
 
@@ -59,13 +59,17 @@ Actual results and any remaining limitations are recorded in [docs/validation.md
 npm run pitch:record
 ```
 
-The recorder demonstrates the real application in a fresh browser profile. It can produce a narrated MP4 when FFmpeg and a supported narration source are available; consult the recording guide for prerequisites. Generated media goes in `artifacts/` and is not committed automatically.
+The recorder demonstrates the real application in a fresh browser profile, using Microsoft Andrew Multilingual Neural narration through the user's approved Edge Read Aloud/edge-tts workflow. See the recording guide for Python and FFmpeg prerequisites. Generated media goes in `artifacts/` and is not committed automatically.
 
-**This local workspace includes the generated 2:40 pitch:** `artifacts/elfos-pitch.mp4`, with English captions in `artifacts/elfos-pitch.srt`. The original recording and its interaction/timing report are preserved in the timestamped pitch directory. On another checkout, run the recorder to regenerate the media.
+**Latest 2:40 pitch:** `artifacts/elfos-pitch-andrew-animated.mp4`, with word-aligned English captions in `artifacts/elfos-pitch-andrew-animated.srt`. Fresh footage includes the single sleigh arrival and static fallback. All 13 capture checkpoints and full video/audio decoding passed. The earlier Samantha and Andrew videos are preserved unchanged. On another checkout, run the recorder to regenerate the media.
 
 **The working prototype is published on GitHub Pages.** See [docs/github-pages.md](docs/github-pages.md) for the branch-based deployment and `npm run test:pages` / `npm run test:hosted` verification commands. Deployment uses a static `gh-pages` branch; no custom Actions workflow was added.
 
 **Video publication and email submission remain separate steps.** Review the final pitch, upload it to a public/unlisted video host, and verify its viewing link without signing in. Do not submit local URLs, placeholder URLs, or an unreviewed video. Netlify and Vercel configurations remain available as alternative prototype hosts.
+
+## Workshop-flow investigation
+
+The [isolated station-flow study](prototypes/workshop-flow/README.md) explores four Christmas workshop stations with clickable phase contents, live preview counts, filters, and sample batch advancement. Run `npm run dev -- --port 5180` and open `http://localhost:5180/prototypes/workshop-flow/`. It never changes saved ElfOS data and is not installed in the production app. See [the investigation](docs/workshop-flow-investigation.md) and [brainstorm shortlist](docs/brainstorm.md).
 
 ## Technology and AI usage
 

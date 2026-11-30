@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" role="img" aria-labelledby="maker-title maker-desc" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title id="maker-title">North Pole maker bench</title>
+  <desc id="maker-desc">An open-front snowy toy workshop with a wooden workbench, a little toy train and bear, hand tools, and a berry-red elf hat.</desc>
+  <defs>
+    <linearGradient id="maker-snow" x1="143" y1="148" x2="174" y2="229" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f7f8f4"/>
+      <stop offset="1" stop-color="#e7f2e8"/>
+    </linearGradient>
+    <linearGradient id="maker-roof" x1="177" y1="24" x2="219" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f7f8f4"/>
+      <stop offset=".58" stop-color="#eaf3e9"/>
+      <stop offset="1" stop-color="#c7e7ce"/>
+    </linearGradient>
+    <linearGradient id="maker-wall" x1="80" y1="90" x2="184" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f7f8f4"/>
+      <stop offset="1" stop-color="#e6e7d8"/>
+    </linearGradient>
+    <linearGradient id="maker-green" x1="219" y1="91" x2="250" y2="182" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#386650"/>
+      <stop offset="1" stop-color="#163f35"/>
+    </linearGradient>
+    <linearGradient id="maker-interior" x1="139" y1="111" x2="139" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63734f"/>
+      <stop offset="1" stop-color="#163f35"/>
+    </linearGradient>
+    <linearGradient id="maker-window" x1="126" y1="76" x2="137" y2="103" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff3c5"/>
+      <stop offset="1" stop-color="#d9b56b"/>
+    </linearGradient>
+    <linearGradient id="maker-wood" x1="113" y1="148" x2="152" y2="188" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e9d4a4"/>
+      <stop offset="1" stop-color="#d9b56b"/>
+    </linearGradient>
+    <linearGradient id="maker-hat" x1="208" y1="133" x2="226" y2="163" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b76263"/>
+      <stop offset="1" stop-color="#a04c50"/>
+    </linearGradient>
+    <filter id="maker-shadow" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-color="#163f35" flood-opacity=".14"/>
+    </filter>
+    <filter id="maker-ground-shadow" x="-20%" y="-80%" width="140%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <filter id="maker-glow" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="160" cy="215" rx="125" ry="13" fill="#163f35" opacity=".1" filter="url(#maker-ground-shadow)"/>
+  <path d="m25 190 122-37q13-4 26 0l122 37q12 4 0 9l-122 32q-13 4-26 0L25 199q-12-5 0-9Z" fill="#c7e7ce"/>
+  <path d="m25 184 122-37q13-4 26 0l122 37q12 4 0 9l-122 32q-13 4-26 0L25 193q-12-5 0-9Z" fill="url(#maker-snow)"/>
+  <path d="m34 193 112 29q14 4 28 0l113-29" stroke="#fffefa" stroke-width="2" opacity=".8"/>
+  <ellipse cx="150" cy="194" rx="106" ry="16" fill="#163f35" opacity=".07"/>
+
+  <g filter="url(#maker-shadow)">
+    <path d="m218 102 42-20v93l-42 21Z" fill="url(#maker-green)"/>
+    <path d="M60 104 130 47l88 57v92H60Z" fill="url(#maker-wall)"/>
+    <path d="M67 112h144m-144 12h144m-144 12h144m-144 12h144m-144 12h144" stroke="#b4b99d" stroke-opacity=".35" stroke-width="1.5"/>
+    <path d="m228 140 23-11m-23 26 23-11m-23 26 23-11" stroke="#c7e7ce" stroke-opacity=".15" stroke-width="1.5"/>
+    <path d="m232 112 16-7v30l-16 8Z" fill="url(#maker-window)" stroke="#d9b56b" stroke-width="2"/>
+    <path d="m240 109 0 30m-8-12 16-8" stroke="#163f35" stroke-width="1.5"/>
+
+    <path d="m49 107 80-70 44-21 101 74-53 23-91-65-74 66Z" fill="#163f35"/>
+    <path d="m129 37 44-21 101 74-53 23Z" fill="url(#maker-roof)"/>
+    <path d="m129 37 44-21-72 68-52 23Z" fill="#e4eee3"/>
+    <path d="m47 104 78-68q5-4 10 0l91 69-5 8-91-65-74 65Z" fill="#f7f8f4"/>
+    <path d="m138 40 35-17 91 65" stroke="#fffefa" stroke-width="3" opacity=".9"/>
+    <path d="m225 107 40-18" stroke="#a9cfb7" stroke-width="2"/>
+    <path d="M79 83v10m115 4v9" stroke="#f7f8f4" stroke-width="3"/>
+
+    <path d="M109 92V80q20-12 42 0v12Z" fill="url(#maker-window)" stroke="#d9b56b" stroke-width="2.5"/>
+    <path d="M122 77v15m15-15v15" stroke="#163f35" stroke-width="1.8"/>
+    <rect x="75" y="110" width="128" height="83" rx="5" fill="url(#maker-interior)"/>
+    <path d="M75 116h128" stroke="#d9b56b" stroke-width="5"/>
+    <path d="M78 118v75m123-75v75" stroke="#d9b56b" stroke-width="6"/>
+    <path d="M83 188h113" stroke="#c7e7ce" stroke-opacity=".25" stroke-width="2"/>
+
+    <circle cx="138" cy="127" r="12" fill="#d9b56b" opacity=".32" filter="url(#maker-glow)"/>
+    <path d="M138 117v7" stroke="#d9b56b" stroke-width="1.5"/>
+    <path d="m130 131 4-7h8l4 7Z" fill="#d9b56b"/>
+    <path d="M134 132h8" stroke="#fff3c5" stroke-width="3"/>
+    <path d="M91 129h21m63 0h18" stroke="#c7e7ce" stroke-opacity=".4" stroke-width="2"/>
+    <path d="M98 129v14" stroke="#d9b56b" stroke-width="3"/>
+    <path d="M94 133h9v5h-9Z" fill="#c7e7ce"/>
+    <path d="M185 129v16" stroke="#d9b56b" stroke-width="3"/>
+    <path d="m182 141 3 4 4-4" stroke="#c7e7ce" stroke-width="3"/>
+
+    <path d="M73 180h11v27l-11-2Zm122 0h11v27l-11-2Z" fill="#9f8050"/>
+    <path d="m232 163 10-5v31l-10 5Z" fill="#947547"/>
+    <path d="M80 195h119" stroke="#bb985c" stroke-width="4"/>
+    <path d="M60 169h152v13H60Z" fill="url(#maker-wood)"/>
+    <path d="m212 169 33-14v13l-33 14Z" fill="#b59053"/>
+    <path d="M60 169h152l33-14H94Z" fill="url(#maker-wood)"/>
+    <path d="M68 173h133m-125 5h44m15 0h39" stroke="#a38654" stroke-opacity=".45" stroke-width="1"/>
+    <path d="m77 165 128 0 27-11" stroke="#f7f8f4" stroke-opacity=".45" stroke-width="1.4"/>
+    <circle cx="69" cy="176" r="1.5" fill="#947547"/>
+    <circle cx="203" cy="176" r="1.5" fill="#947547"/>
+
+    <path d="M82 153h41v9H82Z" fill="#386650"/>
+    <path d="M88 140h20v17H88Z" fill="#c7e7ce"/>
+    <rect x="92" y="144" width="11" height="8" rx="1.5" fill="#163f35"/>
+    <path d="M84 139h27" stroke="#d9b56b" stroke-width="3"/>
+    <path d="M108 149h16v9h-16Z" fill="#d9b56b"/>
+    <path d="M115 141h5v9h-5Z" fill="#163f35"/>
+    <path d="M114 140h7" stroke="#d9b56b" stroke-width="2.5"/>
+    <path d="M128 152h14v9h-14Z" fill="#a04c50"/>
+    <path d="M123 158h5" stroke="#d9b56b" stroke-width="2"/>
+    <g fill="#163f35" stroke="#d9b56b" stroke-width="1.5">
+      <circle cx="91" cy="163" r="4"/>
+      <circle cx="116" cy="163" r="4"/>
+      <circle cx="132" cy="162" r="3"/>
+      <circle cx="141" cy="162" r="3"/>
+    </g>
+
+    <ellipse cx="167" cy="160" rx="11" ry="12" fill="#d9b56b"/>
+    <circle cx="158" cy="139" r="4.5" fill="#bb985c"/>
+    <circle cx="175" cy="139" r="4.5" fill="#bb985c"/>
+    <circle cx="166.5" cy="146" r="10" fill="#e6cb94"/>
+    <ellipse cx="166.5" cy="149" rx="5" ry="4" fill="#f0e0b9"/>
+    <circle cx="163" cy="145" r="1.1" fill="#163f35"/>
+    <circle cx="170" cy="145" r="1.1" fill="#163f35"/>
+    <path d="m165 148 1.5 1.5 1.5-1.5" stroke="#163f35" stroke-width="1.3"/>
+    <ellipse cx="157" cy="160" rx="4" ry="6" fill="#d9b56b" transform="rotate(22 157 160)"/>
+    <ellipse cx="176" cy="160" rx="4" ry="6" fill="#d9b56b" transform="rotate(-22 176 160)"/>
+    <circle cx="160" cy="170" r="4.5" fill="#bb985c"/>
+    <circle cx="173" cy="170" r="4.5" fill="#bb985c"/>
+    <path d="m161 154 5.5 3 5.5-3" stroke="#163f35" stroke-width="3"/>
+
+    <path d="M202 158c5-10 4-23 17-31 2 12 9 18 19 22-12 1-18 5-21 13Z" fill="url(#maker-hat)"/>
+    <path d="M219 133c-2 7-1 15 6 19" stroke="#d3837f" stroke-opacity=".6" stroke-width="1.5"/>
+    <path d="M202 159q12 7 25-1" stroke="#f7f8f4" stroke-width="5"/>
+    <circle cx="238" cy="149" r="4.5" fill="#f7f8f4"/>
+    <path d="m52 158 17 10" stroke="#947547" stroke-width="3.5"/>
+    <rect x="46" y="149" width="15" height="8" rx="2" fill="#d9b56b" transform="rotate(-18 53.5 153)"/>
+  </g>
+
+  <g>
+    <path d="m35 184 19-7 7 4-19 7Z" fill="#eddcb0"/>
+    <path d="M35 184v17l7 3v-16Zm7 4 19-7v17l-19 6Z" fill="#bb985c"/>
+    <path d="m39 189 18-7m-18 13 18-7m-18 13 18-7" stroke="#947547" stroke-width="1"/>
+    <path d="m33 183 20-7 9 4-20 7Z" fill="#f7f8f4"/>
+  </g>
+  <path d="M62 207q13-4 28 0m110 2q20-5 39-2" stroke="#fffefa" stroke-width="4"/>
+  <path d="m111 215 6 2m12-6 4 1m112-14 5-2" stroke="#d9b56b" stroke-opacity=".65" stroke-width="2"/>
+</svg>

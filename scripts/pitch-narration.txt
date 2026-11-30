@@ -1,6 +1,6 @@
-Meet ElfOS: less admin, more Christmas. OpenCode, powered by GPT-6.1 Sol, coordinated parallel coding agents. React, TypeScript, and Vite bring it to the browser. Vitest and Playwright check the workflows. AI accelerated development; our product direction stayed focused on clarity, usefulness, and Christmas character.
+Meet ElfOS: less admin, more Christmas. We built this North Pole workspace with OpenCode, powered by GPT-6.1 Sol. React, TypeScript, and Vite bring it to the browser. Vitest and Playwright check the workflows.
 
-The dashboard gives Santa and the head elves a calm starting point: a personal greeting, a workshop scene, useful metrics, production progress, a sleigh plan, and a short briefing. Evergreen, cream, mint, and gold make it feel like a workshop, not a spreadsheet.
+Prefer less motion? The hero becomes a static sleigh. Switching motion back on never replays its single arrival flight and golden trail. Below, the dashboard brings toy production progress, wish metrics, a sleigh plan, and clear daily priorities into one calm workshop overview.
 
 The task checklist turns that overview into action. I can mark a priority task complete and see its state change immediately. That small interaction keeps everyday coordination visible, without another meeting or a separate to-do app.
 

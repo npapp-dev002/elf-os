@@ -10,10 +10,13 @@ Local checks and public GitHub Pages deployment were verified on November 30, 20
 | Browser acceptance tests | 70 passed across all five projects |
 | Reliability and edge-case tests | 130 core tests plus five compact-width regressions passed across all five projects |
 | Accessibility suite | 199 passed, zero failed, six expected desktop skips; browser-specific test compatibility fix verified |
+| Sleigh arrival and reduced motion | 45 passed across all five projects |
+| Isolated workshop-flow study | 85 passed across all five projects, including strict contrast review and storage isolation |
+| Complete `npm run test:all` | 836 passed, zero failed, six expected skips; lint, types, root build, and Pages-subpath verification passed |
 | Built-site verification | Passed: five pages with zero axe WCAG 2.1 A/AA violations; creation, all stage transitions, reload persistence, tasks, global search, and local fonts verified |
 | Dependency audit | Zero reported vulnerabilities |
-| Pitch rehearsal | All 10 real interaction checkpoints passed |
-| Narrated video | Generated and stream-verified: 160 seconds, H.264/AAC, English captions, zero recording errors |
+| Pitch rehearsal and capture | All 13 real UI and animation checkpoints passed |
+| Narrated video | Fresh Andrew export: 160 seconds, H.264/AAC, 39 word-aligned caption cues, full decoding passed, zero recording errors |
 | GitHub Pages | Deployed publicly; successful Pages build and unauthenticated hosted verification |
 
 ## Browser coverage
@@ -33,15 +36,17 @@ The reliability suite covers blocked storage, corrupted/legacy data, quota recov
 - Native button names include visible labels; metadata is separated from actions where appropriate.
 - Storage failures remain usable in memory and report session-only persistence honestly.
 - Public artwork and metadata resolve under `/elf-os/` as well as the local `/` base.
+- The single 4.8-second sleigh greeting does not replay on state updates or return navigation; reduced motion receives static artwork and stops an active flight.
+- The separate flow study keeps phase counts, filters, inspection, and movement consistent without reading or changing the saved ElfOS workspace.
 
 ## Artifacts and remaining handoff
 
-- Local prototype: currently served at `http://localhost:5173`; restart with `npm run dev` and use the URL printed by Vite. This is not a public deployment.
+- Local prototype: run `npm run dev` and use the URL printed by Vite (normally `http://localhost:5173`).
 - Public prototype: `https://npapp-dev002.github.io/elf-os/`; no account or special permissions required.
-- Local video: `artifacts/elfos-pitch.mp4`; captions: `artifacts/elfos-pitch.srt`.
+- Latest local video: `artifacts/elfos-pitch-andrew-animated.mp4`; captions: `artifacts/elfos-pitch-andrew-animated.srt`. Earlier videos are unchanged.
 - Browser traces/reports: `test-results/` and the documentation for each suite.
 - Production result: `artifacts/production-check.json`.
-- Video timing/interactions: `artifacts/pitch-recording-report.json`; automated review: `artifacts/pitch-review.json`.
+- Latest video timing/interactions: `artifacts/pitch-andrew-animated-report.json`; automated review: `artifacts/pitch-andrew-animated-review.json`.
 - Public-site verification: `artifacts/hosted-check.json` and `docs/github-pages.md`.
 
 The Firefox 159/macOS native reflection crash was isolated and handled with a narrowly gated test-only compatibility path. Full document scope, rules, contrast checks, and negative controls remain intact; no production application behavior was changed for it. See `docs/accessibility.md`.

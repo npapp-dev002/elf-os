@@ -11,7 +11,7 @@ This guide does not deploy the app, publish a video, or send email. Replace ever
 ## Current submission status
 
 - **Prototype URL — ready:** https://npapp-dev002.github.io/elf-os/ . Deployed and verified in fresh unauthenticated browsers.
-- **Video — local:** `artifacts/elfos-pitch.mp4`, exactly 2:40. Full playback review and a public/unlisted viewing URL remain outstanding.
+- **Video — local:** `artifacts/elfos-pitch-andrew-animated.mp4`, exactly 2:40, with Andrew narration and the refreshed hero animation. Full playback review and a public/unlisted viewing URL remain outstanding.
 - **Email — not sent.** Use both final verified links in the last submission before the deadline.
 
 ## Preflight checklist

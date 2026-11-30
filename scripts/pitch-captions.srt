@@ -1,40 +1,39 @@
 1
-00:00:00,180 --> 00:00:03,850
+00:00:00,180 --> 00:00:03,700
 Meet ElfOS: less admin, more Christmas.
 
 2
-00:00:03,850 --> 00:00:08,350
-OpenCode, powered by GPT-6.1 Sol,
-coordinated parallel coding agents.
+00:00:03,700 --> 00:00:10,500
+We built this North Pole workspace with
+OpenCode, powered by GPT-6.1 Sol.
 
 3
-00:00:08,350 --> 00:00:15,500
+00:00:10,500 --> 00:00:16,500
 React, TypeScript, and Vite bring it to the browser.
-Vitest and Playwright check the workflows.
 
 4
-00:00:15,500 --> 00:00:21,700
-AI accelerated development; our product direction stayed
-focused on clarity, usefulness, and Christmas character.
+00:00:16,500 --> 00:00:21,700
+Vitest and Playwright check the workflows.
 
 5
-00:00:22,180 --> 00:00:28,300
-The dashboard gives Santa and the head elves
-a calm starting point: a personal greeting,
+00:00:22,180 --> 00:00:27,000
+Prefer less motion?
+The hero becomes a static sleigh.
 
 6
-00:00:28,300 --> 00:00:34,650
-a workshop scene, useful metrics, production
-progress, a sleigh plan, and a short briefing.
+00:00:27,000 --> 00:00:34,000
+Switching motion back on never replays
+its single arrival flight and golden trail.
 
 7
-00:00:34,650 --> 00:00:38,250
-Evergreen, cream, mint, and gold
-make it feel like a workshop,
+00:00:34,000 --> 00:00:38,600
+Below, the dashboard brings toy production
+progress, wish metrics, a sleigh plan,
 
 8
-00:00:38,250 --> 00:00:42,700
-not a spreadsheet.
+00:00:38,600 --> 00:00:42,700
+and clear daily priorities into
+one calm workshop overview.
 
 9
 00:00:43,180 --> 00:00:47,050

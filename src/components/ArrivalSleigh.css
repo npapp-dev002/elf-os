@@ -1,0 +1,112 @@
+.dash-arrival-root,
+.dash-arrival-root * {
+  pointer-events: none;
+}
+
+.dash-arrival-root {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.dash-arrival-track {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  left: max(38%, 365px);
+  height: 78px;
+  overflow: hidden;
+}
+
+.dash-arrival-carrier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  transform-origin: 60px 30px;
+}
+
+.dash-arrival-flight {
+  animation: elfos-sleigh-arrival 4.8s ease-in-out 1 both;
+  will-change: transform, opacity;
+}
+
+.dash-arrival-static {
+  top: 8px;
+  right: 12%;
+  left: auto;
+  width: 120px;
+}
+
+.dash-arrival-sleigh {
+  display: block;
+  width: 120px;
+  height: 60px;
+  overflow: hidden;
+}
+
+.dash-arrival-stardust {
+  position: absolute;
+  top: 22px;
+  left: -70px;
+  width: 70px;
+  height: 30px;
+  color: #e4c483;
+}
+
+@keyframes elfos-sleigh-arrival {
+  0% {
+    transform: translate3d(-130px, 12px, 0) rotate(2deg);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.9;
+  }
+
+  35% {
+    transform: translate3d(calc(35% - 80px), 4px, 0) rotate(-3deg);
+    opacity: 1;
+  }
+
+  65% {
+    transform: translate3d(calc(65% - 38px), 0, 0) rotate(-1deg);
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate3d(calc(100% + 12px), 12px, 0) rotate(2deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .dash-arrival-track {
+    top: auto;
+    bottom: 74px;
+    left: 0;
+    height: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-arrival-flight {
+    top: 8px;
+    right: 12%;
+    left: auto;
+    width: 120px;
+    transform: none;
+    opacity: 1;
+    animation: none;
+    will-change: auto;
+  }
+
+  .dash-arrival-stardust {
+    display: none;
+  }
+}
