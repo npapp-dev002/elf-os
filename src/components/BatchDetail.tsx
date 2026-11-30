@@ -1,6 +1,7 @@
 import { ArrowRight, Check, CheckCheck, ClipboardCheck, Clock3, Flag, Gift, Hammer, MapPin, PackageCheck, Sparkles, User } from 'lucide-react'
 import { STAGE_LABELS, NEXT_STAGE_ACTION } from '../data'
 import { batchProgress, STAGES } from '../lib/workspace'
+import { assetUrl } from '../lib/assetUrl'
 import type { ToyBatch } from '../types'
 import { Dialog } from './Dialog'
 
@@ -19,7 +20,7 @@ export function BatchDetail({ batch, onClose, onAdvance }: BatchDetailProps) {
     <Dialog title={batch.name} eyebrow={`A LITTLE WONDER · ${batch.id}`} onClose={onClose} wide>
       <div className="detail-intro">
         <div className="detail-toy" style={{ backgroundColor: batch.color }}>
-          {batch.icon === 'bear' ? <img src="/illustrations/toy-bear.svg" alt="A little teddy bear with a festive scarf" /> : <Gift size={50} strokeWidth={1.2} aria-hidden="true" />}
+          {batch.icon === 'bear' ? <img src={assetUrl('illustrations/toy-bear.svg')} alt="A little teddy bear with a festive scarf" /> : <Gift size={50} strokeWidth={1.2} aria-hidden="true" />}
         </div>
         <div className="detail-intro-copy">
           <span className={`status-pill status-pill--${batch.stage}`}><span />{STAGE_LABELS[batch.stage]}</span>

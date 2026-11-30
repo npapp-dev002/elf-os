@@ -9,7 +9,10 @@ import AxeBuilder from '@axe-core/playwright'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const port = Number(process.env.PRODUCTION_TEST_PORT || 4174)
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('PRODUCTION_TEST_PORT must be an integer between 1024 and 65535.')
-const url = `http://127.0.0.1:${port}`
+const origin = `http://127.0.0.1:${port}`
+const basePath = process.argv[2] || process.env.PRODUCTION_TEST_BASE_PATH || '/'
+if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(basePath)) throw new Error('The production base must be a slash-delimited path such as / or /elf-os/.')
+const url = `${origin}${basePath}`
 const routes = [
   ['overview', 'Good morning, Juniper'],
   ['workshop', 'Small hands. Big magic.'],
@@ -17,12 +20,12 @@ const routes = [
   ['team', 'Good things happen together.'],
   ['settings', 'Make yourself at ho-ho-home.'],
 ]
-const report = { timestamp: new Date().toISOString(), source: 'Built dist/ served by Vite preview', pages: [], checks: [], browserErrors: [], externalRequests: [], succeeded: false }
+const report = { timestamp: new Date().toISOString(), source: 'Built dist/ served by Vite preview', basePath, pages: [], checks: [], browserErrors: [], externalRequests: [], succeeded: false }
 let server
 let browser
 
 async function startPreview() {
-  server = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] })
+  server = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--base', basePath, '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] })
   await new Promise((resolve, reject) => {
     let output = ''
     const timer = setTimeout(() => reject(new Error(`Production preview did not start.\n${output}`)), 15_000)
@@ -30,7 +33,7 @@ async function startPreview() {
     server.once('exit', (code) => { clearTimeout(timer); reject(new Error(`Production preview exited with ${code}. A busy port is not a reason to kill another server.\n${output}`)) })
     const consume = (data) => {
       output = (output + data).slice(-8000)
-      if (output.includes(`${url}/`)) { clearTimeout(timer); resolve() }
+      if (output.includes(url)) { clearTimeout(timer); resolve() }
     }
     server.stdout.on('data', consume)
     server.stderr.on('data', consume)
@@ -54,7 +57,7 @@ try {
   const fontRequests = []
   context.on('request', (request) => {
     const requestUrl = request.url()
-    if (/^https?:/.test(requestUrl) && new URL(requestUrl).origin !== url) report.externalRequests.push(requestUrl)
+    if (/^https?:/.test(requestUrl) && new URL(requestUrl).origin !== origin) report.externalRequests.push(requestUrl)
     if (request.resourceType() === 'font') fontRequests.push(requestUrl)
   })
   page.on('pageerror', (error) => report.browserErrors.push(error.message))
@@ -63,7 +66,7 @@ try {
   })
 
   for (const [route, heading] of routes) {
-    await page.goto(`${url}/#${route}`)
+    await page.goto(`${url}#${route}`)
     await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
     await page.evaluate(async () => { await document.fonts.ready })
     const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
@@ -72,7 +75,7 @@ try {
   }
   report.checks.push('All five built pages load with zero axe WCAG 2.1 A/AA violations')
 
-  await page.goto(`${url}/#workshop`)
+  await page.goto(`${url}#workshop`)
   await page.getByRole('button', { name: 'Create batch', exact: true }).click()
   const form = page.getByRole('dialog', { name: 'A new little wonder', exact: true })
   const name = 'Production smoke sleigh bear'
@@ -94,7 +97,7 @@ try {
   await expect(page.getByRole('article', { name: `${name}, Ready to go`, exact: true })).toBeVisible()
   report.checks.push('Create, all three production transitions, and reload persistence work in the built app')
 
-  await page.goto(`${url}/#overview`)
+  await page.goto(`${url}#overview`)
   const task = page.getByRole('checkbox').first()
   await task.check()
   await page.reload()
@@ -124,5 +127,5 @@ try {
   if (browser) await browser.close()
   await stopPreview()
   await mkdir(join(root, 'artifacts'), { recursive: true })
-  await writeFile(join(root, 'artifacts/production-check.json'), `${JSON.stringify(report, null, 2)}\n`)
+  await writeFile(join(root, basePath === '/' ? 'artifacts/production-check.json' : 'artifacts/production-pages-check.json'), `${JSON.stringify(report, null, 2)}\n`)
 }

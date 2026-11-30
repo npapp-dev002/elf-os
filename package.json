@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:pages": "tsc -b && vite build --base=/elf-os/",
     "preview": "vite preview --host 0.0.0.0",
     "lint": "eslint .",
     "test": "vitest run",
@@ -14,6 +15,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:production": "npm run build && node scripts/verify-production.mjs",
+    "test:pages": "npm run build:pages && node scripts/verify-production.mjs /elf-os/",
     "test:all": "npm run lint && npm run test && npm run build && npm run test:e2e && node scripts/verify-production.mjs",
     "pitch:record": "node scripts/record-pitch.mjs"
   },

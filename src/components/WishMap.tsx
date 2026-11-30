@@ -12,6 +12,7 @@ import {
   Wand2,
 } from "lucide-react";
 import "./WishMap.css";
+import { assetUrl } from "../lib/assetUrl";
 
 type TourRegion = {
   id: string;
@@ -189,7 +190,7 @@ export function WishMap({ onNotify }: WishMapProps) {
             <div className="map-canvas">
               <img
                 className="map-world-illustration"
-                src="/illustrations/world-map.svg"
+                src={assetUrl('illustrations/world-map.svg')}
                 alt=""
                 draggable={false}
               />

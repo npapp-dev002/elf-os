@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ToyBatch, WorkshopTask } from '../types';
+import { assetUrl } from '../lib/assetUrl';
 import './Dashboard.css';
 
 type DashboardProps = {
@@ -148,7 +149,7 @@ export function Dashboard({
           <button type="button" className="dash-hero-button" onClick={onOpenWorkshop}>Let’s make some magic <ArrowRight size={15} strokeWidth={1.8} aria-hidden="true" /></button>
         </div>
         <div className="dash-hero-visual">
-          <img src="/illustrations/north-pole-workshop.svg" alt="Snow-covered North Pole toy workshop with glowing windows" decoding="async" draggable={false} />
+          <img src={assetUrl('illustrations/north-pole-workshop.svg')} alt="Snow-covered North Pole toy workshop with glowing windows" decoding="async" draggable={false} />
         </div>
         <Star className="dash-hero-star dash-hero-star--one" size={11} fill="currentColor" strokeWidth={0.6} aria-hidden="true" />
         <Star className="dash-hero-star dash-hero-star--two" size={7} fill="currentColor" strokeWidth={0.6} aria-hidden="true" />
@@ -218,7 +219,7 @@ export function Dashboard({
               <h2 className="dash-panel-title" id={`${id}-sleigh`}>Sleigh status</h2>
               <span className="dash-sleigh-badge"><span aria-hidden="true" />On track</span>
             </div>
-            <img className="dash-sleigh-illustration" src="/illustrations/sleigh.svg" alt="Christmas sleigh filled with gifts, ready for its journey" loading="lazy" decoding="async" draggable={false} />
+            <img className="dash-sleigh-illustration" src={assetUrl('illustrations/sleigh.svg')} alt="Christmas sleigh filled with gifts, ready for its journey" loading="lazy" decoding="async" draggable={false} />
             <h3 className="dash-sleigh-heading">Almost ready for takeoff</h3>
             <div className="dash-sleigh-progress-label"><span>Christmas Eve readiness</span><strong>86%</strong></div>
             <div className="dash-sleigh-progress" role="progressbar" aria-label="Sleigh readiness" aria-valuemin={0} aria-valuemax={100} aria-valuenow={86}><span /></div>

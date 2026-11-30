@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Bell, BookOpen, Check, CheckCheck, ChevronRight, Coffee, Compass, Gift, Heart, LayoutDashboard, Menu, Search, Settings2, ShieldCheck, Snowflake, Sparkles, Users, X } from 'lucide-react'
 import { createInitialState, STAGE_LABELS } from './data'
 import { advanceBatch, createBatch } from './lib/workspace'
+import { assetUrl } from './lib/assetUrl'
 import { useWorkspace } from './hooks/useWorkspace'
 import type { NewBatchInput, Page, ToyBatch } from './types'
 import { Dashboard } from './components/Dashboard'
@@ -170,7 +171,7 @@ export function App() {
       {mobileOpen && <button type="button" className="sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <aside ref={sidebarRef} className={`sidebar${mobileOpen ? ' sidebar--open' : ''}`} aria-label="Workspace sidebar">
         <a className="brand" href="#overview" aria-label="ElfOS home" onClick={(event) => { event.preventDefault(); navigate('overview') }}>
-          <img src="/brand/elfos-mark-light.svg" alt="" className="brand-mark" />
+          <img src={assetUrl('brand/elfos-mark-light.svg')} alt="" className="brand-mark" />
           <span>elf<span className="brand-os">OS</span><span className="brand-dot">.</span></span>
         </a>
         <button type="button" className="sidebar-mobile-close icon-button" aria-label="Close menu" onClick={() => setMobileOpen(false)}><X size={20} aria-hidden="true" /></button>
