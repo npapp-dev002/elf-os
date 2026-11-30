@@ -1,8 +1,8 @@
 # Interaction lab — proposals, not shipped
 
-**North star:** an elf’s decision should travel across the OS. Everything below uses fictional letters, colleague availability, inventory, and rehearsal data. No runtime AI, backend, actual delivery, or children’s personal data.
+**North star:** an elf’s decision should travel across the OS. Fictional letters, colleagues, stock, and rehearsal only. No runtime AI, backend, actual delivery, or children’s personal data.
 
-**Shared accessibility:** all six offer named keyboard/touch buttons; dragging is optional. Reduced motion uses static before/after states and polite status announcements. No timers, sound-dependent clues, or color-only outcomes.
+**Shared accessibility:** all six offer named keyboard buttons and large touch targets; dragging is optional. Reduced motion uses static before/after states and polite status announcements. No timers, sound-dependent clues, or color-only outcomes.
 
 ## Six distinctive mechanics
 
@@ -19,17 +19,17 @@
 ### 3. Mend, don’t discard
 **Flow:** inspect a seeded quality fault → replace the axle or repair it with a sleeve → deduct different materials and assign a repair task → toy preview changes, Team gains work, Overview shows the material balance.
 
-**Need:** balance craftsmanship against scarcity. **Access:** inspect/repair buttons. **Mock/risk:** one defect fixture and two recipes; avoid implying that clicking an illustration performs a genuine safety test.
+**Need:** balance craftsmanship against scarcity. **Access:** inspect/repair buttons. **Mock/risk:** one defect fixture and two recipes; not a genuine safety test.
 
 ### 4. Borrow a pair of hands
 **Flow:** blocked batch requests help → reserve an available specialist or split work with a generalist → change local assignments and task capacity → Team shows the reservation, Workshop loses the blocker, Overview explains the changed queue.
 
-**Need:** coordinate help without a productivity leaderboard. **Access:** selectable colleague cards and confirmation. **Mock/risk:** seeded capacity buckets and reversible assignments; clearly a local planning exercise, not a message sent to coworkers.
+**Need:** coordinate help without a productivity leaderboard. **Access:** selectable colleague cards and confirmation. **Mock/risk:** seeded capacity buckets and reversible assignments; local planning, never actual coworker messaging.
 
 ### 5. The material commons
 **Flow:** open a low-fabric warning → reserve fresh cloth or use compatible offcuts → change inventory reservations and recipe → swatch preview changes; another batch shows exactly what material remains available.
 
-**Need:** expose opportunity cost instead of silently prioritizing one batch. **Access:** swatch radio buttons with text labels. **Mock/risk:** tiny inventory ledger; validate compatibility and never offer an unsuitable substitute simply because it looks festive.
+**Need:** expose opportunity cost instead of silently prioritizing one batch. **Access:** swatch radio buttons with text labels. **Mock/risk:** tiny inventory ledger; validate compatibility; festive styling cannot justify unsuitable substitutes.
 
 ### 6. Set down the work safely
 **Flow:** enter Cocoa Corner with unfinished work → park it with a return note or request seeded coverage → save handoff state and a resume bookmark → Team shows the covering task, Dashboard preserves the next step, Cocoa offers “Return to your bench.”
