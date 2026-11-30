@@ -27,4 +27,4 @@ The updated pitch uses the user’s existing **Microsoft Andrew Multilingual Neu
 
 ## Published release
 
-The tested motion is live at https://npapp-dev002.github.io/elf-os/ from source commit `9b2f891`. A fresh unauthenticated browser verified one flight, the project-subpath artwork, no return-navigation replay, and the static reduced-motion alternative. The new 160-second Andrew export passed all 13 capture checkpoints and full media/caption checks; it is saved at `artifacts/elfos-pitch-andrew-animated.mp4`. No earlier video was overwritten, and the video itself has not been published.
+The tested motion is live at https://npapp-dev002.github.io/elf-os/ from source commit `9b2f891`. A fresh unauthenticated browser verified one flight, the project-subpath artwork, no return-navigation replay, and the static reduced-motion alternative. The new 160-second Andrew export passed all 13 capture checkpoints and full media/caption checks; it is saved at `artifacts/elfos-pitch-andrew-animated.mp4` and is now viewable at https://npapp-dev002.github.io/elf-os/pitch/ . No earlier video was overwritten, and adding the watch page left the deployed app files unchanged.

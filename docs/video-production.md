@@ -13,13 +13,13 @@ The recorder captures **the running production app**, not a storyboard or old fo
 - Twenty sampled frames were visually reviewed in `artifacts/andrew-animated-contact-sheet.png`.
 - Earlier Samantha and Andrew exports remain byte-for-byte unchanged.
 
-Reports: `artifacts/pitch-andrew-animated-report.json` and `artifacts/pitch-andrew-animated-review.json`. Full human playback review and video publication remain outstanding.
+Reports: `artifacts/pitch-andrew-animated-report.json` and `artifacts/pitch-andrew-animated-review.json`. The separate public watch page is now https://npapp-dev002.github.io/elf-os/pitch/ , with verified playback, English captions, and transcript. The recorder itself does not publish; [the watch-page publication](../website/pitch/README.md) adds only an independent `pitch/` directory. Full human playback review and email submission remain outstanding.
 
 ## Preserved historical deliverables — not the animation refresh
 
 The current workspace contains `artifacts/elfos-pitch.mp4` (5.76 MiB) and `artifacts/elfos-pitch.srt`. The original run is preserved at `artifacts/pitch-2026-11-30T10-48-25-639Z-0U1CwX/`.
 
-That **prior version** was verified as a 160-second H.264/AAC export, with 10 successful UI checkpoints, zero recording/runtime errors, and non-silent narration (mean −16.2 dB, peak −1.3 dB). Twenty sampled frames were visually reviewed in `artifacts/pitch-contact-sheet.png`. This is not a claim that a human watched and listened to the entire pitch; complete that final review before publishing. No video upload, public video URL, or email submission has occurred.
+That **prior version** was verified as a 160-second H.264/AAC export, with 10 successful UI checkpoints, zero recording/runtime errors, and non-silent narration (mean −16.2 dB, peak −1.3 dB). Twenty sampled frames were visually reviewed in `artifacts/pitch-contact-sheet.png`. That historical export was not published. The public watch page uses the newer Andrew animation refresh, and still requires a full human watch/listen review before email submission.
 
 The separately generated **prior Andrew version** is `artifacts/elfos-pitch-andrew.mp4` and `artifacts/elfos-pitch-andrew.srt`. Its retained helper/report/README/credit renderer are in `artifacts/pitch-andrew-2026-11-30T13-24-34Z-trlr1a4t/`. That helper reused old UI footage; it is **not** the new animation recording. These files and the voice-preview approval README are read-only and remain unchanged.
 
@@ -114,4 +114,4 @@ The workshop-flow prototype is an **isolated design study**; Promise Thread rema
 1. Watch the **entire exported MP4**, with sound. Automated stream/timing checks are not human visual or audio review.
 2. Confirm the actual one-shot flight/golden trail, readable static fallback, **Microsoft Andrew (Neural)** credit, AI-tools/technologies introduction, intelligible speech, actual caption timing, and runtime **strictly under 3:00**. Full captions are selectable, not burned over the production footer.
 3. Keep the demonstration-data, local-storage, and illustrative-route qualifications intact. No account, live backend, or delivery routing is being promised.
-4. Upload the final file manually to the chosen public/unlisted hosting service, then verify the link signed out. See [`submission.md`](submission.md). A local artifact path is **not** a submission URL.
+4. Open https://npapp-dev002.github.io/elf-os/pitch/ signed out and review the published playback/captions. Both submission URLs are now ready; see [`submission.md`](submission.md). A future regenerated export needs a separately verified watch-page update—recording alone does not replace the published video.

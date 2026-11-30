@@ -76,7 +76,7 @@ Full narration generation sends the public canonical script to Microsoft Edge on
 
 The recorder captures fresh production UI at **1440 × 1000**, including the actual arrival, static fallback, no-replay check, and workshop/mobile journey. A complete successful preflight has **13 UI checkpoints**. A successful full export writes a **local narrated H.264/AAC MP4**, targeting 160 seconds, to `artifacts/pitch-andrew-animated-<timestamp>-<unique>/elfos-pitch-andrew-animated.mp4`, with its SRT and recording/generation reports in the same fresh run directory. Previous videos remain preserved.
 
-**Current status:** the refreshed Andrew animated video is generated at `artifacts/elfos-pitch-andrew-animated.mp4`, with its `.srt` sidecar. The 160-second export passed all 13 checkpoints, full decoding, audio-level checks, and word-aligned caption validation. Review the reports and watch/listen to the whole exported file before publishing it. Earlier exports are preserved. Running the recorder itself does not upload the video, generate a public video URL, or send email.
+**Current status:** the refreshed Andrew animated video is available at https://npapp-dev002.github.io/elf-os/pitch/ and locally at `artifacts/elfos-pitch-andrew-animated.mp4`. The 160-second export passed all 13 checkpoints, full decoding, audio-level checks, and word-aligned caption validation. Public playback/captions were verified in five browser contexts. Watch/listen to the whole pitch before submitting it. Earlier exports are preserved; no submission email has been sent.
 
 ### Manual recording and export
 

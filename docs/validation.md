@@ -1,6 +1,6 @@
 # ElfOS local validation
 
-Local checks and public GitHub Pages deployment were verified on November 30, 2026. This record does not claim that the removed full quality workflow succeeded, or that video publication or jury submission occurred.
+Local checks, public GitHub Pages deployment, and the separate video watch page were verified on November 30, 2026. This record does not claim that the removed full quality workflow succeeded or that jury submission occurred.
 
 | Check | Latest result |
 | --- | --- |
@@ -18,6 +18,7 @@ Local checks and public GitHub Pages deployment were verified on November 30, 20
 | Pitch rehearsal and capture | All 13 real UI and animation checkpoints passed |
 | Narrated video | Fresh Andrew export: 160 seconds, H.264/AAC, 39 word-aligned caption cues, full decoding passed, zero recording errors |
 | GitHub Pages | Refreshed from `9b2f891`; successful Pages deployment and unauthenticated site/hero verification |
+| Public watch page | Playback, captions, transcript, no autoplay, and layout verified in five browser contexts; existing app files unchanged |
 
 ## Browser coverage
 
@@ -43,6 +44,7 @@ The reliability suite covers blocked storage, corrupted/legacy data, quota recov
 
 - Local prototype: run `npm run dev` and use the URL printed by Vite (normally `http://localhost:5173`).
 - Public prototype: `https://npapp-dev002.github.io/elf-os/`; no account or special permissions required.
+- Public video: `https://npapp-dev002.github.io/elf-os/pitch/`; no account or special permissions required.
 - Latest local video: `artifacts/elfos-pitch-andrew-animated.mp4`; captions: `artifacts/elfos-pitch-andrew-animated.srt`. Earlier videos are unchanged.
 - Browser traces/reports: `test-results/` and the documentation for each suite.
 - Production result: `artifacts/production-check.json`.
@@ -52,4 +54,4 @@ The reliability suite covers blocked storage, corrupted/legacy data, quota recov
 
 The Firefox 159/macOS native reflection crash was isolated and handled with a narrowly gated test-only compatibility path. Full document scope, rules, contrast checks, and negative controls remain intact; no production application behavior was changed for it. See `docs/accessibility.md`.
 
-**Not completed:** full human video playback review, video publication, and email submission. The prototype URL is ready; the video viewing URL still needs publication and signed-out verification. Instructions and the email draft are in [submission.md](submission.md).
+**Not completed:** full human video playback review and email submission. Both public URLs are ready and verified. Instructions and the email draft are in [submission.md](submission.md).

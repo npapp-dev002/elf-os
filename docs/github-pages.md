@@ -43,7 +43,11 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 - A separate fresh-browser check confirmed the deployed one-shot sleigh, correct `/elf-os/` artwork URL, no replay after navigation, and static reduced-motion alternative with no trail.
 - The flow-diagram study is committed in the repository but is not installed in the production Workshop or included in this Pages build.
 
-Latest local evidence: `artifacts/hosted-check.json`, `artifacts/hosted-hero-check.json`, and `artifacts/pages-publication-latest.json`. The regenerated Andrew video remains a local deliverable, not a published video URL.
+App-release evidence: `artifacts/hosted-check.json`, `artifacts/hosted-hero-check.json`, and `artifacts/pages-publication-latest.json`. The subsequent independent video publication is recorded below.
+
+### Independent video watch page
+
+The Andrew pitch is now public at https://npapp-dev002.github.io/elf-os/pitch/ . Only the new `pitch/` directory was added on `gh-pages` commit `53f456b`; all existing application paths/blobs remain unchanged. [The Pages deployment succeeded](https://github.com/npapp-dev002/elf-os/actions/runs/46449364486), public playback/captions passed in five browser contexts, and the app was verified again. The page has no autoplay and no browser-storage access. See [the watch-page documentation](../website/pitch/README.md).
 
 ### Initial publication
 

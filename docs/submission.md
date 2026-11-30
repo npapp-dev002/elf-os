@@ -11,7 +11,7 @@ This guide does not deploy the app, publish a video, or send email. Replace ever
 ## Current submission status
 
 - **Prototype URL — ready:** https://npapp-dev002.github.io/elf-os/ . Deployed and verified in fresh unauthenticated browsers.
-- **Video — local:** `artifacts/elfos-pitch-andrew-animated.mp4`, exactly 2:40, with Andrew narration and the refreshed hero animation. Full playback review and a public/unlisted viewing URL remain outstanding.
+- **Video URL — ready:** https://npapp-dev002.github.io/elf-os/pitch/ . Exactly 2:40, with Andrew narration, English captions, and transcript; public playback was verified without authentication. Full human playback review remains outstanding.
 - **Email — not sent.** Use both final verified links in the last submission before the deadline.
 
 ## Preflight checklist
@@ -94,7 +94,7 @@ toy-production workshop: search and filters, batch creation, inspection, and
 progression from Queued to Crafting to Quality to Ready.
 
 Interactive prototype: https://npapp-dev002.github.io/elf-os/
-Video pitch (under 3 minutes): <PUBLIC_OR_UNLISTED_VIDEO_URL>
+Video pitch (under 3 minutes): https://npapp-dev002.github.io/elf-os/pitch/
 
 AI tools used: OpenCode, powered by GPT-6.1 Sol, coordinating parallel coding
 agents for interface development, interactions, tests, and documentation.
@@ -108,4 +108,4 @@ Best regards,
 <YOUR_NAME>
 ```
 
-Before sending, replace the video URL and name placeholders, verify both links again, and send before 5:00 PM in the confirmed timezone. **Only the last submission counts.**
+Before sending, replace the name placeholder, watch/listen to the full pitch, verify both links again, and send before 5:00 PM in the confirmed timezone. **Only the last submission counts.**

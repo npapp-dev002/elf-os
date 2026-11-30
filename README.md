@@ -2,6 +2,8 @@
 
 **Public prototype:** [npapp-dev002.github.io/elf-os](https://npapp-dev002.github.io/elf-os/) — no sign-in required.
 
+**Watch the 2:40 Andrew pitch:** [npapp-dev002.github.io/elf-os/pitch](https://npapp-dev002.github.io/elf-os/pitch/) — English captions and transcript, no sign-in.
+
 A warm, modern operating system for Santa’s workshop. Original Christmas illustrations, a calm dashboard, and a genuinely interactive toy-production workflow. No accounts, backend, database, or external API keys.
 
 ## Run locally
@@ -65,7 +67,7 @@ The recorder demonstrates the real application in a fresh browser profile, using
 
 **The working prototype is published on GitHub Pages.** See [docs/github-pages.md](docs/github-pages.md) for the branch-based deployment and `npm run test:pages` / `npm run test:hosted` verification commands. Deployment uses a static `gh-pages` branch; no custom Actions workflow was added.
 
-**Video publication and email submission remain separate steps.** Review the final pitch, upload it to a public/unlisted video host, and verify its viewing link without signing in. Do not submit local URLs, placeholder URLs, or an unreviewed video. Netlify and Vercel configurations remain available as alternative prototype hosts.
+**The video is published on a separate watch page.** Its player does not autoplay, has English captions and a transcript, and loads no video resources in the app. Playback was verified in five fresh browser contexts; the existing deployed app files were unchanged. Full human playback review and email submission remain separate steps. See [website/pitch/README.md](website/pitch/README.md).
 
 ## Workshop-flow investigation
 
