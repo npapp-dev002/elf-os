@@ -1,0 +1,133 @@
+1
+00:00:00,180 --> 00:00:03,850
+Meet ElfOS: less admin, more Christmas.
+
+2
+00:00:03,850 --> 00:00:08,350
+OpenCode, powered by GPT-6.1 Sol,
+coordinated parallel coding agents.
+
+3
+00:00:08,350 --> 00:00:15,500
+React, TypeScript, and Vite bring it to the browser.
+Vitest and Playwright check the workflows.
+
+4
+00:00:15,500 --> 00:00:21,700
+AI accelerated development; our product direction stayed
+focused on clarity, usefulness, and Christmas character.
+
+5
+00:00:22,180 --> 00:00:28,300
+The dashboard gives Santa and the head elves
+a calm starting point: a personal greeting,
+
+6
+00:00:28,300 --> 00:00:34,650
+a workshop scene, useful metrics, production
+progress, a sleigh plan, and a short briefing.
+
+7
+00:00:34,650 --> 00:00:38,250
+Evergreen, cream, mint, and gold
+make it feel like a workshop,
+
+8
+00:00:38,250 --> 00:00:42,700
+not a spreadsheet.
+
+9
+00:00:43,180 --> 00:00:47,050
+The task checklist turns that overview into action.
+
+10
+00:00:47,050 --> 00:00:53,350
+I can mark a priority task complete
+and see its state change immediately.
+
+11
+00:00:53,350 --> 00:00:59,700
+That small interaction keeps everyday coordination visible,
+without another meeting or a separate to-do app.
+
+12
+00:01:00,180 --> 00:01:06,700
+Now into the workshop. Batches are organized
+into Queued, Crafting, Quality, and Ready.
+
+13
+00:01:06,700 --> 00:01:13,850
+I can switch between a visual board and a compact list,
+then use search and filters
+
+14
+00:01:13,850 --> 00:01:18,400
+to focus on the work that matters.
+
+15
+00:01:18,400 --> 00:01:22,700
+This is a functional module,
+not just a presentation screen.
+
+16
+00:01:23,180 --> 00:01:29,450
+Let's create a new batch.
+I enter the required details and submit.
+
+17
+00:01:29,450 --> 00:01:35,550
+The batch appears in the queue,
+ready for the next step.
+
+18
+00:01:35,550 --> 00:01:41,650
+The workflow makes the next action obvious
+and keeps the form short,
+
+19
+00:01:41,650 --> 00:01:46,700
+so an elf can return to making toys
+instead of managing software.
+
+20
+00:01:47,180 --> 00:01:50,150
+Opening the batch reveals its details.
+
+21
+00:01:50,150 --> 00:01:58,850
+I advance it through crafting and quality to ready,
+watching the status change.
+
+22
+00:01:58,850 --> 00:02:05,550
+These edits are saved locally in this browser,
+so a reload preserves the work.
+
+23
+00:02:05,550 --> 00:02:09,700
+There is no account or backend
+pretending to be live.
+
+24
+00:02:10,180 --> 00:02:16,600
+On a narrow screen, the same experience adapts
+for quick checks around the workshop.
+
+25
+00:02:16,600 --> 00:02:22,200
+Clear labels, readable contrast,
+and keyboard-friendly controls guide the design.
+
+26
+00:02:22,200 --> 00:02:28,700
+The prototype uses demonstration data; sleigh planning
+is illustrative, not live routing or a delivery promise.
+
+27
+00:02:29,180 --> 00:02:37,000
+ElfOS connects the overview to real actions,
+while keeping the North Pole warm and human.
+
+28
+00:02:37,000 --> 00:02:39,750
+Less admin. More Christmas.

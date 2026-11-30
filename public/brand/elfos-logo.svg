@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="268" height="72" viewBox="0 0 268 72" role="img" aria-labelledby="elfos-logo-title elfos-logo-desc" focusable="false">
+  <title id="elfos-logo-title">elfOS</title>
+  <desc id="elfos-logo-desc">The elfOS wordmark in a bespoke geometric sans, beside an evergreen topped by a gold North Star.</desc>
+  <g transform="translate(4 4)">
+    <path fill="#d9b56b" d="M32 3 34.4 8.6 40 11 34.4 13.4 32 19 29.6 13.4 24 11 29.6 8.6Z"/>
+    <path fill="#163f35" d="M32 21c.8 0 1.6.4 2.1 1.1l10.2 14.1c.9 1.3 0 3.3-1.7 3.3H38l12.1 11.6c1.4 1.4.4 3.9-1.6 3.9H36v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4H15.5c-2 0-3-2.5-1.6-3.9L26 39.5h-4.6c-1.7 0-2.6-2-1.7-3.3l10.2-14.1c.5-.7 1.3-1.1 2.1-1.1Z"/>
+  </g>
+  <!-- Original editable letter outlines; no installed font is required. -->
+  <g transform="translate(82 12)" fill="#163f35" fill-rule="evenodd">
+    <path aria-label="e" d="M32.2 34.6H7.5c.7 5.3 4.1 8.5 9.4 8.5 4.1 0 7.1-1.4 9.1-4.1l5.3 3.5c-3.1 4.5-8.1 6.9-14.6 6.9C6.4 49.4 0 42.4 0 31.8S6.4 14.2 16.6 14.2c9.8 0 15.7 6.5 15.7 16.9 0 1.1 0 2.3-.1 3.5ZM7.6 28.6h17.3c-.6-5.2-3.7-8.2-8.4-8.2-4.8 0-8.2 3.1-8.9 8.2Z"/>
+    <path aria-label="l" d="M40 0h7.2v48.5H40Z"/>
+    <path aria-label="f" d="M54 15h6v-3.8C60 3.9 64.2 0 71.8 0H78v6.4h-5.3c-3.7 0-5.5 1.8-5.5 5.3V15H78v6.5H67.2v27H60v-27h-6V15Z"/>
+    <path aria-label="O" d="M108 0c13 0 22 9.8 22 24.7s-9 24.7-22 24.7-22-9.8-22-24.7S95 0 108 0Zm0 7c-8.7 0-14.5 6.7-14.5 17.7s5.8 17.7 14.5 17.7 14.5-6.7 14.5-17.7S116.7 7 108 7Z"/>
+    <path aria-label="S" d="M155.2 49.4c-10.6 0-17.5-5.2-18.2-13.5h7.7c.6 4.5 4.4 6.8 10.6 6.8 6.1 0 9.7-2.5 9.7-6.4 0-3.7-2.9-5.3-9.6-6.9l-4.2-1c-9.1-2.1-13.6-6.2-13.6-13.7C137.6 6 144.5 0 155 0c10.1 0 16.8 5.1 17.8 13.4h-7.6c-.8-4.4-4.5-6.7-10.3-6.7-5.9 0-9.5 2.5-9.5 6.4 0 3.5 2.6 5.2 9.4 6.8l4.1 1c9.4 2.2 13.9 6.3 13.9 13.8 0 8.9-6.8 14.7-17.6 14.7Z"/>
+  </g>
+</svg>

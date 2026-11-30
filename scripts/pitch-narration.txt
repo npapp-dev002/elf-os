@@ -1,0 +1,15 @@
+Meet ElfOS: less admin, more Christmas. OpenCode, powered by GPT-6.1 Sol, coordinated parallel coding agents. React, TypeScript, and Vite bring it to the browser. Vitest and Playwright check the workflows. AI accelerated development; our product direction stayed focused on clarity, usefulness, and Christmas character.
+
+The dashboard gives Santa and the head elves a calm starting point: a personal greeting, a workshop scene, useful metrics, production progress, a sleigh plan, and a short briefing. Evergreen, cream, mint, and gold make it feel like a workshop, not a spreadsheet.
+
+The task checklist turns that overview into action. I can mark a priority task complete and see its state change immediately. That small interaction keeps everyday coordination visible, without another meeting or a separate to-do app.
+
+Now into the workshop. Batches are organized into Queued, Crafting, Quality, and Ready. I can switch between a visual board and a compact list, then use search and filters to focus on the work that matters. This is a functional module, not just a presentation screen.
+
+Let's create a new batch. I enter the required details and submit. The batch appears in the queue, ready for the next step. The workflow makes the next action obvious and keeps the form short, so an elf can return to making toys instead of managing software.
+
+Opening the batch reveals its details. I advance it through crafting and quality to ready, watching the status change. These edits are saved locally in this browser, so a reload preserves the work. There is no account or backend pretending to be live.
+
+On a narrow screen, the same experience adapts for quick checks around the workshop. Clear labels, readable contrast, and keyboard-friendly controls guide the design. The prototype uses demonstration data; sleigh planning is illustrative, not live routing or a delivery promise.
+
+ElfOS connects the overview to real actions, while keeping the North Pole warm and human. Less admin. More Christmas.

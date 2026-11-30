@@ -1,0 +1,1353 @@
+.workshop-module,
+.workshop-module * {
+  box-sizing: border-box;
+}
+
+.workshop-module {
+  --workshop-secondary: color-mix(in srgb, var(--muted, #7b887f) 70%, var(--text, #21392f));
+  min-width: 0;
+  width: 100%;
+  color: var(--text, #21392f);
+  font-family: 'DM Sans', sans-serif;
+  container-name: workshop;
+  container-type: inline-size;
+}
+
+.workshop-module :where(button, input, select) {
+  font: inherit;
+}
+
+.workshop-module button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.workshop-module button:focus-visible,
+.workshop-module input:focus-visible,
+.workshop-module select:focus-visible {
+  outline: 3px solid #71937a;
+  outline-offset: 3px;
+}
+
+.workshop-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.workshop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 29px;
+}
+
+.workshop-heading {
+  min-width: 0;
+}
+
+.workshop-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--green, #245c46);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.1px;
+  line-height: 1.5;
+}
+
+.workshop-eyebrow > svg {
+  color: var(--gold, #c6a054);
+}
+
+.workshop-heading h1 {
+  margin: 0;
+  color: var(--green-dark, #163f35);
+  font-size: clamp(28px, 3.6cqw, 40px);
+  font-weight: 600;
+  letter-spacing: -1.45px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.workshop-description {
+  max-width: 590px;
+  margin: 11px 0 0;
+  color: var(--workshop-secondary);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.workshop-create {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid var(--green, #245c46);
+  border-radius: 11px;
+  background: var(--green, #245c46);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.workshop-create:hover {
+  border-color: var(--green-dark, #163f35);
+  background: var(--green-dark, #163f35);
+  box-shadow: 0 3px 9px #163f3512;
+}
+
+.workshop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border, #e5e9e2);
+}
+
+.workshop-tabs {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid #e9ede5;
+  border-radius: 11px;
+  background: #eef1ea;
+}
+
+.workshop-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 33px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--workshop-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.workshop-tab:hover {
+  color: var(--green, #245c46);
+  background: #ffffff70;
+}
+
+.workshop-tab--active {
+  border-color: #e3e8de;
+  background: var(--surface, #fff);
+  color: var(--green, #245c46);
+  font-weight: 600;
+  box-shadow: 0 1px 3px #263e2d06;
+}
+
+.workshop-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: #e4e9df;
+  color: #56664c;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.workshop-tab--active .workshop-tab-count {
+  background: var(--mint, #e5f0e7);
+  color: var(--green, #245c46);
+}
+
+.workshop-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.workshop-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 196px;
+  min-width: 0;
+  height: 41px;
+  padding: 0 11px;
+  border: 1px solid var(--border, #e5e9e2);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: #99a299;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.workshop-search:focus-within {
+  border-color: #71937a;
+  box-shadow: 0 0 0 2px #71937a28;
+}
+
+.workshop-search:has(input:focus-visible) {
+  outline: 3px solid #71937a;
+  outline-offset: 3px;
+}
+
+.workshop-search > svg {
+  flex-shrink: 0;
+}
+
+.workshop-search input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text, #21392f);
+  font-size: 12px;
+  outline: none;
+}
+
+.workshop-search input::placeholder {
+  color: var(--workshop-secondary);
+  opacity: 1;
+}
+
+.workshop-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.workshop-search input:focus-visible {
+  outline: none;
+}
+
+.workshop-search-clear {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  width: 24px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted, #7b887f);
+}
+
+.workshop-search-clear:hover {
+  background: var(--mint, #e5f0e7);
+  color: var(--green, #245c46);
+}
+
+.workshop-category {
+  position: relative;
+  flex: 0 0 142px;
+  min-width: 0;
+  height: 41px;
+}
+
+.workshop-category select {
+  width: 100%;
+  height: 100%;
+  padding: 0 31px 0 12px;
+  appearance: none;
+  border: 1px solid var(--border, #e5e9e2);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: #5c6c60;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.workshop-category > svg {
+  position: absolute;
+  top: 14px;
+  right: 11px;
+  color: #869283;
+  pointer-events: none;
+}
+
+.workshop-view-toggle {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  height: 41px;
+  padding: 4px;
+  border: 1px solid var(--border, #e5e9e2);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+
+.workshop-view-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #74846c;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.workshop-view-button:hover,
+.workshop-view-button--active {
+  background: var(--mint, #e5f0e7);
+  color: var(--green, #245c46);
+}
+
+.workshop-results-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  padding: 12px 1px;
+}
+
+.workshop-result-count {
+  min-width: 0;
+  margin: 0;
+  color: var(--workshop-secondary);
+  font-size: 11px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.workshop-result-count strong {
+  color: #56694f;
+  font-weight: 600;
+}
+
+.workshop-result-query {
+  color: var(--workshop-secondary);
+}
+
+.workshop-reset {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--green, #245c46);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.workshop-reset:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.workshop-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0;
+}
+
+.workshop-stage {
+  --workshop-stage-color: #b79455;
+  min-width: 0;
+  min-height: 360px;
+  padding: 13px 11px 12px;
+  border: 1px solid #e9ede4;
+  border-radius: calc(var(--radius, 20px) - 4px);
+  background: #f0f3ed;
+}
+
+.workshop-stage--crafting {
+  --workshop-stage-color: #689878;
+}
+
+.workshop-stage--quality {
+  --workshop-stage-color: #b37b6d;
+}
+
+.workshop-stage--ready {
+  --workshop-stage-color: #588f88;
+}
+
+.workshop-stage-header {
+  padding: 2px 4px 15px;
+}
+
+.workshop-stage-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.workshop-stage-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: #405743;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.workshop-stage-dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--workshop-stage-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--workshop-stage-color) 10%, transparent);
+}
+
+.workshop-stage-count {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 5px;
+  border: 1px solid #e1e7da;
+  border-radius: 7px;
+  background: #e8ede2;
+  color: #5e6e53;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.workshop-stage-header > p {
+  margin: 7px 0 0;
+  color: #63715b;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.workshop-stage-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.batch-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e6ebe1;
+  border-radius: 13px;
+  background: var(--surface, #fff);
+  box-shadow: 0 2px 3px #2c442708;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.batch-card:hover,
+.batch-card:focus-within {
+  border-color: #cbd8c6;
+  box-shadow: 0 3px 8px #2c44270b;
+}
+
+.batch-card-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.batch-card-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 19px;
+  margin-bottom: 12px;
+}
+
+.batch-id {
+  color: #64715d;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.batch-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 6px;
+  border: 1px solid #f0ded7;
+  border-radius: 5px;
+  background: #fbf1eb;
+  color: var(--red, #ac575a);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.batch-priority svg {
+  flex-shrink: 0;
+}
+
+.batch-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.batch-icon {
+  display: inline-flex;
+  flex: 0 0 45px;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  border: 1px solid color-mix(in srgb, var(--batch-accent, #245c46) 13%, white);
+  border-radius: 12px;
+  background: var(--batch-tint, #e5f0e7);
+  color: var(--batch-accent, #245c46);
+}
+
+.batch-card-name {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text, #21392f);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.batch-card-open:hover .batch-card-name {
+  color: var(--green, #245c46);
+}
+
+.batch-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 15px;
+  color: #697660;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.batch-quantity,
+.batch-destination {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.batch-quantity > svg,
+.batch-destination > svg {
+  flex-shrink: 0;
+  color: #a0ab97;
+}
+
+.batch-quantity strong {
+  color: #66765d;
+  font-weight: 500;
+}
+
+.batch-destination > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.batch-progress {
+  margin-top: 17px;
+}
+
+.batch-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  color: #6a775f;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.batch-progress-label strong {
+  color: #5d7351;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-progress-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  background: #edf1e7;
+  color: #6e8d5b;
+}
+
+.batch-progress-bar::-webkit-progress-bar {
+  border-radius: 4px;
+  background: #edf1e7;
+}
+
+.batch-progress-bar::-webkit-progress-value {
+  border-radius: 4px;
+  background: #6e8d5b;
+}
+
+.batch-progress-bar::-moz-progress-bar {
+  border-radius: 4px;
+  background: #6e8d5b;
+}
+
+.batch-assignment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 17px 0 14px;
+}
+
+.batch-assignee {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: #617255;
+  font-size: 10px;
+}
+
+.batch-avatar {
+  display: inline-flex;
+  flex: 0 0 25px;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--batch-accent, #245c46) 16%, #f7f5eb);
+  color: var(--green-dark, #163f35);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15px;
+  line-height: 1;
+  box-shadow: 0 0 0 1px #e8ede2;
+}
+
+.batch-elf-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.batch-due {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 43%;
+  color: #6b7861;
+  font-size: 9px;
+}
+
+.batch-due > svg {
+  flex-shrink: 0;
+}
+
+.batch-due > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.batch-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 33px;
+  padding: 8px 10px;
+  border: 1px solid #e1ebda;
+  border-radius: 7px;
+  background: #edf4e8;
+  color: #446933;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.batch-action > svg {
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.batch-action:hover {
+  border-color: var(--green, #245c46);
+  background: var(--green, #245c46);
+  color: #fff;
+}
+
+.batch-action:hover > svg {
+  transform: translateX(2px);
+}
+
+.batch-action--ready {
+  border-color: #dfe9e2;
+  background: #f0f6f1;
+  color: #496f59;
+}
+
+.workshop-column-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 250px;
+  padding: 24px 17px;
+  border: 1px dashed #dce4d5;
+  border-radius: 13px;
+  background: #ffffff40;
+  color: #5f7057;
+  text-align: center;
+}
+
+.workshop-column-empty > p {
+  max-width: 155px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.workshop-empty-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #4e7040;
+  font-size: 11px;
+}
+
+.workshop-empty-add:hover {
+  color: var(--green-dark, #163f35);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.workshop-board--focused {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workshop-board--focused .workshop-stage {
+  min-height: 0;
+}
+
+.workshop-board--focused .workshop-stage-content {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+
+.workshop-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 350px;
+  padding: 44px 24px;
+  border: 1px solid var(--border, #e5e9e2);
+  border-radius: var(--radius, 20px);
+  background: var(--surface, #fff);
+  text-align: center;
+}
+
+.workshop-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 65px;
+  margin-bottom: 19px;
+  border: 1px solid #e5eedd;
+  border-radius: 19px;
+  background: #f1f5eb;
+  color: #82a06b;
+}
+
+.workshop-empty h2 {
+  margin: 0;
+  color: var(--green-dark, #163f35);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.4;
+}
+
+.workshop-empty > p {
+  max-width: 370px;
+  margin: 11px 0 22px;
+  color: var(--workshop-secondary);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.workshop-empty-reset {
+  padding: 9px 14px;
+  border: 1px solid #dce7d6;
+  border-radius: 8px;
+  background: var(--mint, #e5f0e7);
+  color: var(--green, #245c46);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.workshop-empty-reset:hover {
+  border-color: #a9c09e;
+  background: #dcebdc;
+}
+
+.workshop-table-wrap {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border, #e5e9e2);
+  border-radius: 15px;
+  background: var(--surface, #fff);
+}
+
+.workshop-table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.workshop-table th {
+  padding: 15px 13px;
+  border-bottom: 1px solid var(--border, #e5e9e2);
+  background: #f0f3ed;
+  color: #607057;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.workshop-table th:nth-child(1) {
+  width: 28%;
+  padding-left: 18px;
+}
+
+.workshop-table th:nth-child(2) {
+  width: 17%;
+}
+
+.workshop-table th:nth-child(3) {
+  width: 15%;
+}
+
+.workshop-table th:nth-child(4) {
+  width: 15%;
+}
+
+.workshop-table th:nth-child(5) {
+  width: 12%;
+}
+
+.workshop-table th:nth-child(6) {
+  width: 13%;
+}
+
+.workshop-table td {
+  padding: 18px 13px;
+  border-bottom: 1px solid #edf0e8;
+  color: #627457;
+  font-size: 11px;
+  line-height: 1.5;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.workshop-table td:first-child {
+  padding-left: 18px;
+}
+
+.workshop-table td:last-child {
+  padding-right: 18px;
+}
+
+.workshop-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.workshop-table tbody tr:hover {
+  background: #fafcf7;
+}
+
+.workshop-list-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.workshop-list-open {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.batch-icon--list {
+  flex-basis: 41px;
+  width: 41px;
+  height: 41px;
+  border-radius: 10px;
+}
+
+.workshop-list-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.workshop-list-name {
+  color: var(--text, #21392f);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.workshop-list-open:hover .workshop-list-name {
+  color: var(--green, #245c46);
+}
+
+.workshop-list-meta {
+  display: block;
+  color: #63735a;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.workshop-list-destination {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.workshop-list-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 125px;
+  color: #58734b;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.workshop-list-assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 11px;
+}
+
+.workshop-list-assignee > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.batch-status {
+  --batch-status-color: #826a31;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--batch-status-color) 9%, white);
+  color: var(--batch-status-color);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.batch-status--crafting {
+  --batch-status-color: #4c7246;
+}
+
+.batch-status--quality {
+  --batch-status-color: #936154;
+}
+
+.batch-status--ready {
+  --batch-status-color: #437762;
+}
+
+.batch-status-dot {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.batch-action--compact {
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 7px;
+  font-size: 10px;
+}
+
+.workshop-cell-label {
+  display: none;
+}
+
+@container workshop (max-width: 980px) {
+  .workshop-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workshop-board--focused {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workshop-board--focused .workshop-stage-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workshop-tools {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .workshop-search {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .workshop-heading h1 {
+    font-size: 34px;
+  }
+
+  .workshop-table th,
+  .workshop-table td {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .workshop-list-item {
+    gap: 8px;
+  }
+
+  .batch-icon--list {
+    flex-basis: 35px;
+    width: 35px;
+    height: 35px;
+  }
+
+  .workshop-list-assignee {
+    gap: 5px;
+  }
+}
+
+@container workshop (max-width: 650px) {
+  .workshop-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 19px;
+    margin-bottom: 23px;
+  }
+
+  .workshop-heading h1 {
+    font-size: 31px;
+    letter-spacing: -1.1px;
+  }
+
+  .workshop-description {
+    max-width: 430px;
+    font-size: 12px;
+  }
+
+  .workshop-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .workshop-tab {
+    gap: 8px;
+    min-width: 0;
+    min-height: 37px;
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .workshop-tools {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .workshop-search {
+    flex: 1 1 100%;
+  }
+
+  .workshop-search input,
+  .workshop-category select {
+    font-size: 16px;
+  }
+
+  .workshop-category {
+    flex: 1 1 130px;
+  }
+
+  .workshop-board,
+  .workshop-board--focused .workshop-stage-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workshop-stage {
+    min-height: 0;
+    padding: 14px 12px 12px;
+  }
+
+  .workshop-stage-heading h2 {
+    font-size: 13px;
+  }
+
+  .workshop-stage-header > p {
+    font-size: 10px;
+  }
+
+  .batch-card {
+    padding: 18px;
+  }
+
+  .batch-card-name {
+    font-size: 15px;
+  }
+
+  .batch-facts {
+    font-size: 11px;
+  }
+
+  .batch-card-topline {
+    margin-bottom: 13px;
+  }
+
+  .batch-id,
+  .batch-assignee,
+  .batch-progress-label {
+    font-size: 10px;
+  }
+
+  .batch-due {
+    font-size: 9px;
+  }
+
+  .batch-action {
+    min-height: 37px;
+    font-size: 11px;
+  }
+
+  .workshop-column-empty {
+    min-height: 170px;
+  }
+
+  .workshop-empty {
+    min-height: 320px;
+    padding: 32px 20px;
+  }
+
+  .workshop-empty h2 {
+    font-size: 20px;
+  }
+
+  .workshop-table {
+    display: block;
+  }
+
+  .workshop-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .workshop-table tbody {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    background: #f0f3ed;
+  }
+
+  .workshop-table tbody tr {
+    display: block;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e3e9dc;
+    border-radius: 12px;
+    background: var(--surface, #fff);
+  }
+
+  .workshop-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    padding: 8px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .workshop-table td:first-child {
+    display: block;
+    margin-bottom: 9px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid #edf0e8;
+  }
+
+  .workshop-table td:last-child {
+    padding: 8px 0 0;
+  }
+
+  .workshop-cell-label {
+    display: block;
+    flex: 0 0 auto;
+    color: #63735a;
+    font-size: 10px;
+    text-align: left;
+  }
+
+  .batch-icon--list {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .workshop-list-item {
+    gap: 11px;
+  }
+
+  .workshop-list-name {
+    font-size: 14px;
+  }
+
+  .workshop-list-destination {
+    max-width: 65%;
+  }
+
+  .workshop-list-progress {
+    width: 150px;
+    max-width: 60%;
+  }
+
+  .workshop-list-assignee {
+    justify-content: flex-end;
+    gap: 8px;
+    max-width: 65%;
+  }
+
+  .batch-action--compact {
+    width: auto;
+    max-width: 70%;
+    padding: 8px 11px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workshop-module button,
+  .workshop-search,
+  .batch-card,
+  .batch-action > svg {
+    transition: none;
+  }
+
+  .batch-action:hover > svg {
+    transform: none;
+  }
+}

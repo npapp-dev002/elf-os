@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" fill="none">
+  <title>A world of Christmas magic</title>
+  <desc>An original dotted world illustration with soft meridian lines and a scattering of stars.</desc>
+  <defs>
+    <pattern id="map-land-dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="1.55" fill="#9CB59D" fill-opacity="0.55"/>
+    </pattern>
+    <radialGradient id="map-polar-halo" cx="0" cy="0" r="1" gradientTransform="translate(500 85) scale(230 165)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DCC48B" stop-opacity="0.055"/>
+      <stop offset="1" stop-color="#DCC48B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="500" cy="85" rx="230" ry="165" fill="url(#map-polar-halo)"/>
+
+  <g stroke="#BED0B7" stroke-opacity="0.065" stroke-width="0.8">
+    <path d="M40 170 Q500 45 960 170"/>
+    <path d="M25 270 Q500 195 975 270"/>
+    <path d="M25 370 Q500 350 975 370"/>
+    <path d="M50 470 Q500 513 950 470"/>
+    <path d="M245 75 C125 195 125 390 245 510"/>
+    <path d="M365 55 C308 200 308 394 365 527"/>
+    <path d="M500 50 V530"/>
+    <path d="M635 55 C692 200 692 394 635 527"/>
+    <path d="M755 75 C875 195 875 390 755 510"/>
+  </g>
+
+  <g fill="url(#map-land-dots)" stroke="#9AB198" stroke-opacity="0.12" stroke-width="0.75" stroke-linejoin="round">
+    <!-- North America, including an intentionally hand-drawn northern coast. -->
+    <path d="M73 148 L91 129 115 132 128 117 156 121 173 105 198 99 214 88 234 94 253 108 269 92 286 99 295 117 312 121 331 112 353 127 360 146 340 165 323 177 335 188 325 204 304 211 292 226 280 240 278 254 257 273 255 286 270 298 281 313 295 326 290 338 279 341 263 328 250 315 239 299 235 287 214 280 196 262 177 262 157 249 142 232 133 215 119 201 109 187 99 183 95 168 80 167 73 157Z"/>
+    <path d="M255 83 L271 70 288 76 294 88 281 95 263 93Z"/>
+    <path d="M304 79 L320 73 331 84 322 96 309 92Z"/>
+    <path d="M323 100 L343 88 356 101 349 116 331 114Z"/>
+    <path d="M199 76 L216 67 229 76 225 88 207 87Z"/>
+    <path d="M288 296 L308 298 320 305 311 311 294 309Z"/>
+    <path d="M321 311 L339 309 350 315 335 321 323 317Z"/>
+    <path d="M299 330 L312 332 322 340 314 347 302 343 295 336Z"/>
+
+    <!-- Greenland. -->
+    <path d="M369 69 L389 55 411 59 433 77 438 101 428 125 416 148 400 161 385 145 379 120 364 100Z"/>
+
+    <!-- South America. -->
+    <path d="M301 338 L319 326 338 330 354 340 371 348 381 365 388 383 381 401 374 411 373 431 361 451 354 470 343 487 332 502 320 491 317 474 309 459 299 444 294 423 283 403 281 384 288 365 292 350Z"/>
+    <path d="M337 510 L350 505 360 509 350 515Z"/>
+
+    <!-- Europe and Asia, one continuous and softly irregular landmass. -->
+    <path d="M472 192 L478 176 490 164 487 146 491 129 503 132 510 146 506 166 520 173 531 160 546 155 547 136 565 130 587 125 598 107 620 101 644 103 659 117 681 112 704 107 725 120 750 115 771 107 795 119 813 125 837 132 854 144 874 150 898 162 914 181 911 192 891 200 883 220 867 232 852 240 836 232 828 247 839 260 843 272 826 283 815 284 813 304 802 315 790 309 783 298 766 291 756 277 749 267 730 260 718 265 707 285 690 309 680 299 674 283 662 259 649 252 632 257 618 264 604 245 589 239 575 226 556 220 540 226 524 219 515 207 500 211 486 218 473 212 469 201 482 194Z"/>
+    <path d="M457 173 L466 166 470 179 464 192 455 194 452 184Z"/>
+    <path d="M444 185 L451 181 453 193 446 201 440 195Z"/>
+    <path d="M447 120 L464 114 476 122 470 132 450 131 443 127Z"/>
+    <path d="M500 228 L514 228 523 238 517 245 506 238Z"/>
+    <path d="M540 235 L551 235 557 242 549 248 538 244Z"/>
+    <path d="M869 233 L878 225 881 238 871 250 865 245Z"/>
+    <path d="M858 256 L866 246 870 257 864 270 855 275 853 266Z"/>
+    <path d="M821 315 L829 310 836 320 832 332 825 333Z"/>
+    <path d="M750 326 L773 326 791 334 782 341 763 335 749 335Z"/>
+    <path d="M792 344 L811 341 823 348 819 356 799 354Z"/>
+    <path d="M837 344 L851 340 865 346 862 354 846 355Z"/>
+    <path d="M875 345 L897 347 914 359 907 371 889 367 877 358Z"/>
+    <path d="M704 311 L711 307 715 318 710 327 704 322Z"/>
+
+    <!-- Africa and Madagascar. -->
+    <path d="M489 249 L508 244 529 239 548 243 568 250 579 262 587 277 579 293 574 304 583 318 581 337 571 351 561 369 553 388 543 400 528 400 516 390 510 375 507 355 497 342 487 326 477 312 473 295 478 280 471 270 480 256Z"/>
+    <path d="M588 363 L596 353 600 366 594 387 587 397 582 389 586 376Z"/>
+
+    <!-- Australia, Tasmania, and New Zealand. -->
+    <path d="M790 397 L809 386 827 385 840 377 857 384 865 397 880 405 889 419 884 434 871 443 854 443 839 435 822 439 808 431 794 427 785 414Z"/>
+    <path d="M858 452 L868 449 872 459 866 468 859 462Z"/>
+    <path d="M925 423 L932 416 937 424 932 438 922 445 918 438Z"/>
+    <path d="M912 448 L922 440 927 448 919 460 908 470 901 465 907 456Z"/>
+  </g>
+
+  <g fill="#E4D2A5">
+    <circle cx="118" cy="84" r="1.3" fill-opacity="0.4"/>
+    <circle cx="72" cy="294" r="1.5" fill-opacity="0.35"/>
+    <circle cx="167" cy="384" r="1" fill-opacity="0.25"/>
+    <circle cx="243" cy="466" r="1.5" fill-opacity="0.3"/>
+    <circle cx="432" cy="306" r="1.2" fill-opacity="0.3"/>
+    <circle cx="441" cy="439" r="1.5" fill-opacity="0.25"/>
+    <circle cx="607" cy="458" r="1.2" fill-opacity="0.3"/>
+    <circle cx="697" cy="378" r="1.4" fill-opacity="0.3"/>
+    <circle cx="766" cy="74" r="1.2" fill-opacity="0.35"/>
+    <circle cx="925" cy="305" r="1.4" fill-opacity="0.3"/>
+    <circle cx="734" cy="492" r="1.1" fill-opacity="0.25"/>
+  </g>
+
+  <g stroke="#E4D2A5" stroke-opacity="0.4" stroke-width="0.9" stroke-linecap="round">
+    <path d="M398 204 H406 M402 200 V208"/>
+    <path d="M142 326 H150 M146 322 V330"/>
+    <path d="M657 359 H665 M661 355 V363"/>
+    <path d="M891 88 H899 M895 84 V92"/>
+    <path d="M483 476 H489 M486 473 V479"/>
+  </g>
+</svg>
