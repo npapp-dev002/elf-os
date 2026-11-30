@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#163f35" />
+    <meta name="description" content="Watch the 2:40 ElfOS pitch and prototype demonstration, narrated by Andrew, with English captions." />
+    <link rel="icon" href="../brand/elfos-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./watch.css" />
+    <title>Watch ElfOS — Less admin. More Christmas.</title>
+    <script src="./watch.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#pitch-player">Skip to the video</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="../"><img src="../brand/elfos-mark-light.svg" alt="" width="32" height="32" /><span>elfOS<span class="brand-dot">.</span></span></a>
+        <a class="app-link" href="../">Open the prototype <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="watch-title">
+        <p class="eyebrow">A LITTLE LOOK INSIDE THE NORTH POLE</p>
+        <h1 id="watch-title">Less admin.<br />More Christmas.</h1>
+        <p class="lede">Meet ElfOS in a short pitch and working prototype demonstration.<br class="desktop-break" /> A little focus. A lot of Christmas magic.</p>
+        <div class="video-facts"><span id="video-duration">2:40</span><span>Andrew narration</span><span>English captions</span><span>No sign-in</span></div>
+      </section>
+      <section id="pitch-player" class="player-card" aria-label="Watch the ElfOS pitch">
+        <video id="pitch-video" controls playsinline preload="metadata" poster="./poster.jpg" aria-label="ElfOS 2 minute 40 second pitch">
+          <source src="./video.mp4" type="video/mp4" />
+          <track id="english-captions" kind="captions" src="./captions.vtt" srclang="en" label="English captions" default />
+          Your browser does not support this video. Use the download link below or read the transcript.
+        </video>
+        <div class="player-actions">
+          <button id="play-toggle" class="button" type="button" aria-controls="pitch-video" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="m6 3 11 7-11 7Z" fill="currentColor" /></svg>
+            <svg class="pause-icon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5 3h4v14H5Zm7 0h4v14h-4Z" fill="currentColor" /></svg>
+            <span id="play-label">Play the pitch</span>
+          </button>
+          <p>Use the player’s fullscreen button for the clearest demo view.</p>
+          <a class="download-link" href="./video.mp4" download="elfos-pitch-andrew-animated.mp4">Download MP4</a>
+        </div>
+        <p id="playback-error" class="playback-error" role="alert" hidden>The browser could not play the video. You can download the MP4 or read the transcript below.</p>
+      </section>
+      <details class="transcript">
+        <summary>Read the pitch transcript</summary>
+        <div class="transcript-copy">
+          <!-- TRANSCRIPT -->
+        </div>
+      </details>
+      <aside class="demo-note" aria-label="About the demonstration">
+        <strong>A working prototype, with a little imagination.</strong>
+        <p>The workshop uses fictional demonstration data and browser-local state. Production actions and routes are illustrative, not live delivery or safety certification. AI assisted design, coding, testing, and Andrew narration.</p>
+      </aside>
+      <footer><span>Made with a little North Pole magic.</span><a href="../">Try ElfOS <span aria-hidden="true">→</span></a></footer>
+    </main>
+  </body>
+</html>

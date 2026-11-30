@@ -19,7 +19,9 @@
     "test:pages": "npm run build:pages && node scripts/verify-production.mjs /elf-os/",
     "test:hosted": "node scripts/verify-hosted.mjs",
     "test:all": "npm run lint && npm run test && npm run build && npm run test:e2e && npm run test:flow && node scripts/verify-production.mjs && npm run test:pages",
-    "pitch:record": "node scripts/record-pitch.mjs"
+    "pitch:record": "node scripts/record-pitch.mjs",
+    "pitch:site": "node scripts/prepare-pitch-site.mjs",
+    "test:pitch-page": "npm run pitch:site && node scripts/verify-pitch-site.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.2.8",
