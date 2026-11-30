@@ -8,6 +8,12 @@
 
 This guide does not deploy the app, publish a video, or send email. Replace every placeholder below only after verifying the real links.
 
+## Current submission status
+
+- **Prototype URL — ready:** https://npapp-dev002.github.io/elf-os/ . Deployed and verified in fresh unauthenticated browsers.
+- **Video — local:** `artifacts/elfos-pitch.mp4`, exactly 2:40. Full playback review and a public/unlisted viewing URL remain outstanding.
+- **Email — not sent.** Use both final verified links in the last submission before the deadline.
+
 ## Preflight checklist
 
 ### Product
@@ -61,7 +67,7 @@ Disable any access restriction on the submission deployment. Test the production
 
 ### GitHub Pages alternative
 
-This prototype is configured for a root-domain deployment. A root-domain Pages site works with the default `/` base. For a repository-subpath site, configure Vite’s `base` and update the root-relative illustration, logo, and metadata URLs to use that subpath before building. Merely changing Vite’s `base` is not sufficient for the public assets. Vercel or Netlify is the simpler submission route. Navigation uses URL hashes, so static hosting does not need an SPA fallback.
+The working prototype is already published at https://npapp-dev002.github.io/elf-os/ . `npm run build:pages` builds for `/elf-os/`, and illustrations, logos, fonts, and metadata follow that base. The normal development/root-domain build remains supported. See [github-pages.md](github-pages.md) for future publication and verification. Navigation uses URL hashes, so static hosting does not need an SPA fallback.
 
 Deployment providers and browser origins each have separate localStorage. No hosted service is required for the prototype's demonstration data, and there is no shared multi-user state.
 
@@ -87,7 +93,7 @@ A warm North Pole workspace connecting a daily dashboard with an interactive
 toy-production workshop: search and filters, batch creation, inspection, and
 progression from Queued to Crafting to Quality to Ready.
 
-Interactive prototype: <PUBLIC_PROTOTYPE_URL>
+Interactive prototype: https://npapp-dev002.github.io/elf-os/
 Video pitch (under 3 minutes): <PUBLIC_OR_UNLISTED_VIDEO_URL>
 
 AI tools used: OpenCode, powered by GPT-6.1 Sol, coordinating parallel coding
@@ -102,4 +108,4 @@ Best regards,
 <YOUR_NAME>
 ```
 
-Before sending, replace all three placeholders, verify both links again, and send before 5:00 PM in the confirmed timezone. **Only the last submission counts.**
+Before sending, replace the video URL and name placeholders, verify both links again, and send before 5:00 PM in the confirmed timezone. **Only the last submission counts.**

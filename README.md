@@ -1,5 +1,7 @@
 # elfOS — Less admin. More Christmas.
 
+**Public prototype:** [npapp-dev002.github.io/elf-os](https://npapp-dev002.github.io/elf-os/) — no sign-in required.
+
 A warm, modern operating system for Santa’s workshop. Original Christmas illustrations, a calm dashboard, and a genuinely interactive toy-production workflow. No accounts, backend, database, or external API keys.
 
 ## Run locally
@@ -61,7 +63,9 @@ The recorder demonstrates the real application in a fresh browser profile. It ca
 
 **This local workspace includes the generated 2:40 pitch:** `artifacts/elfos-pitch.mp4`, with English captions in `artifacts/elfos-pitch.srt`. The original recording and its interaction/timing report are preserved in the timestamped pitch directory. On another checkout, run the recorder to regenerate the media.
 
-**Publishing remains a separate step.** Deploy the `dist/` directory to a public static host and upload the final pitch to a public/unlisted video host. Netlify and Vercel configuration is included. No hosting account is required to view the resulting application. Do not submit local URLs, placeholder URLs, or a video that has not been reviewed.
+**The working prototype is published on GitHub Pages.** See [docs/github-pages.md](docs/github-pages.md) for the branch-based deployment and `npm run test:pages` / `npm run test:hosted` verification commands. Deployment uses a static `gh-pages` branch; no custom Actions workflow was added.
+
+**Video publication and email submission remain separate steps.** Review the final pitch, upload it to a public/unlisted video host, and verify its viewing link without signing in. Do not submit local URLs, placeholder URLs, or an unreviewed video. Netlify and Vercel configurations remain available as alternative prototype hosts.
 
 ## Technology and AI usage
 

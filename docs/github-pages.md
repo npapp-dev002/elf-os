@@ -1,6 +1,8 @@
 # GitHub Pages deployment
 
-This deployment publishes the existing working prototype—not the proposed brainstorming features.
+**Live prototype:** https://npapp-dev002.github.io/elf-os/
+
+This deployment publishes the existing working prototype—not the proposed brainstorming features. Public access was verified without authentication on November 30, 2026.
 
 ## Build and verify
 
@@ -9,6 +11,7 @@ npm ci
 npm run lint
 npm test
 npm run test:pages
+npm run test:hosted
 ```
 
 `build:pages` builds for the repository subpath `/elf-os/`. Public artwork uses Vite’s `BASE_URL`, and the HTML favicon/social image follow the same base. The normal `npm run dev` and `npm run build` commands still use `/` for local or root-domain hosting.
@@ -28,4 +31,14 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 - Logos, illustrations, fonts, and all navigation work under `/elf-os/`.
 - A reviewer can create a batch, advance it, and reload without losing it.
 
-The real public URL and verification result will be recorded here only after publication succeeds.
+## Verified publication
+
+- Source commit: `7984c6f7ef7fdc6b958b5dea43ee72b6fb325cdb`.
+- Static `gh-pages` commit: `cad2adf971132edaaa21e7fc762df8ad2ce4d4ef`.
+- [Successful Pages build/deployment](https://github.com/npapp-dev002/elf-os/actions/runs/46421739133).
+- GitHub reports `built`, with a public site and HTTPS enforced.
+- Fresh unauthenticated desktop and 390px browser contexts verified the public site.
+- All five pages passed the hosted axe scan; artwork and fonts loaded without missing assets or third-party requests.
+- Batch creation, all stage transitions, task and batch reload persistence, global search, detail artwork, dashboard totals, and mobile navigation passed.
+
+Local verification evidence is in `artifacts/hosted-check.json`, `artifacts/production-pages-check.json`, and `artifacts/public-pages-overview.png`. The public `deployment.json` identifies the published source commit. These results do not claim a successful run of the removed full quality workflow or publication of the video.

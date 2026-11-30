@@ -3,7 +3,7 @@
 Run the dedicated suite with the installed Playwright browsers:
 
 ```sh
-npx playwright test tests/e2e/accessibility.spec.ts --reporter=list --output=test-results/accessibility-final --workers=2
+npx playwright test tests/e2e/accessibility.spec.ts --reporter=list --output=test-results/accessibility-verified --workers=2
 ```
 
 The configuration includes desktop Chromium (1440 × 1000), iPhone 13–sized
@@ -38,18 +38,19 @@ not focus on background app controls.
 
 ## Limits and status
 
-The previous November 30, 2026 five-project run completed with **198 passed, 1
-failed, and 6 expected desktop skips of mobile-only tests**. No accessibility
-assertion failed: the sole failure was a Firefox page crash during the compact
-navigation axe audit. A single targeted retry with one worker crashed again.
-Verification of the narrowly scoped compatibility fix below is in progress.
-No updated passing result or WCAG-conformance claim is made yet.
+The verified November 30, 2026 five-project run completed with **199 passed, 0
+failed, and 6 expected desktop skips of mobile-only tests**, in 1.3 minutes.
+Firefox compact navigation also passed three consecutive single-worker runs
+before the full suite. Results are isolated under
+`test-results/accessibility-verified`. This verifies the automated scope, not
+complete WCAG conformance.
 
-### Reproducible Firefox audit crash
+### Firefox 159 compatibility
 
-On macOS, Firefox **159.0** crashes reading a preference switch's native
-`ariaLabelledByElements` getter after compact mode is enabled. This was reproduced
-without injecting axe; browser logs show the content process exiting with
+On macOS, Playwright-managed Firefox **159.0** crashes on the native
+`ariaLabelledByElements` reflection path for preference switches after compact
+mode is enabled. This was reproduced without injecting axe; browser logs show
+the content process exiting with
 **SIGSEGV (signal 11)**. Sidebar width was 88px, fonts were loaded, paint was
 stable, and the app had no frames. Legacy/direct audits and a fresh page with
 persisted compact state also crashed. Installed versions: Playwright **1.65.1**,
@@ -61,18 +62,17 @@ broken optional reflection getter. All rules, tags, document scope, and assertio
 remain intact; no app attributes or production files are changed. A diagnostic
 negative control still detects a wrong visible-label name and a missing label ID.
 
-The one sequential retry used:
+The native-path diagnostic reproduces the crash independently of the fixed suite:
 
 ```sh
-npx playwright test tests/e2e/accessibility.spec.ts --project=firefox --grep="compact navigation keeps accessible names" --reporter=list --output=test-results/accessibility-final/firefox-retry --workers=1
+DEBUG=pw:browser node test-results/accessibility-final/diagnostics/compact-firefox-axe.mjs pipeline --paint --probe=ariaLabelledByElements
 ```
 
-Original and retry traces/error contexts are preserved under
-`test-results/accessibility-final/*-firefox/` and
-`test-results/accessibility-final/firefox-retry/*-firefox/`. The crash is not
-treated as an accessibility pass, and no assertions or axe rules were weakened.
-Diagnostic scripts, complete results, and browser logs are in
-`test-results/accessibility-final/diagnostics/`.
+Original failure traces remain under `test-results/accessibility-final/`.
+Diagnostic scripts, complete results, native crash logs, negative controls, and
+the three-run verification log are in
+`test-results/accessibility-final/diagnostics/`. No assertions or axe rules were
+weakened, and no production files were edited.
 
 Automated checks do not replace manual review of
 screen-reader announcements, focus visibility/contrast, zoom/reflow, touch
