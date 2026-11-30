@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none" role="img" aria-labelledby="bear-title bear-description">
+  <title id="bear-title">Made with a little extra love</title>
+  <desc id="bear-description">A honey-colored plush bear in a knitted evergreen scarf, with stitched paws and a tiny mint-green present.</desc>
+  <defs>
+    <linearGradient id="tb-fur" x1="57" y1="39" x2="124" y2="142" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EBCDA0"/>
+      <stop offset=".46" stop-color="#D7AF7C"/>
+      <stop offset="1" stop-color="#B88656"/>
+    </linearGradient>
+    <linearGradient id="tb-body" x1="66" y1="100" x2="111" y2="153" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DFC094"/>
+      <stop offset="1" stop-color="#BC8B5F"/>
+    </linearGradient>
+    <linearGradient id="tb-paw" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#F2DEC0"/>
+      <stop offset="1" stop-color="#DEC09A"/>
+    </linearGradient>
+    <linearGradient id="tb-scarf" x1="66" y1="92" x2="119" y2="126" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4D8867"/>
+      <stop offset="1" stop-color="#1D543B"/>
+    </linearGradient>
+    <radialGradient id="tb-shadow">
+      <stop stop-color="#153C2B" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#153C2B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="tb-soft-shadow" x="-25%" y="-15%" width="150%" height="145%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#183C2B" flood-opacity=".16"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="91" cy="160" rx="61" ry="12" fill="url(#tb-shadow)"/>
+  <path d="m33 81 1.5 4.5L39 87l-4.5 1.5L33 93l-1.5-4.5L27 87l4.5-1.5Z" fill="#A8CDB4"/>
+  <path d="m142 44 1.2 3.8L147 49l-3.8 1.2L142 54l-1.2-3.8L137 49l3.8-1.2Z" fill="#E7C890"/>
+  <circle cx="36" cy="121" r="1.5" fill="#B9D3B8" opacity=".7"/>
+  <circle cx="138" cy="77" r="1.2" fill="#DDBA81" opacity=".8"/>
+
+  <g filter="url(#tb-soft-shadow)">
+    <!-- Small, softly padded limbs keep the silhouette toy-like, not cartoonish. -->
+    <path d="M69 103c-13-7-29 13-25 25 2 7 10 9 16 3l14-16Z" fill="url(#tb-fur)"/>
+    <path d="M112 102c13-7 28 12 25 24-2 8-9 9-15 3l-14-16Z" fill="url(#tb-fur)"/>
+    <path d="M68 103c-9 9-14 17-14 25m59-25c8 8 12 14 14 22" stroke="#F0D4AF" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+    <path d="M66 104c4-12 40-14 48 0 8 15 11 31 1 43-9 11-35 12-47 1-11-10-11-28-2-44Z" fill="url(#tb-body)"/>
+    <ellipse cx="90" cy="125" rx="20" ry="24" fill="#E6C69C" opacity=".5"/>
+    <path d="M90 113v31" stroke="#9E784F" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3.5" opacity=".4"/>
+    <path d="m90 116 2 5.5 5.8.3-4.5 3.7 1.5 5.6-4.8-3.2-4.8 3.2 1.5-5.6-4.5-3.7 5.8-.3Z" fill="#F3DDB5" stroke="#B68E5F" stroke-width=".8"/>
+
+    <g transform="rotate(-17 64 145)">
+      <ellipse cx="64" cy="145" rx="21" ry="16" fill="url(#tb-fur)"/>
+      <ellipse cx="64" cy="147" rx="13" ry="9" fill="url(#tb-paw)"/>
+      <path d="M58 139v2m6-3v2m6-1v2" stroke="#A17B52" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M55 151c5 3 12 3 18 0" stroke="#BF9D76" stroke-width=".8" stroke-linecap="round" stroke-dasharray="1.5 2.5"/>
+    </g>
+    <g transform="rotate(17 116 145)">
+      <ellipse cx="116" cy="145" rx="21" ry="16" fill="url(#tb-fur)"/>
+      <ellipse cx="116" cy="147" rx="13" ry="9" fill="url(#tb-paw)"/>
+      <path d="M110 139v2m6-3v2m6-1v2" stroke="#A17B52" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M107 151c5 3 12 3 18 0" stroke="#BF9D76" stroke-width=".8" stroke-linecap="round" stroke-dasharray="1.5 2.5"/>
+    </g>
+
+    <circle cx="62" cy="36" r="13" fill="url(#tb-fur)"/>
+    <circle cx="117" cy="36" r="13" fill="url(#tb-fur)"/>
+    <circle cx="62" cy="36" r="7.5" fill="#A97750" opacity=".56"/>
+    <circle cx="117" cy="36" r="7.5" fill="#A97750" opacity=".56"/>
+    <path d="M120 61c2-20-11-33-30-32-23-2-36 15-34 36-6 10 1 24 13 29 12 6 33 6 47-7 9-8 10-18 4-26Z" fill="url(#tb-fur)"/>
+    <path d="M66 48c9-10 23-13 36-9" stroke="#F6E1BC" stroke-width="3" stroke-linecap="round" opacity=".67"/>
+    <path d="M59 67c-1 9 3 16 10 20" stroke="#F0D3A9" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+    <ellipse cx="75" cy="65" rx="2.5" ry="3.2" fill="#4A3B2D"/>
+    <ellipse cx="105" cy="65" rx="2.5" ry="3.2" fill="#4A3B2D"/>
+    <circle cx="75.6" cy="64" r=".65" fill="#F7E8CE"/>
+    <circle cx="105.6" cy="64" r=".65" fill="#F7E8CE"/>
+    <ellipse cx="90" cy="78" rx="16" ry="12" fill="url(#tb-paw)"/>
+    <path d="M85 74c0-4 10-4 10 0 0 3-3 5-5 5s-5-2-5-5Z" fill="#674B34"/>
+    <path d="M90 78v5m-6 0c2 3 4 2 6 0 2 2 4 3 6 0" stroke="#806046" stroke-width="1.25" stroke-linecap="round"/>
+    <path d="M77 76h.1m26 0h.1" stroke="#C69369" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+
+    <!-- Ribbing and tiny stitches suggest a real knitted scarf. -->
+    <path d="M103 96c10 1 14 8 14 15v18c-5 3-10 3-15 0l1-22-5-8Z" fill="url(#tb-scarf)"/>
+    <path d="M107 105v22m5-19v19" stroke="#8BB392" stroke-width="1" opacity=".6"/>
+    <path d="M102 128v5m5-4v5m5-5v5m5-6v5" stroke="#3C7551" stroke-width="2" stroke-linecap="round"/>
+    <path d="M66 89c13 7 33 7 48-1l3 12c-15 9-38 10-54 1Z" fill="url(#tb-scarf)"/>
+    <path d="M67 92c13 7 32 7 46 0" stroke="#90B795" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="m69 95-1 6m6-4-1 6m6-5-1 6m6-5v6m6-5v6m6-6v5m6-7 1 6m5-8 1 6" stroke="#83AB87" stroke-width="1" opacity=".5"/>
+
+    <path d="m124 124 10-5 19 5-10 5Z" fill="#EEF5DE"/>
+    <path d="m124 124 19 5v18l-19-5Z" fill="#B8D4B2"/>
+    <path d="m143 129 10-5v18l-10 5Z" fill="#7B9F79"/>
+    <path d="m131 126 4 1v18l-4-1Zm12 10 10-5v4l-10 5Z" fill="#DFBC7C"/>
+    <path d="m131 126 10-5 4 1-10 5Z" fill="#EBD19A"/>
+    <path d="M137 123c-10-3-14-7-11-9 3-2 7 3 11 9Zm0 0c0-9 5-13 7-10 3 3-2 7-7 10Z" stroke="#E1C287" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="127" cy="123" rx="5" ry="6" transform="rotate(-25 127 123)" fill="#D2AB7E"/>
+    <path d="m125 120 1 2m1-4 1 2" stroke="#A17B52" stroke-width="1" stroke-linecap="round"/>
+  </g>
+</svg>

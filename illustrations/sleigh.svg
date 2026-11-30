@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="140" viewBox="0 0 340 140" fill="none" role="img" aria-labelledby="sleigh-title sleigh-description">
+  <title id="sleigh-title">Special delivery, by sleigh</title>
+  <desc id="sleigh-description">A beautifully curved coral sleigh with brass runners, carrying mint and gold presents along a snowy delivery route.</desc>
+  <defs>
+    <linearGradient id="sl-snow" x1="104" y1="110" x2="235" y2="132" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ECF8ED" stop-opacity=".12"/>
+      <stop offset=".5" stop-color="#D5EBDC" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#B2D7C1" stop-opacity=".05"/>
+    </linearGradient>
+    <linearGradient id="sl-body" x1="117" y1="62" x2="209" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E39478"/>
+      <stop offset=".45" stop-color="#CB6D5A"/>
+      <stop offset="1" stop-color="#994B40"/>
+    </linearGradient>
+    <linearGradient id="sl-brass" x1="99" y1="95" x2="279" y2="114" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7DF9E"/>
+      <stop offset=".46" stop-color="#D5A962"/>
+      <stop offset=".76" stop-color="#FFE8B0"/>
+      <stop offset="1" stop-color="#BE8D4B"/>
+    </linearGradient>
+    <linearGradient id="sl-parcel" x1="140" y1="41" x2="183" y2="85" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DDEFD9"/>
+      <stop offset="1" stop-color="#98C1A3"/>
+    </linearGradient>
+    <linearGradient id="sl-sack" x1="116" y1="33" x2="139" y2="82" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5B9772"/>
+      <stop offset="1" stop-color="#265D42"/>
+    </linearGradient>
+    <filter id="sl-shadow" x="-30%" y="-100%" width="160%" height="300%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+
+  <path d="M18 90c21-31 47-13 67-20m185-9c28-21 41-5 47-31" stroke="#92BEA1" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 6" opacity=".55"/>
+  <circle cx="317" cy="26" r="5" fill="#D9EDDB" fill-opacity=".16" stroke="#ACCEAF" stroke-width="1.2"/>
+  <circle cx="317" cy="26" r="1.7" fill="#E9C77F"/>
+  <circle cx="19" cy="89" r="2.5" fill="#D4E8D3"/>
+  <path d="m271 19 1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5Zm-163-3 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#EED59D"/>
+  <circle cx="291" cy="72" r="1.2" fill="#B8D7BF" opacity=".8"/>
+  <ellipse cx="182" cy="119" rx="127" ry="13" fill="url(#sl-snow)"/>
+  <ellipse cx="186" cy="118" rx="91" ry="5" fill="#163F2D" opacity=".18" filter="url(#sl-shadow)"/>
+  <path d="M52 109v-12" stroke="#886C4C" stroke-width="3" stroke-linecap="round"/>
+  <path d="m51 48 14 24h-8l14 19H61l15 15c-16 5-31 5-48 0l14-15h-9l13-19h-8Z" fill="#376E4E"/>
+  <path d="m51 48 14 24h-8l14 19H61l15 15c-7 2-16 3-25 3Z" fill="#174E36" opacity=".5"/>
+  <path d="m51 48 11 19c-9-2-13-1-22 1Zm-12 35-6 8c7-1 11 1 18 1 8-2 14-2 20-1l-7-9c-6 2-8 3-13 3-4 0-9-1-12-2Z" fill="#DCECDC"/>
+
+  <!-- Back runner and supports, then the upholstered body. -->
+  <path d="M109 119h122c31 0 48-12 52-26" stroke="#B88D4F" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="m120 93-8 20m103-18 4 18" stroke="#846646" stroke-width="4" stroke-linecap="round"/>
+  <path d="M95 66h115c14 0 27-8 36-20l9 7c-9 23-26 35-48 35h-89Z" fill="#653C32"/>
+  <path d="M106 65h98c17 0 31-6 39-17" stroke="#A76753" stroke-width="4" stroke-linecap="round"/>
+
+  <path d="M124 35c-7-7-10-10-7-13l9 7 8-8c5 5-1 10-6 14Z" fill="#679A75"/>
+  <path d="M121 34c-11 8-20 20-17 35 2 12 19 16 34 10 16-7 14-26-9-44Z" fill="url(#sl-sack)"/>
+  <path d="M124 37c-9 8-14 17-14 25m19-22c8 8 13 16 13 25" stroke="#95B58D" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>
+  <path d="m119 34 12 1" stroke="#DAB77A" stroke-width="2.5" stroke-linecap="round"/>
+
+  <path d="m137 44 21-10 42 11-21 10Z" fill="#EBF5E3"/>
+  <path d="m137 44 42 11v32l-42-11Z" fill="url(#sl-parcel)"/>
+  <path d="m179 55 21-10v32l-21 10Z" fill="#6F9F7D"/>
+  <path d="m151 48 9 2v32l-9-2Zm28 20 21-10v7l-21 10Z" fill="#E9C888"/>
+  <path d="m151 48 21-10 9 2-21 10Z" fill="#F1D69D"/>
+  <path d="M165 43c-17-4-26-9-24-14 3-6 14 1 24 14Zm0 0c5-15 13-23 17-18 4 5-5 11-17 18Z" stroke="#E4C181" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m143 57 7 2m-7 6 7 2m17-4 7 2m-7 6 7 2" stroke="#F0F6E5" stroke-width="1.3" stroke-linecap="round" opacity=".65"/>
+
+  <path d="m200 41 15-7 25 7-15 7Z" fill="#FAE6B0"/>
+  <path d="m200 41 25 7v34l-25-7Z" fill="#DDB77B"/>
+  <path d="m225 48 15-7v34l-15 7Z" fill="#BC915A"/>
+  <path d="m209 44 6 2v34l-6-2Zm16 18 15-7v5l-15 7Z" fill="#A75E4E"/>
+  <path d="m209 44 15-7 6 2-15 7Z" fill="#CB8066"/>
+  <path d="M219 39c-12-5-17-10-13-12 4-2 8 3 13 12Zm0 0c1-10 7-16 10-12 3 3-2 8-10 12Z" stroke="#C88367" stroke-width="2.2" stroke-linecap="round"/>
+
+  <path d="M87 45c2-5 10-4 12 1l9 26c4 9 10 12 23 12h74c23 0 36-10 43-35l11 4c-5 29-24 48-51 48h-84c-17 0-27-10-30-23Z" fill="url(#sl-body)"/>
+  <path d="M91 47c5-4 8 0 9 6l8 22c4 9 11 14 23 14h75c21 0 37-13 45-36" stroke="#EFB693" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M121 94h84c17 0 28-6 35-14" stroke="#8B463B" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+  <path d="M135 89h63" stroke="#E4AA80" stroke-width=".8" opacity=".6"/>
+  <path d="m171 79 1.8 5.2L178 86l-5.2 1.8L171 93l-1.8-5.2L164 86l5.2-1.8Z" fill="#E7C386"/>
+  <path d="M248 50c4-15 18-15 19-5 1 6-6 9-10 5" stroke="url(#sl-brass)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M97 113h129c27 0 43-12 47-27 3-10 14-9 14-3 0 4-3 6-7 5" stroke="url(#sl-brass)" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M111 111h111" stroke="#FFF0BC" stroke-width="1" stroke-linecap="round" opacity=".85"/>
+  <path d="M74 118h13m201-6h20m-25 12h11" stroke="#DCEEDB" stroke-width="1.5" stroke-linecap="round" opacity=".65"/>
+</svg>

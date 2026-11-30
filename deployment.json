@@ -1,0 +1,7 @@
+{
+  "application": "ElfOS",
+  "sourceCommit": "7984c6f7ef7fdc6b958b5dea43ee72b6fb325cdb",
+  "basePath": "/elf-os/",
+  "builtAt": "2026-11-30T12:45:40.941Z",
+  "prototype": true
+}
