@@ -59,6 +59,7 @@ that page headings match navigation labels:
 | Toy workshop | Small hands. Big magic. |
 | Wish map | Every wish has a destination. |
 | Elf team | Good things happen together. |
+| Minigame | Snowline Chase |
 | Settings | Make yourself at ho-ho-home. |
 
 - `Workshop.tsx`: toy names are **spans**, not headings. Board cards are articles
@@ -133,3 +134,26 @@ remain unchanged; no skips, extra Escape presses, or sleeps were added.
 
 Only `tests/e2e/elfos.spec.ts` and this README were edited. No app files were
 modified. Test output remains isolated under `test-results/acceptance/`.
+
+## Snowline Chase 3D arcade
+
+`minigame.spec.ts` adds **70 passing gameplay tests** across all five projects. It
+requires a genuine WebGL 2 context on the actual game canvas, nonzero rendered
+geometry, and live frame/vehicle data. A missing renderer is a failure, not a skip
+or a fake 2D fallback. Models, simulation, controls, scoring, and storage are not
+manufactured by the tests. Coverage includes lazy menu/deep-link/search entry,
+driving and steering, watch delivery, goblin tags, pause/restart, 320/390px native
+pointer controls, context-loss recovery, workspace isolation, and cleanup.
+
+`minigame-accessibility.spec.ts` adds full-document WCAG scans and native keyboard
+tests for the intro, live HUD, pause, reduced motion, and honest WebGL-unavailable
+message. It checks actual canvas instructions and 44px touch targets. Headless
+window blur/visibility fault injection is explicitly distinguished from native
+tab-switch behavior; WebGL context loss/restoration uses the real browser extension.
+
+```sh
+npx playwright test tests/e2e/minigame.spec.ts tests/e2e/minigame-accessibility.spec.ts --reporter=list --workers=2
+```
+
+See [the arcade notes](../../docs/minigame.md) for unit-test scope, controls, and
+limitations. Earlier suite results above describe their original verified release.

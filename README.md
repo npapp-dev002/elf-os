@@ -30,10 +30,13 @@ npm run preview
 - **Toy workshop:** create a batch, search/filter, switch board/list views, inspect details, and move toys from **Queued → In production → Quality check → Ready to go**.
 - **Wish map:** explore destinations and optimize a simulated Christmas Eve route.
 - **Elf team:** find a maker and send a little cheer.
+- **Minigame:** **Snowline Chase**, a fully 3D winter-city driving arcade. An elf drives a red Lamborghini-inspired supercar, hunts cartoon goblins with harmless tags, and throws Rolex-style watch gifts to children. Keyboard and touch controls; eight gifts and six tags in a two-minute run. See [controls and technical notes](docs/minigame.md).
 - **Settings:** optional gentle snow, opt-in sound, compact navigation, and a confirmed demo reset.
 - **Everywhere:** search with **⌘K / Ctrl+K**, notifications, keyboard-friendly dialogs, and a Cocoa Corner breathing break.
 
 Batches, tasks, and preferences are saved in this browser’s `localStorage`. Storage failures fall back to a working in-memory session. The seasonal date, metrics, wishes, and routing are explicitly demonstration data—not live operations or a live AI service.
+
+The minigame is lazy-loaded and uses separate in-memory game state, never the workshop’s saved data. It requires WebGL 2; unsupported browsers receive an explanation while the rest of ElfOS remains available. No downloaded models, copied game assets, official brand logos, or autoplaying audio are used.
 
 ## Test
 
@@ -45,7 +48,7 @@ npm run test:e2e
 npm run test:production
 ```
 
-`npm run test:all` runs lint, unit tests, desktop/mobile browser tests across Chromium, Firefox, and WebKit, the isolated flow-study suite, and root/GitHub Pages build verification. The verified full run has **836 passing tests and six expected skips**. For a smaller smoke run, use `npm run test:e2e -- --project=chromium`. See [tests/e2e/README.md](tests/e2e/README.md).
+`npm run test:all` runs lint, unit tests, desktop/mobile browser tests across Chromium, Firefox, and WebKit, the isolated flow-study suite, and root/GitHub Pages build verification. The verified full run has **1,050 passing tests and six expected skips** (421 unit, 544 browser, and 85 flow-study tests). For a smaller smoke run, use `npm run test:e2e -- --project=chromium`. See [tests/e2e/README.md](tests/e2e/README.md).
 
 Actual results and any remaining limitations are recorded in [docs/validation.md](docs/validation.md).
 
@@ -75,7 +78,7 @@ The [isolated station-flow study](prototypes/workshop-flow/README.md) explores f
 
 ## Technology and AI usage
 
-React 19 · TypeScript · Vite · locally bundled DM Sans + Manrope · Lucide icons · CSS · Vitest · Testing Library · Playwright · axe.
+React 19 · TypeScript · Vite · lazy-loaded Three.js/WebGL 2 · locally bundled DM Sans + Manrope · Lucide icons · CSS · Vitest · Testing Library · Playwright · axe.
 
 Built with OpenCode, powered by GPT-6.1 Sol, coordinating parallel agents for identity, original vector illustrations, modules, documentation, recording, and tests. AI assisted development; the prototype itself does not call an AI backend.
 
@@ -83,6 +86,7 @@ Built with OpenCode, powered by GPT-6.1 Sol, coordinating parallel agents for id
 
 ```text
 src/                 Application, mock data, local state, and unit tests
+src/game/            Original 3D models, deterministic arcade simulation, and renderer
 public/brand/        Original logo and social artwork
 public/illustrations/ Original North Pole, sleigh, toy, and world-map vectors
 tests/e2e/           Browser acceptance and accessibility tests
@@ -90,4 +94,4 @@ scripts/             Reproducible prototype video recorder
 docs/                Concept, identity, pitch, and submission materials
 ```
 
-Third-party fonts and icons retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Third-party fonts, icons, and the 3D renderer retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

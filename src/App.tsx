@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Bell, BookOpen, Check, CheckCheck, ChevronRight, Coffee, Compass, Gift, Heart, LayoutDashboard, Menu, Search, Settings2, ShieldCheck, Snowflake, Sparkles, Users, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowRight, Bell, BookOpen, Check, CheckCheck, ChevronRight, Coffee, Compass, Gamepad2, Gift, Heart, LayoutDashboard, Menu, Search, Settings2, ShieldCheck, Snowflake, Sparkles, Users, X } from 'lucide-react'
 import { createInitialState, STAGE_LABELS } from './data'
 import { advanceBatch, createBatch } from './lib/workspace'
 import { assetUrl } from './lib/assetUrl'
@@ -15,6 +15,8 @@ import { CreateBatch } from './components/CreateBatch'
 import { BatchDetail } from './components/BatchDetail'
 import { CommandPalette } from './components/CommandPalette'
 
+const Minigame = lazy(() => import('./components/Minigame'))
+
 type Modal = 'create' | 'notifications' | 'briefing' | 'cocoa' | 'profile' | 'reset' | null
 const NAV_ITEMS = [
   { page: 'overview' as const, label: 'Overview', icon: LayoutDashboard },
@@ -22,7 +24,7 @@ const NAV_ITEMS = [
   { page: 'wishes' as const, label: 'Wish map', icon: Compass },
   { page: 'team' as const, label: 'Elf team', icon: Users },
 ]
-const PAGE_NAMES: Record<Page, string> = { overview: 'Overview', workshop: 'Toy workshop', wishes: 'Wish map', team: 'Elf team', settings: 'Settings' }
+const PAGE_NAMES: Record<Page, string> = { overview: 'Overview', workshop: 'Toy workshop', wishes: 'Wish map', team: 'Elf team', minigame: 'Minigame', settings: 'Settings' }
 const NOTICES = [
   { id: 'notice-1', title: 'New wishes have landed', text: '180 little dreams from Tokyo are ready for the workshop. The Moonbeam rocket batch is waiting for a maker.', time: '8 minutes ago', icon: Gift, color: 'mint' },
   { id: 'notice-2', title: 'Rudolph gives the green light', text: 'Navigation lights passed their morning check. The sleigh is 86% ready for its big night.', time: '24 minutes ago', icon: Compass, color: 'gold' },
@@ -188,6 +190,7 @@ export function App() {
         <div className="sidebar-section-label sidebar-section-label--second">A LITTLE EXTRA MAGIC</div>
         <nav className="sidebar-nav" aria-label="More workspace tools">
           <button type="button" className={`nav-item${modal === 'briefing' ? ' nav-item--active' : ''}`} aria-label="Daily briefing" onClick={() => openModal('briefing')}><BookOpen size={19} strokeWidth={1.65} aria-hidden="true" /><span className="nav-label">Daily briefing</span><span className="nav-new-dot" /></button>
+          <a href="#minigame" className={`nav-item${page === 'minigame' ? ' nav-item--active' : ''}`} aria-current={page === 'minigame' ? 'page' : undefined} aria-label="Minigame" onClick={(event) => { event.preventDefault(); navigate('minigame') }}><Gamepad2 size={19} strokeWidth={1.65} aria-hidden="true" /><span className="nav-label">Minigame</span></a>
           <a href="#settings" className={`nav-item${page === 'settings' ? ' nav-item--active' : ''}`} aria-current={page === 'settings' ? 'page' : undefined} aria-label="Settings" onClick={(event) => { event.preventDefault(); navigate('settings') }}><Settings2 size={19} strokeWidth={1.65} aria-hidden="true" /><span className="nav-label">Settings</span></a>
         </nav>
         <div className="sidebar-bottom">
@@ -221,6 +224,7 @@ export function App() {
           {page === 'workshop' && <Workshop key={workshopKey} batches={state.batches} onAdvance={progressBatch} onCreate={() => openModal('create')} onInspect={inspect} />}
           {page === 'wishes' && <WishMap onNotify={notify} />}
           {page === 'team' && <ElfTeam onNotify={notify} />}
+          {page === 'minigame' && <Suspense fallback={<section className="page-heading"><h1>Minigame</h1><p role="status">Preparing the 3D winter city…</p></section>}><Minigame overlayOpen={Boolean(modal || commandOpen || selectedBatchId || mobileOpen)} /></Suspense>}
           {page === 'settings' && <Settings preferences={state.preferences} saved={saved} onPreferencesChange={(preferences) => setState((current) => ({ ...current, preferences }))} onReset={() => openModal('reset')} />}
           <footer className="page-footer"><span><Heart size={12} strokeWidth={1.7} aria-hidden="true" />Made with a little North Pole magic.</span><span><span className={`save-indicator${saved ? '' : ' save-indicator--warning'}`} />{saved ? 'Demo workspace · Saved on this device' : 'Demo workspace · Changes kept for this session'}</span></footer>
         </main>

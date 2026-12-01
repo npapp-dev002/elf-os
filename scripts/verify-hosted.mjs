@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { verifyMinigame } from './lib/verify-minigame.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const target = new URL(process.argv[2] || 'https://npapp-dev002.github.io/elf-os/')
@@ -18,6 +19,7 @@ const routes = [
   ['wishes', 'Every wish has a destination.'],
   ['team', 'Good things happen together.'],
   ['settings', 'Make yourself at ho-ho-home.'],
+  ['minigame', 'Snowline Chase'],
 ]
 const report = { timestamp: new Date().toISOString(), url: base, unauthenticated: true, pages: [], checks: [], browserErrors: [], externalRequests: [], succeeded: false }
 const browser = await chromium.launch()
@@ -26,8 +28,10 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
   expect(await context.cookies()).toEqual([])
   const page = await context.newPage()
+  const gameScripts = []
   context.on('request', (request) => {
     if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== target.origin) report.externalRequests.push(request.url())
+    if (request.resourceType() === 'script' && /\/Minigame[-.].*\.js(?:\?|$)/.test(request.url())) gameScripts.push(request.url())
   })
   page.on('pageerror', (error) => report.browserErrors.push(error.message))
   page.on('response', (response) => {
@@ -35,13 +39,17 @@ try {
   })
 
   for (const [route, heading] of routes) {
+    if (route === 'minigame') expect(gameScripts, 'The ordinary hosted workspace must not eagerly load the 3D game').toEqual([])
     await page.goto(`${base}#${route}`)
     await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
+    if (route === 'minigame') await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled()
     await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((image) => image.decode())) })
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     expect(result.violations, `Hosted #${route} accessibility violations`).toEqual([])
     report.pages.push({ route, imagesDecoded: true, axeViolations: 0 })
   }
+  expect(gameScripts.length, 'Positive control: visiting the hosted minigame loads its lazy module').toBeGreaterThan(0)
+  report.checks.push('All six public pages are accessible; the 3D game is lazy-loaded')
 
   await page.goto(`${base}#overview`)
   const initialToyCount = Number((await page.locator('.dash-metric--toys .dash-metric-value').innerText()).replaceAll(',', ''))
@@ -88,6 +96,9 @@ try {
   await page.screenshot({ path: join(root, 'artifacts/public-pages-overview.png'), fullPage: true, animations: 'disabled' })
   report.checks.push('Detail artwork, global search, Escape dismissal, and dashboard totals work')
 
+  report.minigame = await verifyMinigame(page, base, join(root, 'artifacts/public-pages-minigame.png'))
+  report.checks.push('Public WebGL2 driving, gift delivery, goblin tagging, pause, overlays, restart, cleanup, and workspace isolation work')
+
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   const mobile = await mobileContext.newPage()
   mobile.on('pageerror', (error) => report.browserErrors.push(error.message))
@@ -97,6 +108,8 @@ try {
   await expect(mobile.getByRole('heading', { name: 'Small hands. Big magic.', exact: true })).toBeVisible()
   expect(await mobile.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth)).toBeLessThanOrEqual(1)
   report.checks.push('A fresh 390px browser can navigate without horizontal overflow')
+  report.mobileMinigame = await verifyMinigame(mobile, base, join(root, 'artifacts/public-pages-minigame-mobile.png'))
+  expect(await mobile.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth)).toBeLessThanOrEqual(1)
 
   const deploymentResponse = await fetch(`${base}deployment.json`)
   expect(deploymentResponse.status).toBe(200)

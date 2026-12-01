@@ -1,19 +1,22 @@
 # ElfOS local validation
 
-Local checks, public GitHub Pages deployment, and the separate video watch page were verified on November 30, 2026. This record does not claim that the removed full quality workflow succeeded or that jury submission occurred.
+The complete local Snowline Chase release checks passed on December 1, 2026. The prior app and independent video watch page were publicly verified on November 30; the new arcade publication is recorded separately in [github-pages.md](github-pages.md). This record does not claim that the removed full quality workflow succeeded or that jury submission occurred.
 
 | Check | Latest result |
 | --- | --- |
 | TypeScript and production build | Passed |
 | ESLint | Passed |
 | Workspace, persistence, and asset-base unit tests | 302 passed |
+| Arcade simulation, original models, layout, and engine lifecycle | 119 unit tests passed; 421 total unit tests |
 | Browser acceptance tests | 70 passed across all five projects |
 | Reliability and edge-case tests | 130 core tests plus five compact-width regressions passed across all five projects |
 | Accessibility suite | 199 passed, zero failed, six expected desktop skips; browser-specific test compatibility fix verified |
 | Sleigh arrival and reduced motion | 45 passed across all five projects |
+| Real WebGL 2 arcade gameplay | 70 passed across all five projects; no renderer substitutes or positive-test skips |
+| Arcade accessibility and native keyboard controls | 25 passed across all five projects; full-document axe and 320px/44px controls |
 | Isolated workshop-flow study | 85 passed across all five projects, including strict contrast review and storage isolation |
-| Complete `npm run test:all` | 836 passed, zero failed, six expected skips; lint, types, root build, and Pages-subpath verification passed |
-| Built-site verification | Passed: five pages with zero axe WCAG 2.1 A/AA violations; creation, all stage transitions, reload persistence, tasks, global search, and local fonts verified |
+| Complete `npm run test:all` | 1,050 passed, zero failed, six expected skips; lint, types, root build, and Pages-subpath verification passed |
+| Built-site verification | Passed: six pages with zero axe WCAG 2.1 A/AA violations; real 3D gameplay, lazy loading, workspace isolation, creation, all stage transitions, reload persistence, tasks, search, and local fonts verified |
 | Dependency audit | Zero reported vulnerabilities |
 | Pitch rehearsal and capture | All 13 real UI and animation checkpoints passed |
 | Narrated video | Fresh Andrew export: 160 seconds, H.264/AAC, 39 word-aligned caption cues, full decoding passed, zero recording errors |
@@ -39,6 +42,9 @@ The reliability suite covers blocked storage, corrupted/legacy data, quota recov
 - Public artwork and metadata resolve under `/elf-os/` as well as the local `/` base.
 - The single 4.8-second sleigh greeting does not replay on state updates or return navigation; reduced motion receives static artwork and stops an active flight.
 - The separate flow study keeps phase counts, filters, inspection, and movement consistent without reading or changing the saved ElfOS workspace.
+- The arcade uses real WebGL 2, original finite meshes, and an outward-facing red car body; fast gift/horn taps are latched and steering matches the +Z chase camera.
+- The game canvas describes its actual keyboard controls, not only a help-section heading; touch controls also work through native keyboard activation.
+- Pause, app overlays, graphics interruptions, and navigation stop input/rendering appropriately; restart never resets workshop data.
 
 ## Artifacts and remaining handoff
 
@@ -48,10 +54,13 @@ The reliability suite covers blocked storage, corrupted/legacy data, quota recov
 - Latest local video: `artifacts/elfos-pitch-andrew-animated.mp4`; captions: `artifacts/elfos-pitch-andrew-animated.srt`. Earlier videos are unchanged.
 - Browser traces/reports: `test-results/` and the documentation for each suite.
 - Production result: `artifacts/production-check.json`.
+- Arcade browser evidence: `test-results/minigame/` and the complete `playwright-report/`; Pages build evidence: `artifacts/production-pages-check.json`.
 - Latest video timing/interactions: `artifacts/pitch-andrew-animated-report.json`; automated review: `artifacts/pitch-andrew-animated-review.json`.
 - Public-site verification: `artifacts/hosted-check.json` and `docs/github-pages.md`.
 - Deployed animation verification: `artifacts/hosted-hero-check.json`.
 
 The Firefox 159/macOS native reflection crash was isolated and handled with a narrowly gated test-only compatibility path. Full document scope, rules, contrast checks, and negative controls remain intact; no production application behavior was changed for it. See `docs/accessibility.md`.
+
+An early regression run hit a roughly nine-minute browser-call stall in two existing mobile WebKit hero tests. Both passed unchanged in an isolated recheck, then passed again in the complete 1,050-test run. No animation assertions, time limits, or production hero code were weakened.
 
 **Not completed:** full human video playback review and email submission. Both public URLs are ready and verified. Instructions and the email draft are in [submission.md](submission.md).

@@ -16,13 +16,13 @@ npm run test:hosted
 
 `build:pages` builds for the repository subpath `/elf-os/`. Public artwork uses Vite’s `BASE_URL`, and the HTML favicon/social image follow the same base. The normal `npm run dev` and `npm run build` commands still use `/` for local or root-domain hosting.
 
-The Pages-specific smoke check serves the real build under `/elf-os/`, then verifies all five pages, accessibility, batch creation/advancement, persistence, global search, fonts, and missing-asset errors.
+The Pages-specific smoke check serves the real build under `/elf-os/`, then verifies all six pages, accessibility, batch creation/advancement, persistence, global search, fonts, and missing-asset errors. It also verifies lazy loading and the real WebGL 2 minigame: driving, gifts, goblin tags, frozen pause, overlay behavior, restart, workspace isolation, and canvas removal.
 
 ## Publication method
 
 Publish the contents of `dist/` plus an empty `.nojekyll` file to a separate `gh-pages` branch. Set **Settings → Pages → Deploy from a branch → gh-pages → / (root)**. This preserves the decision to remove repository workflows; no custom Actions workflow is restored.
 
-For future releases, rebuild, verify, and commit the generated output on `gh-pages` without rewriting its history. Do not publish `node_modules`, source secrets, or local recording artifacts. The pitch video remains a separate publication task.
+For future releases, rebuild, verify, and commit the generated output on `gh-pages` without rewriting its history. **Retain the existing independent `pitch/` directory unchanged** when replacing app output. Do not publish `node_modules`, source secrets, or local recording artifacts. The pitch video remains a separate publication task.
 
 ## Acceptance before calling it deployed
 

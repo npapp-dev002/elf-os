@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowUpRight, Compass, Gift, LayoutDashboard, Search, Settings2, Users, X } from 'lucide-react'
+import { ArrowUpRight, Compass, Gamepad2, Gift, LayoutDashboard, Search, Settings2, Users, X } from 'lucide-react'
 import type { Page, ToyBatch } from '../types'
 import { STAGE_LABELS } from '../data'
 import { Dialog } from './Dialog'
@@ -16,6 +16,7 @@ const PAGES = [
   { page: 'workshop' as const, name: 'Toy workshop', subtitle: 'From a little idea to a lovely gift', icon: Gift },
   { page: 'wishes' as const, name: 'Wish map', subtitle: 'A world of Christmas destinations', icon: Compass },
   { page: 'team' as const, name: 'Elf team', subtitle: 'The makers behind the magic', icon: Users },
+  { page: 'minigame' as const, name: 'Minigame', subtitle: 'Snowline Chase · 3D driving, goblin hunts, and Rolex gifts', icon: Gamepad2 },
   { page: 'settings' as const, name: 'Settings', subtitle: 'Make the workshop your own', icon: Settings2 },
 ]
 

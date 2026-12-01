@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { verifyMinigame } from './lib/verify-minigame.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const port = Number(process.env.PRODUCTION_TEST_PORT || 4174)
@@ -19,6 +20,7 @@ const routes = [
   ['wishes', 'Every wish has a destination.'],
   ['team', 'Good things happen together.'],
   ['settings', 'Make yourself at ho-ho-home.'],
+  ['minigame', 'Snowline Chase'],
 ]
 const report = { timestamp: new Date().toISOString(), source: 'Built dist/ served by Vite preview', basePath, pages: [], checks: [], browserErrors: [], externalRequests: [], succeeded: false }
 let server
@@ -55,10 +57,12 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
   const page = await context.newPage()
   const fontRequests = []
+  const gameScripts = []
   context.on('request', (request) => {
     const requestUrl = request.url()
     if (/^https?:/.test(requestUrl) && new URL(requestUrl).origin !== origin) report.externalRequests.push(requestUrl)
     if (request.resourceType() === 'font') fontRequests.push(requestUrl)
+    if (request.resourceType() === 'script' && /\/Minigame[-.].*\.js(?:\?|$)/.test(requestUrl)) gameScripts.push(requestUrl)
   })
   page.on('pageerror', (error) => report.browserErrors.push(error.message))
   page.on('response', (response) => {
@@ -66,14 +70,17 @@ try {
   })
 
   for (const [route, heading] of routes) {
+    if (route === 'minigame') expect(gameScripts, 'The ordinary built workspace must not eagerly load the 3D game').toEqual([])
     await page.goto(`${url}#${route}`)
     await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
+    if (route === 'minigame') await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled()
     await page.evaluate(async () => { await document.fonts.ready })
     const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     expect(audit.violations, `Production #${route} accessibility violations`).toEqual([])
     report.pages.push({ route, axeViolations: 0 })
   }
-  report.checks.push('All five built pages load with zero axe WCAG 2.1 A/AA violations')
+  expect(gameScripts.length, 'Positive control: visiting the minigame loads its built lazy module').toBeGreaterThan(0)
+  report.checks.push('All six built pages load with zero axe WCAG 2.1 A/AA violations; the 3D module loads only on Minigame')
 
   await page.goto(`${url}#workshop`)
   await page.getByRole('button', { name: 'Create batch', exact: true }).click()
@@ -112,13 +119,16 @@ try {
   await expect(search).toBeHidden()
   report.checks.push('Global search finds the saved batch and closes with one Escape')
 
+  report.minigame = await verifyMinigame(page, url)
+  report.checks.push('Real built WebGL2 game: driving, gift delivery, goblin tagging, frozen pause, overlays, restart, cleanup, and unchanged workspace')
+
   expect(fontRequests.some((request) => request.includes('dm-sans'))).toBe(true)
   expect(fontRequests.some((request) => request.includes('manrope'))).toBe(true)
   expect(report.externalRequests, 'The built app must not request a third-party resource').toEqual([])
   expect(report.browserErrors, 'The built app must not have runtime or missing-asset errors').toEqual([])
   report.checks.push('Bundled fonts load locally; no third-party requests, missing assets, or browser exceptions')
   report.succeeded = true
-  console.log('Production verification passed: five accessible pages, real workflow, persistence, search, local fonts, and zero browser errors.')
+  console.log('Production verification passed: six accessible pages, real 3D gameplay, workflow, persistence, search, local fonts, and zero browser errors.')
 } catch (error) {
   report.failure = error.stack || error.message
   console.error(error.message)

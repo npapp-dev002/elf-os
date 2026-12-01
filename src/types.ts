@@ -1,4 +1,4 @@
-export type Page = 'overview' | 'workshop' | 'wishes' | 'team' | 'settings'
+export type Page = 'overview' | 'workshop' | 'wishes' | 'team' | 'minigame' | 'settings'
 
 export type BatchStage = 'queued' | 'crafting' | 'quality' | 'ready'
 export type ToyCategory = 'plush' | 'wooden' | 'tech' | 'creative'
