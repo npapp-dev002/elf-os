@@ -2,6 +2,8 @@ export interface Point2 { x: number; z: number }
 export interface Point3 extends Point2 { y: number }
 export interface Obstacle extends Point2 { width: number; depth: number }
 export interface Building extends Obstacle { height: number; color: number; label: string }
+export type GoblinKind = 'regular' | 'big' | 'protester'
+export interface GoblinSpawn extends Point2 { kind?: GoblinKind }
 export interface CityLayout {
   size: number
   roadWidth: number
@@ -9,20 +11,30 @@ export interface CityLayout {
   buildings: Building[]
   trees: Point2[]
   children: Point2[]
-  goblins: Point2[]
+  goblins: GoblinSpawn[]
   playerStart: Point2 & { yaw: number }
 }
-export type GamePhase = 'intro' | 'playing' | 'paused' | 'won' | 'timeout'
-export type ControlAction = 'accelerate' | 'brake' | 'left' | 'right' | 'handbrake' | 'gift' | 'horn'
+export type GamePhase = 'intro' | 'playing' | 'paused' | 'won' | 'timeout' | 'gameover'
+export type ControlAction = 'accelerate' | 'brake' | 'left' | 'right' | 'handbrake' | 'gift' | 'horn' | 'shoot'
 export interface ControlInput {
   throttle: number
   steer: number
   handbrake: boolean
   gift: boolean
   horn: boolean
+  shoot?: boolean
 }
 export interface PlayerState extends Point2 { yaw: number; vx: number; vz: number }
-export interface GoblinState extends Point2 { id: string; heading: number; tagged: boolean }
+export interface GoblinState extends Point2 {
+  id: string
+  heading: number
+  tagged: boolean
+  kind: GoblinKind
+  hp: number
+  maxHp: number
+  attackCooldown: number
+  contactCooldown: number
+}
 export interface ChildState extends Point2 { id: string; received: boolean; wave: number }
 export interface GiftState extends Point3 {
   id: string
@@ -31,6 +43,17 @@ export interface GiftState extends Point3 {
   elapsed: number
   duration: number
 }
+export type ProjectileKind = 'candy' | 'snowball'
+export interface ProjectileState extends Point3 {
+  id: string
+  kind: ProjectileKind
+  vx: number
+  vy: number
+  vz: number
+  elapsed: number
+  duration: number
+  ownerId: string
+}
 export interface Simulation {
   phase: GamePhase
   elapsed: number
@@ -38,6 +61,13 @@ export interface Simulation {
   goblins: GoblinState[]
   children: ChildState[]
   gifts: GiftState[]
+  projectiles: ProjectileState[]
+  carHp: number
+  damageCooldown: number
+  cooldownShoot: number
+  protestersTagged: number
+  protesterGoal: number
+  shotsFired: number
   cooldownGift: number
   cooldownHorn: number
   watchesLeft: number
@@ -46,8 +76,9 @@ export interface Simulation {
   goblinsTagged: number
   lastMessage: string
   nextGiftId: number
+  nextProjectileId: number
 }
-export type GameEventType = 'gift-thrown' | 'gift-delivered' | 'goblin-tagged' | 'collision' | 'won' | 'timeout'
+export type GameEventType = 'gift-thrown' | 'gift-delivered' | 'goblin-tagged' | 'goblin-hit' | 'candy-fired' | 'car-damaged' | 'collision' | 'won' | 'timeout' | 'gameover'
 export interface GameEvent extends Point3 { type: GameEventType; message: string; id?: string }
 export interface GameSnapshot {
   phase: GamePhase
@@ -58,7 +89,13 @@ export interface GameSnapshot {
   delivered: number
   goblinsTagged: number
   giftsRemaining: number
+  carHp: number
+  maxCarHp: number
+  protestersTagged: number
+  protesterGoal: number
+  shotsFired: number
   score: number
+  cityCheer: number
   giftTargetDistance: number | null
   playerX: number
   playerZ: number
@@ -69,5 +106,13 @@ export interface GameSnapshot {
 }
 export const RUN_SECONDS = 120
 export const GIFT_GOAL = 8
-export const GOBLIN_GOAL = 6
+export const GOBLIN_GOAL = 8
 export const INITIAL_WATCHES = 24
+export const MAX_CAR_HP = 100
+export const BIG_GOBLIN_HP = 5
+export const PROTESTER_GOAL = 2
+export const SNOWBALL_DAMAGE = 15
+export const CANDY_FIRE_INTERVAL = 0.28
+export const BIG_GOBLIN_FIRE_INTERVAL = 2.2
+export const BIG_GOBLIN_RANGE = 30
+export const PROJECTILE_LIMIT = 64

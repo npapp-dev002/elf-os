@@ -119,8 +119,8 @@ try {
   await expect(search).toBeHidden()
   report.checks.push('Global search finds the saved batch and closes with one Escape')
 
-  report.minigame = await verifyMinigame(page, url)
-  report.checks.push('Real built WebGL2 game: driving, gift delivery, goblin tagging, frozen pause, overlays, restart, cleanup, and unchanged workspace')
+  report.minigame = await verifyMinigame(page, url, join(root, basePath === '/' ? 'artifacts/production-minigame.png' : 'artifacts/production-pages-minigame.png'))
+  report.checks.push('Real built WebGL2 game: candy guns, city restoration, snowball HP damage/gameover, full-HP restart, driving, gifts, pause, overlays, cleanup, and unchanged workspace')
 
   expect(fontRequests.some((request) => request.includes('dm-sans'))).toBe(true)
   expect(fontRequests.some((request) => request.includes('manrope'))).toBe(true)

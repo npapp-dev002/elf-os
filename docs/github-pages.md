@@ -2,7 +2,7 @@
 
 **Live prototype:** https://npapp-dev002.github.io/elf-os/
 
-This deployment publishes the existing working prototype—not the proposed brainstorming features. Public access was verified without authentication on November 30, 2026.
+This deployment publishes the working prototype—not the unrelated brainstorming proposals. The base Snowline Chase minigame was publicly verified on December 1, 2026. Its candy-combat update passed the complete 1,183-test local verification on December 2 and is being published.
 
 ## Build and verify
 
@@ -33,7 +33,19 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 
 ## Verified publication
 
-### Latest tested release — sleigh arrival
+### Latest published release — Snowline Chase base game
+
+- Source commit: `53379d1a0cfb457217c76d4965039d5a4f8c633e`.
+- Static `gh-pages` commit: `8dae3baf499b2332cf7b2ff8a48f3c38a8297ef6`, appended normally to the existing deployment history.
+- [Successful Pages deployment](https://github.com/npapp-dev002/elf-os/actions/runs/46761619871); GitHub reports `built` for that exact commit.
+- Complete local verification: **1,050 passed, zero failed, six expected skips**; root and repository-subpath builds and all six page audits passed.
+- Public real WebGL 2 gameplay, gifts, goblin tags, pause, restart, workspace preservation, and live-page accessibility passed in five fresh unauthenticated browser contexts.
+- The existing workspace, hero, and **all ten independent `pitch/` files** were preserved. The pitch subtree remains `e2a208a7fd21b5488f4f1e3d918ff1df7367dc95`; video and player code were not edited or regenerated.
+- Evidence: `artifacts/hosted-check.json`, `artifacts/public-minigame-check.json`, and `artifacts/minigame-pages-preparation.json`. Old hashed assets are retained for cached pages.
+
+The subsequent candy guns, hostile giants, car HP, protesters, and city-restoration work is not included in this base release.
+
+### Previous tested release — sleigh arrival
 
 - Source commit: `9b2f891a9f2ec375fd86aef99efd3d087e6dc82f`.
 - Static `gh-pages` commit: `f5c45e2fb4c5918be97f8adb5a909600eebf0bf1`.

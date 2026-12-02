@@ -1,7 +1,11 @@
-import { GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, RUN_SECONDS } from './types'
+import {
+  BIG_GOBLIN_FIRE_INTERVAL, BIG_GOBLIN_HP, BIG_GOBLIN_RANGE, CANDY_FIRE_INTERVAL,
+  GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, MAX_CAR_HP, PROJECTILE_LIMIT,
+  PROTESTER_GOAL, RUN_SECONDS, SNOWBALL_DAMAGE,
+} from './types'
 import type {
   ChildState, CityLayout, ControlInput, GameEvent, GameEventType, GoblinState,
-  PlayerState, Simulation,
+  PlayerState, Point2, Point3, ProjectileKind, ProjectileState, Simulation,
 } from './types'
 
 const MAX_DT = 0.1
@@ -14,6 +18,14 @@ const GIFT_RANGE = 16
 const GIFT_COOLDOWN = 0.8
 const HORN_COOLDOWN = 1.5
 const GIFT_DURATION = 0.9
+const BIG_BODY_RADIUS = 2.1
+const BIG_CAR_RADIUS = CAR_RADIUS + BIG_BODY_RADIUS
+const CANDY_SPEED = 40
+const SNOWBALL_SPEED = 14
+const CANDY_DURATION = 1.5
+const SNOWBALL_DURATION = 3
+const DAMAGE_INVULNERABILITY = 0.35
+const CONTACT_FEEDBACK_INTERVAL = 0.8
 const SKIN = 0.001
 const EPSILON = 1e-9
 
@@ -22,6 +34,7 @@ interface Contact {
   nx: number
   nz: number
   protectedChild: boolean
+  goblinId?: string
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
@@ -65,6 +78,8 @@ function initialGoblinHeading(layout: CityLayout, x: number, z: number, index: n
 }
 
 export function createSimulation(layout: CityLayout): Simulation {
+  let bigIndex = 0
+  const protesterGoal = Math.min(PROTESTER_GOAL, layout.goblins.filter((goblin) => goblin.kind === 'protester').length)
   const state: Simulation = {
     phase: 'intro',
     elapsed: 0,
@@ -75,13 +90,22 @@ export function createSimulation(layout: CityLayout): Simulation {
       vx: 0,
       vz: 0,
     },
-    goblins: layout.goblins.map((goblin, index) => ({
-      id: `goblin-${index + 1}`,
-      x: goblin.x,
-      z: goblin.z,
-      heading: initialGoblinHeading(layout, goblin.x, goblin.z, index),
-      tagged: false,
-    })),
+    goblins: layout.goblins.map((goblin, index) => {
+      const kind = goblin.kind ?? 'regular'
+      const maxHp = kind === 'big' ? BIG_GOBLIN_HP : 1
+      return {
+        id: `goblin-${index + 1}`,
+        x: goblin.x,
+        z: goblin.z,
+        heading: initialGoblinHeading(layout, goblin.x, goblin.z, index),
+        tagged: false,
+        kind,
+        hp: maxHp,
+        maxHp,
+        attackCooldown: kind === 'big' ? 0.65 + bigIndex++ * 0.45 : 0,
+        contactCooldown: 0,
+      }
+    }),
     children: layout.children.map((child, index) => ({
       id: `child-${index + 1}`,
       x: child.x,
@@ -90,14 +114,22 @@ export function createSimulation(layout: CityLayout): Simulation {
       wave: 0,
     })),
     gifts: [],
+    projectiles: [],
+    carHp: MAX_CAR_HP,
+    damageCooldown: 0,
+    cooldownShoot: 0,
+    protestersTagged: 0,
+    protesterGoal,
+    shotsFired: 0,
     cooldownGift: 0,
     cooldownHorn: 0,
     watchesLeft: INITIAL_WATCHES,
     score: 0,
     delivered: 0,
     goblinsTagged: 0,
-    lastMessage: `Deliver ${GIFT_GOAL} golden watch gifts and tag ${GOBLIN_GOAL} mischievous goblins. Neighbors are protected!`,
+    lastMessage: `Restore Christmas: ${GIFT_GOAL} watch gifts and ${GOBLIN_GOAL} goblins. Candy clears giant guards; placards need the bumper. Neighbors are protected!`,
     nextGiftId: 1,
+    nextProjectileId: 1,
   }
   separatePlayer(state, layout)
   return state
@@ -106,7 +138,7 @@ export function createSimulation(layout: CityLayout): Simulation {
 export function startSimulation(state: Simulation): void {
   if (state.phase !== 'intro') return
   state.phase = 'playing'
-  state.lastMessage = 'Holiday run started! E gives watches; F honks to tag goblins.'
+  state.lastMessage = 'Holiday run started! E gives watches; F tags regular goblins. Use candy on giants and the bumper on placards.'
 }
 
 export function pauseSimulation(state: Simulation): void {
@@ -149,7 +181,20 @@ function respondToContact(player: PlayerState, nx: number, nz: number, protected
   return -incoming
 }
 
-/** Recover an overlapping spawn/test position without ever changing an NPC. */
+function separateDisk(player: PlayerState, center: Point2, radius: number, protectedChild: boolean): boolean {
+  const dx = player.x - center.x
+  const dz = player.z - center.z
+  const distance = Math.hypot(dx, dz)
+  if (distance >= radius) return false
+  const nx = distance > EPSILON ? dx / distance : -Math.sin(player.yaw)
+  const nz = distance > EPSILON ? dz / distance : -Math.cos(player.yaw)
+  player.x = center.x + nx * (radius + SKIN)
+  player.z = center.z + nz * (radius + SKIN)
+  respondToContact(player, nx, nz, protectedChild)
+  return true
+}
+
+/** Resolve pre-existing overlaps without ever changing an NPC. */
 function separatePlayer(state: Simulation, layout: CityLayout): void {
   const player = state.player
   const limit = worldLimit(layout)
@@ -181,17 +226,13 @@ function separatePlayer(state: Simulation, layout: CityLayout): void {
       else { player.z = maxZ + SKIN; respondToContact(player, 0, 1, false) }
       changed = true
     }
+    for (const goblin of state.goblins) {
+      if (goblin.kind === 'big' && !goblin.tagged && goblin.hp > 0) {
+        if (separateDisk(player, goblin, BIG_CAR_RADIUS, false)) changed = true
+      }
+    }
     for (const child of state.children) {
-      const dx = player.x - child.x
-      const dz = player.z - child.z
-      const distance = Math.hypot(dx, dz)
-      if (distance >= CHILD_SAFETY_RADIUS) continue
-      const nx = distance > EPSILON ? dx / distance : -Math.sin(player.yaw)
-      const nz = distance > EPSILON ? dz / distance : -Math.cos(player.yaw)
-      player.x = child.x + nx * (CHILD_SAFETY_RADIUS + SKIN)
-      player.z = child.z + nz * (CHILD_SAFETY_RADIUS + SKIN)
-      respondToContact(player, nx, nz, true)
-      changed = true
+      if (separateDisk(player, child, CHILD_SAFETY_RADIUS, true)) changed = true
     }
     if (!changed) break
   }
@@ -217,22 +258,25 @@ function sweepBox(
   }
 }
 
-function sweepChild(player: PlayerState, dx: number, dz: number, child: ChildState): Contact | null {
-  const ox = player.x - child.x
-  const oz = player.z - child.z
+function sweepDisk(
+  player: Point2, dx: number, dz: number, center: Point2, radius: number,
+  protectedChild: boolean, goblinId?: string,
+): Contact | null {
+  const ox = player.x - center.x
+  const oz = player.z - center.z
   const a = dx * dx + dz * dz
   if (a < EPSILON) return null
   const b = 2 * (ox * dx + oz * dz)
-  const c = ox * ox + oz * oz - CHILD_SAFETY_RADIUS * CHILD_SAFETY_RADIUS
+  const c = ox * ox + oz * oz - radius * radius
   if (b >= 0 && c >= 0) return null
   const discriminant = b * b - 4 * a * c
   if (discriminant < 0) return null
   const time = (-b - Math.sqrt(discriminant)) / (2 * a)
   if (time < -EPSILON || time > 1) return null
-  const nx = (ox + dx * Math.max(0, time)) / CHILD_SAFETY_RADIUS
-  const nz = (oz + dz * Math.max(0, time)) / CHILD_SAFETY_RADIUS
+  const nx = (ox + dx * Math.max(0, time)) / radius
+  const nz = (oz + dz * Math.max(0, time)) / radius
   if (dx * nx + dz * nz >= -EPSILON) return null
-  return { time: Math.max(0, time), nx, nz, protectedChild: true }
+  return { time: Math.max(0, time), nx, nz, protectedChild, goblinId }
 }
 
 function movePlayer(state: Simulation, layout: CityLayout, dt: number, events: GameEvent[]): void {
@@ -256,7 +300,12 @@ function movePlayer(state: Simulation, layout: CityLayout, dt: number, events: G
         building.x - building.width / 2 - CAR_RADIUS, building.x + building.width / 2 + CAR_RADIUS,
         building.z - building.depth / 2 - CAR_RADIUS, building.z + building.depth / 2 + CAR_RADIUS))
     }
-    for (const child of state.children) consider(sweepChild(player, dx, dz, child))
+    for (const child of state.children) consider(sweepDisk(player, dx, dz, child, CHILD_SAFETY_RADIUS, true))
+    for (const goblin of state.goblins) {
+      if (goblin.kind === 'big' && !goblin.tagged && goblin.hp > 0) {
+        consider(sweepDisk(player, dx, dz, goblin, BIG_CAR_RADIUS, false, goblin.id))
+      }
+    }
     // TypeScript cannot narrow assignments made inside the local consider callback.
     const contact = hit as Contact | null
     if (contact === null) {
@@ -267,7 +316,11 @@ function movePlayer(state: Simulation, layout: CityLayout, dt: number, events: G
     player.x += dx * contact.time + contact.nx * SKIN
     player.z += dz * contact.time + contact.nz * SKIN
     const impactSpeed = respondToContact(player, contact.nx, contact.nz, contact.protectedChild)
-    if (!contact.protectedChild && impactSpeed > 4 && !events.some((event) => event.type === 'collision')) {
+    const guard = contact.goblinId === undefined ? undefined : state.goblins.find((goblin) => goblin.id === contact.goblinId)
+    if (guard !== undefined && impactSpeed > 1 && guard.contactCooldown <= EPSILON) {
+      guard.contactCooldown = CONTACT_FEEDBACK_INTERVAL
+      emit(state, events, 'collision', player.x, 0.7, player.z, 'Giant guard blocks the road! Five candy hits clear the way.', guard.id)
+    } else if (guard === undefined && !contact.protectedChild && impactSpeed > 4 && !events.some((event) => event.type === 'collision')) {
       emit(state, events, 'collision', player.x, 0.7, player.z, 'Soft bumper! Slow down and steer clear of buildings and snowbanks.')
     }
     remaining *= 1 - contact.time
@@ -327,7 +380,7 @@ function fleeingHeading(goblin: GoblinState, player: PlayerState): number {
 function moveGoblins(state: Simulation, layout: CityLayout, dt: number): void {
   const limit = worldLimit(layout, 3)
   state.goblins.forEach((goblin, index) => {
-    if (goblin.tagged) return
+    if (goblin.tagged || goblin.kind !== 'regular') return
     let vector = direction(goblin.heading)
     const horizontal = vector.x !== 0
     const fleeing = Math.hypot(goblin.x - state.player.x, goblin.z - state.player.z) < 16
@@ -374,11 +427,25 @@ function moveGoblins(state: Simulation, layout: CityLayout, dt: number): void {
   })
 }
 
+function tagGoblin(state: Simulation, events: GameEvent[], goblin: GoblinState): void {
+  if (goblin.tagged) return
+  goblin.tagged = true
+  goblin.hp = 0
+  goblin.attackCooldown = 0
+  state.goblinsTagged += 1
+  if (goblin.kind === 'protester') state.protestersTagged += 1
+  state.score += 150
+  const message = goblin.kind === 'big' ? 'Giant guard cleared with candy!'
+    : goblin.kind === 'protester' ? 'Placard goblin bumper-tagged!' : 'Goblin playfully tagged!'
+  emit(state, events, 'goblin-tagged', goblin.x, goblin.kind === 'big' ? 2 : 1, goblin.z,
+    `${message} +150 (${state.goblinsTagged}/${GOBLIN_GOAL}) Christmas cheer returns!`, goblin.id)
+}
+
 function tagGoblins(state: Simulation, events: GameEvent[], horn: boolean): void {
   const fx = Math.sin(state.player.yaw)
   const fz = Math.cos(state.player.yaw)
   for (const goblin of state.goblins) {
-    if (goblin.tagged) continue
+    if (goblin.tagged || goblin.kind === 'big' || (horn && goblin.kind === 'protester')) continue
     const dx = goblin.x - state.player.x
     const dz = goblin.z - state.player.z
     const distance = Math.hypot(dx, dz)
@@ -386,11 +453,7 @@ function tagGoblins(state: Simulation, events: GameEvent[], horn: boolean): void
       ? distance <= HORN_RANGE && dx * fx + dz * fz >= distance * 0.55
       : distance <= TAG_RADIUS
     if (!inRange) continue
-    goblin.tagged = true
-    state.goblinsTagged += 1
-    state.score += 150
-    emit(state, events, 'goblin-tagged', goblin.x, 1, goblin.z,
-      `Goblin playfully tagged! +150 (${state.goblinsTagged}/${GOBLIN_GOAL})`, goblin.id)
+    tagGoblin(state, events, goblin)
   }
 }
 
@@ -436,11 +499,248 @@ function advanceGifts(state: Simulation, dt: number, events: GameEvent[]): void 
   }
 }
 
+function projectileRadius(kind: ProjectileKind): number {
+  return kind === 'candy' ? 0.16 : 0.32
+}
+
+function addProjectile(
+  state: Simulation, kind: ProjectileKind, start: Point3, velocity: Point3, ownerId: string,
+): ProjectileState | null {
+  if (state.projectiles.length >= PROJECTILE_LIMIT) return null
+  const projectile: ProjectileState = {
+    id: `projectile-${state.nextProjectileId}`,
+    kind,
+    ...start,
+    vx: velocity.x,
+    vy: velocity.y,
+    vz: velocity.z,
+    elapsed: 0,
+    duration: kind === 'candy' ? CANDY_DURATION : SNOWBALL_DURATION,
+    ownerId,
+  }
+  state.nextProjectileId += 1
+  state.projectiles.push(projectile)
+  return projectile
+}
+
+function fireCandy(state: Simulation, layout: CityLayout, events: GameEvent[]): void {
+  if (state.cooldownShoot > EPSILON || state.projectiles.length + 2 > PROJECTILE_LIMIT) return
+  const fx = Math.sin(state.player.yaw)
+  const fz = Math.cos(state.player.yaw)
+  const muzzle = { x: state.player.x + fx * 2.55, y: 1.2, z: state.player.z + fz * 2.55 }
+  const velocity = { x: fx * CANDY_SPEED, y: 0, z: fz * CANDY_SPEED }
+  const shotStart = (side: number): Point3 => {
+    const start = { x: muzzle.x + fz * side, y: muzzle.y, z: muzzle.z - fx * side }
+    const base = { x: state.player.x, y: muzzle.y, z: state.player.z }
+    const delta = { x: start.x - base.x, y: 0, z: start.z - base.z }
+    const wall = buildingShotTime(layout, base, delta, projectileRadius('candy'))
+    if (wall === null) return start
+    // A long barrel cannot place a shot beyond a thin wall. Start inside the blocking
+    // surface instead, so the ordinary projectile sweep fizzles it before actor damage.
+    const fraction = Math.min(1, wall + SKIN / Math.hypot(delta.x, delta.z))
+    return { x: base.x + delta.x * fraction, y: base.y, z: base.z + delta.z * fraction }
+  }
+  const left = addProjectile(state, 'candy', shotStart(-0.65), velocity, 'player')
+  addProjectile(state, 'candy', shotStart(0.65), velocity, 'player')
+  state.cooldownShoot = CANDY_FIRE_INTERVAL
+  state.shotsFired += 2
+  emit(state, events, 'candy-fired', muzzle.x, muzzle.y, muzzle.z, 'Twin candy volley!', left?.id)
+}
+
+/** Slab intersections include a projectile born inside a solid: it fizzles at time zero. */
+function segmentBoxTime(start: Point3, delta: Point3, minimum: Point3, maximum: Point3): number | null {
+  let enter = 0
+  let exit = 1
+  for (const coordinate of ['x', 'y', 'z'] as const) {
+    const movement = delta[coordinate]
+    if (Math.abs(movement) < EPSILON) {
+      if (start[coordinate] < minimum[coordinate] || start[coordinate] > maximum[coordinate]) return null
+      continue
+    }
+    const first = (minimum[coordinate] - start[coordinate]) / movement
+    const second = (maximum[coordinate] - start[coordinate]) / movement
+    enter = Math.max(enter, Math.min(first, second))
+    exit = Math.min(exit, Math.max(first, second))
+    if (enter > exit) return null
+  }
+  return enter
+}
+
+/** Relative swept cylinders account for the car and regular goblins moving during the shot's step. */
+function segmentCylinderTime(
+  start: Point3, delta: Point3, center: Point2, radius: number, minY: number, maxY: number,
+  motionX = 0, motionZ = 0,
+): number | null {
+  const ox = start.x - center.x
+  const oz = start.z - center.z
+  const dx = delta.x - motionX
+  const dz = delta.z - motionZ
+  const a = dx * dx + dz * dz
+  const b = ox * dx + oz * dz
+  const c = ox * ox + oz * oz - radius * radius
+  let enter = 0
+  let exit = 1
+  if (a < EPSILON) {
+    if (c > 0) return null
+  } else {
+    const discriminant = b * b - a * c
+    if (discriminant < 0) return null
+    const root = Math.sqrt(discriminant)
+    enter = Math.max(enter, (-b - root) / a)
+    exit = Math.min(exit, (-b + root) / a)
+  }
+  if (Math.abs(delta.y) < EPSILON) {
+    if (start.y < minY || start.y > maxY) return null
+  } else {
+    const first = (minY - start.y) / delta.y
+    const second = (maxY - start.y) / delta.y
+    enter = Math.max(enter, Math.min(first, second))
+    exit = Math.min(exit, Math.max(first, second))
+  }
+  return enter <= exit ? enter : null
+}
+
+function buildingShotTime(layout: CityLayout, start: Point3, delta: Point3, radius: number): number | null {
+  let nearest: number | null = null
+  for (const building of layout.buildings) {
+    const time = segmentBoxTime(start, delta,
+      { x: building.x - building.width / 2 - radius, y: -radius, z: building.z - building.depth / 2 - radius },
+      { x: building.x + building.width / 2 + radius, y: building.height + radius, z: building.z + building.depth / 2 + radius })
+    if (time !== null && (nearest === null || time < nearest)) nearest = time
+  }
+  return nearest
+}
+
+function environmentShotTime(layout: CityLayout, projectile: ProjectileState, delta: Point3): number | null {
+  const radius = projectileRadius(projectile.kind)
+  const limit = worldLimit(layout, radius)
+  let time = buildingShotTime(layout, projectile, delta, radius)
+  const consider = (candidate: number): void => {
+    if (candidate >= 0 && candidate <= 1 && (time === null || candidate < time)) time = candidate
+  }
+  if (Math.abs(projectile.x) > limit || Math.abs(projectile.z) > limit || projectile.y < radius) return 0
+  if (delta.x > 0 && projectile.x + delta.x > limit) consider((limit - projectile.x) / delta.x)
+  if (delta.x < 0 && projectile.x + delta.x < -limit) consider((-limit - projectile.x) / delta.x)
+  if (delta.z > 0 && projectile.z + delta.z > limit) consider((limit - projectile.z) / delta.z)
+  if (delta.z < 0 && projectile.z + delta.z < -limit) consider((-limit - projectile.z) / delta.z)
+  if (delta.y < 0 && projectile.y + delta.y < radius) consider((radius - projectile.y) / delta.y)
+  return time
+}
+
+function hitGoblinWithCandy(state: Simulation, events: GameEvent[], goblin: GoblinState, impact: Point3): void {
+  if (goblin.tagged) return
+  if (goblin.kind === 'protester') {
+    if (goblin.contactCooldown <= EPSILON) {
+      goblin.contactCooldown = CONTACT_FEEDBACK_INTERVAL
+      emit(state, events, 'goblin-hit', impact.x, impact.y, impact.z, 'Candy fizzles on the placard! This goblin requires a bumper tag.', goblin.id)
+    }
+    return
+  }
+  goblin.hp = clamp(goblin.hp - 1, 0, goblin.maxHp)
+  emit(state, events, 'goblin-hit', impact.x, impact.y, impact.z,
+    goblin.kind === 'big' ? `Giant guard candy hit! ${goblin.hp}/${goblin.maxHp} guard HP.` : 'Candy tagged a regular goblin!', goblin.id)
+  if (goblin.hp === 0) tagGoblin(state, events, goblin)
+}
+
+function damageCar(state: Simulation, events: GameEvent[], impact: Point3): void {
+  if (state.damageCooldown > EPSILON || state.carHp <= 0) return
+  state.carHp = clamp(state.carHp - SNOWBALL_DAMAGE, 0, MAX_CAR_HP)
+  state.damageCooldown = DAMAGE_INVULNERABILITY
+  emit(state, events, 'car-damaged', impact.x, impact.y, impact.z,
+    `Snowball hit! ${state.carHp}/${MAX_CAR_HP} car HP remaining.`, 'player')
+}
+
+function advanceProjectiles(
+  state: Simulation, layout: CityLayout, dt: number, events: GameEvent[],
+  previousPlayer: Point2, previousGoblins: Point2[],
+): void {
+  for (let index = 0; index < state.projectiles.length;) {
+    const projectile = state.projectiles[index]
+    const flightTime = Math.min(dt, projectile.duration - projectile.elapsed)
+    if (flightTime <= EPSILON) { state.projectiles.splice(index, 1); continue }
+    const portion = flightTime / dt
+    const delta = { x: projectile.vx * flightTime, y: projectile.vy * flightTime, z: projectile.vz * flightTime }
+    const radius = projectileRadius(projectile.kind)
+    let hitTime = environmentShotTime(layout, projectile, delta)
+    let hitGoblin: GoblinState | null = null
+    let hitCar = false
+    // Child protection wins tied intersections. Shots fizzle, and children have no combat state.
+    for (const child of state.children) {
+      const time = segmentCylinderTime(projectile, delta, child, CHILD_SAFETY_RADIUS + radius, -Infinity, Infinity)
+      if (time !== null && (hitTime === null || time < hitTime)) hitTime = time
+    }
+    if (projectile.kind === 'candy') {
+      state.goblins.forEach((goblin, goblinIndex) => {
+        if (goblin.tagged || goblin.hp <= 0) return
+        const previous = previousGoblins[goblinIndex]
+        const bodyRadius = goblin.kind === 'big' ? BIG_BODY_RADIUS : (goblin.kind === 'protester' ? 1.2 : 1.05)
+        const height = goblin.kind === 'big' ? 3.8 : 2.2
+        const time = segmentCylinderTime(projectile, delta, previous, bodyRadius + radius, -radius, height + radius,
+          (goblin.x - previous.x) * portion, (goblin.z - previous.z) * portion)
+        if (time !== null && (hitTime === null || time < hitTime - EPSILON)) {
+          hitTime = time
+          hitGoblin = goblin
+        }
+      })
+    } else {
+      const time = segmentCylinderTime(projectile, delta, previousPlayer, CAR_RADIUS + radius, -radius, 1.7 + radius,
+        (state.player.x - previousPlayer.x) * portion, (state.player.z - previousPlayer.z) * portion)
+      if (time !== null && (hitTime === null || time < hitTime - EPSILON)) {
+        hitTime = time
+        hitCar = true
+      }
+    }
+    // TypeScript does not narrow assignments from the actor iteration callback.
+    const goblin = hitGoblin as GoblinState | null
+    const fraction = hitTime === null ? 1 : hitTime
+    projectile.x += delta.x * fraction
+    projectile.y += delta.y * fraction
+    projectile.z += delta.z * fraction
+    projectile.elapsed += flightTime * fraction
+    if (hitTime !== null) {
+      state.projectiles.splice(index, 1)
+      if (goblin !== null) hitGoblinWithCandy(state, events, goblin, projectile)
+      if (hitCar) damageCar(state, events, projectile)
+      if (state.carHp <= 0) return
+    } else if (projectile.elapsed >= projectile.duration - EPSILON) {
+      state.projectiles.splice(index, 1)
+    } else index += 1
+  }
+}
+
+function attackWithSnowballs(state: Simulation, layout: CityLayout): void {
+  for (const goblin of state.goblins) {
+    if (goblin.kind !== 'big' || goblin.tagged || goblin.hp <= 0) continue
+    const dx = state.player.x - goblin.x
+    const dz = state.player.z - goblin.z
+    const distance = Math.hypot(dx, dz)
+    if (distance > BIG_GOBLIN_RANGE) continue
+    goblin.heading = Math.atan2(dx, dz)
+    if (goblin.attackCooldown > EPSILON || state.projectiles.length >= PROJECTILE_LIMIT) continue
+    const start = { x: goblin.x, y: 2, z: goblin.z }
+    const delta = { x: dx, y: 0.8 - start.y, z: dz }
+    if (buildingShotTime(layout, start, delta, projectileRadius('snowball')) !== null) continue
+    const scale = SNOWBALL_SPEED / Math.hypot(delta.x, delta.y, delta.z)
+    addProjectile(state, 'snowball', start, { x: delta.x * scale, y: delta.y * scale, z: delta.z * scale }, goblin.id)
+    goblin.attackCooldown = BIG_GOBLIN_FIRE_INTERVAL
+  }
+}
+
 function finishIfNeeded(state: Simulation, events: GameEvent[]): boolean {
-  if (state.delivered >= GIFT_GOAL && state.goblinsTagged >= GOBLIN_GOAL) {
+  // Defeat always outranks objectives and the clock, including simultaneous final-step hits.
+  if (state.carHp <= 0) {
+    state.carHp = 0
+    state.player.vx = 0
+    state.player.vz = 0
+    state.phase = 'gameover'
+    emit(state, events, 'gameover', state.player.x, 0.8, state.player.z,
+      'Car stopped at 0 HP. Restart for a fresh Christmas rescue!', 'player')
+    return true
+  }
+  if (state.delivered >= GIFT_GOAL && state.goblinsTagged >= GOBLIN_GOAL && state.protestersTagged >= state.protesterGoal) {
     state.phase = 'won'
     emit(state, events, 'won', state.player.x, 1.3, state.player.z,
-      'Holiday mission complete! Watch gifts delivered and goblins tagged.')
+      'Christmas restored! Watch gifts delivered, giant guards cleared, and placards bumper-tagged.')
     return true
   }
   if (state.elapsed >= RUN_SECONDS - EPSILON) {
@@ -459,13 +759,15 @@ export function stepSimulation(
 ): GameEvent[] {
   if (state.phase !== 'playing' || !Number.isFinite(dt) || dt <= 0) return []
   const events: GameEvent[] = []
-  if (finishIfNeeded(state, events)) return events
+  state.carHp = Number.isFinite(state.carHp) ? clamp(state.carHp, 0, MAX_CAR_HP) : MAX_CAR_HP
+  if ((state.carHp <= 0 || state.elapsed >= RUN_SECONDS - EPSILON) && finishIfNeeded(state, events)) return events
   const controls: ControlInput = {
     throttle: axis(input?.throttle),
     steer: axis(input?.steer),
     handbrake: input?.handbrake === true,
     gift: input?.gift === true,
     horn: input?.horn === true,
+    shoot: input?.shoot === true,
   }
   const frameTime = Math.min(dt, MAX_DT, RUN_SECONDS - state.elapsed)
   const steps = Math.ceil(frameTime / PHYSICS_DT)
@@ -474,6 +776,12 @@ export function stepSimulation(
     state.elapsed = Math.min(RUN_SECONDS, state.elapsed + substep)
     state.cooldownGift = Math.max(0, state.cooldownGift - substep)
     state.cooldownHorn = Math.max(0, state.cooldownHorn - substep)
+    state.cooldownShoot = Math.max(0, state.cooldownShoot - substep)
+    state.damageCooldown = Math.max(0, state.damageCooldown - substep)
+    for (const goblin of state.goblins) {
+      goblin.attackCooldown = Math.max(0, goblin.attackCooldown - substep)
+      goblin.contactCooldown = Math.max(0, goblin.contactCooldown - substep)
+    }
     for (const child of state.children) child.wave = Math.max(0, child.wave - substep)
     // Existing gifts fly independently of driving; new gifts start at exactly y=1.3, elapsed=0.
     advanceGifts(state, substep, events)
@@ -483,10 +791,15 @@ export function stepSimulation(
       tagGoblins(state, events, true)
     }
     if (controls.gift) throwGift(state, events)
+    if (controls.shoot) fireCandy(state, layout, events)
+    const previousPlayer = { x: state.player.x, z: state.player.z }
+    const previousGoblins = state.goblins.map((goblin) => ({ x: goblin.x, z: goblin.z }))
     drive(state, controls, substep, layout, events)
     moveGoblins(state, layout, substep)
     tagGoblins(state, events, false)
+    advanceProjectiles(state, layout, substep, events, previousPlayer, previousGoblins)
     if (finishIfNeeded(state, events)) break
+    attackWithSnowballs(state, layout)
   }
   return events
 }

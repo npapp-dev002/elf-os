@@ -23,8 +23,8 @@ export function createCityLayout(): CityLayout {
       { x: -80, z: 44 }, { x: 44, z: 80 },
     ],
     goblins: [
-      { x: 0, z: -73 }, { x: -36, z: -52 }, { x: 36, z: -20 }, { x: 0, z: 17 },
-      { x: -15, z: 36 }, { x: 72, z: 12 }, { x: -72, z: -22 }, { x: 36, z: 68 },
+      { x: 0, z: -73 }, { x: 0, z: -44, kind: 'big' }, { x: 36, z: -20 }, { x: 0, z: 17, kind: 'protester' },
+      { x: -15, z: 36, kind: 'protester' }, { x: 72, z: 12, kind: 'big' }, { x: -72, z: -22 }, { x: 36, z: 68, kind: 'big' },
     ],
   }
 }

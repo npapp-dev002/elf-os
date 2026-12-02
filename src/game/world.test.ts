@@ -10,6 +10,16 @@ describe('original winter-city layout', () => {
     expect(new Set(layout.children.map((p) => `${p.x}:${p.z}`)).size).toBe(layout.children.length)
   })
 
+  it('mixes normal goblins, three snowball-firing giants, and two bumper-only protesters', () => {
+    const { goblins, playerStart } = createCityLayout()
+    expect(goblins.filter((goblin) => goblin.kind === 'big')).toHaveLength(3)
+    expect(goblins.filter((goblin) => goblin.kind === 'protester')).toHaveLength(2)
+    expect(goblins.filter((goblin) => !goblin.kind || goblin.kind === 'regular')).toHaveLength(3)
+    const firstBig = goblins.find((goblin) => goblin.kind === 'big')!
+    expect(Math.hypot(firstBig.x - playerStart.x, firstBig.z - playerStart.z)).toBeGreaterThan(30)
+    expect(firstBig.x).toBe(playerStart.x)
+  })
+
   it('keeps all buildings and actors inside the city', () => {
     const layout = createCityLayout()
     for (const point of [...layout.children, ...layout.goblins, layout.playerStart]) {

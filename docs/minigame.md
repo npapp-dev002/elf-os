@@ -1,11 +1,23 @@
 # Snowline Chase — 3D arcade mode
 
+**Published base game:** https://npapp-dev002.github.io/elf-os/#minigame . Source `53379d1`, static release `8dae3ba`; real public gameplay passed in five browser contexts. The candy-combat update has passed all local verification and is being published.
+
+## Candy combat and city liberation
+
+- Twin peppermint blasters fire with **Q**, a mouse click on the city, or the touch **Fire candy guns** control. Regular goblins can also be tagged by the car or horn.
+- Three larger goblins guard the city with snowball cannons. Each has five candy-hit HP; they fire aimed snowballs within 30 metres. Buildings block projectiles, and children are protected.
+- The car starts with **100 HP**. A snowball hit removes 15 HP; zero HP immediately ends the run with **Game over**. Pause freezes attacks and projectiles, and restart restores HP and enemy state without touching saved workshop data.
+- Two unarmed goblin protesters carry comic **NO CHRISTMAS / BAH HUMBUG** placards. They can only be cleared with a car bumper hit—not candy or the horn. Effects are non-graphic and never target children.
+- Clear all **eight goblins**, including both protesters, and deliver eight watch gifts within the run. The minimum perfect-goal score is 2,000.
+- At the start, the city is gloomy and anti-Christmas: gray-green buildings, cold windows, anti-holiday shop signs, and hidden festive decorations. Every defeated goblin restores one eighth of the city’s cheer. Color, warm lights, festive signs, wreaths, and ornaments return progressively; all eight defeats restore Christmas fully.
+- City cheer comes from actual defeated goblins—not time, watch deliveries, or a scripted visual. Meshes/materials are reused; the ordinary workspace and the video/player stay unchanged.
+
 ## Design contract
 
 An original, browser-based winter-city driving minigame, separate from the North Pole’s operations data. Publication is authorized only after its local checks pass.
 
 - An elf drives a red, angular Lamborghini-inspired supercar in a genuine Three.js/WebGL 3D city.
-- Chase and tag six cartoon goblins; tags use magical, non-graphic effects.
+- Chase and clear eight cartoon goblins; tags use magical, non-graphic effects.
 - Toss eight Rolex-style gold watch **gifts** to waiting children. Recipients are protected; gifts are not weapons and there is no child damage or health mechanic.
 - A run lasts two minutes. The car, recipients, goblins, watch arcs, roads, snowy buildings, and decorations are procedural 3D models—not GTA assets or a 2D image posing as a game.
 - The brand/franchise references are unofficial inspiration, with no copied logos or claimed affiliation.
@@ -17,6 +29,7 @@ An original, browser-based winter-city driving minigame, separate from the North
 | Accelerate / brake or reverse | W / S or up / down |
 | Steer | A / D or left / right |
 | Handbrake | Space |
+| Fire the twin candy guns | Q / mouse click |
 | Throw a watch gift to a nearby recipient | E |
 | Horn / tag nearby goblins | F |
 | Pause or resume | P |
@@ -24,15 +37,15 @@ An original, browser-based winter-city driving minigame, separate from the North
 
 Touch controls expose the same actions with large targets. Keyboard input is scoped to the game canvas; Tab and ElfOS search/navigation remain available.
 
-Open **Minigame** under “A little extra magic,” use `#minigame`, or search for “Snowline” in the command palette. Press **Start run** to begin. Slow down within 16 metres of a waiting child before throwing; the gift follows a real 3D arc and scores 100 only on arrival. A frontal horn within nine metres or gentle car contact tags a goblin for 150 points. Restart replenishes 24 watches and resets the run, not your workshop.
+Open **Minigame** under “A little extra magic,” use `#minigame`, or search for “Snowline” in the command palette. Press **Start run** to begin. Slow down within 16 metres of a waiting child before throwing; the gift follows a real 3D arc and scores 100 only on arrival. A cleared goblin scores 150; its kind determines whether the candy guns, horn, or bumper can clear it. Restart replenishes 24 watches and resets the run, not your workshop.
 
 ## Implementation
 
 - `src/game/world.ts`: deterministic, original 210-metre city layout with 36 buildings, ten protected recipients, and eight roaming goblins.
-- `src/game/models.ts`: procedural meshes for the red roadster and visible elf driver, city, articulated characters, gold bracelet/dial/hand watches, and waiting beacons. Street details and windows use GPU instancing.
-- `src/game/simulation.ts`: isolated, deterministic driving, swept collisions, protected recipient zones, watch trajectories, cooldowns, tags, score, and run phases.
+- `src/game/models.ts`: procedural meshes for the red roadster/elf and twin candy barrels, giant cannon guards, unarmed placard protesters, candy/snowball projectiles, gold watches, and protected recipients. Street details/windows are instanced. City materials, signs, lights, and decorations are reused across eight restoration stages.
+- `src/game/simulation.ts`: isolated deterministic driving, swept car/projectile collisions, protected child zones, five-hit giants, bumper-only protesters, snowball damage, HP/game-over priority, watch trajectories, cooldowns, score, and run phases.
 - `src/game/GameEngine.ts`: a DOM-free store constructor, real WebGL 2 rendering, chase camera, scoped/latching inputs, bounded pixel ratio, manual-resume recovery, and StrictMode-safe resource cleanup.
-- `src/components/Minigame.tsx`: responsive game screen, HUD, accessible instructions, keyboard/touch controls, fullscreen, and an honest unsupported-WebGL message.
+- `src/components/Minigame.tsx`: responsive HP/mission/restoration HUD, accessible instructions, keyboard/touch shooting and driving, game-over/restart, fullscreen, and an honest unsupported-WebGL message.
 - `src/App.tsx`: lazy menu/hash/command-palette integration and overlay pause; no workspace schema change.
 
 ## Isolation, performance, and access
@@ -41,11 +54,11 @@ The menu loads the game through a lazy module. Three.js, city meshes, and the re
 
 The scene is still before a run starts and while paused. Opening a system overlay, hiding the tab, or navigating away pauses/disposes the game. Reduced motion removes optional character effects, sparkles, and gift spinning; player-controlled movement and the calm, fixed-FOV chase camera are essential gameplay and start only after an explicit Start action. No audio autoplays.
 
-Waiting children wave to identify safe recipients; after delivery their waiting beacon disappears, their received watch becomes visible, and they briefly wave thanks. Tagged goblins disappear in a short gold sparkle, never a damage animation. Reduced motion suppresses the optional sparkle and animated waving.
+Waiting children wave to identify safe recipients; after delivery their waiting beacon disappears, their received watch becomes visible, and they briefly wave thanks. Cleared goblins disappear in a short gold sparkle, never a graphic injury animation. Reduced motion suppresses optional sparkles, animated waving, and repeated projectile spinning; restoration changes immediately rather than easing.
 
 If WebGL is unavailable, explain that the real 3D mode cannot start instead of pretending a 2D fallback is equivalent. The rest of ElfOS remains usable. Geometry/material cleanup, a bounded pixel ratio, reusable meshes, and limited lights keep the mode practical on a laptop or phone.
 
-## Verified checks
+## Verified base-release checks
 
 Current verified arcade checks: **119 unit tests passed** (63 simulation, six world-layout checks, 13 original-model checks, and 37 renderer-store lifecycle tests). The full app has **421 passing unit tests** including its unchanged workspace/persistence tests. **70 gameplay E2E tests passed** across Chromium, Firefox, desktop WebKit, mobile Chromium, and mobile WebKit. The actual game canvas owns WebGL 2 and reports **80,566 desktop / 69,708 mobile triangles** in these tested views.
 
@@ -61,4 +74,14 @@ The December 1, 2026 complete `npm run test:all` run passed **1,050 tests, zero 
 - No mutation of saved workshop data; no lingering render loop or controls after leaving the mode.
 - Existing dashboard/workshop, public-video watch page, root build, and Pages base remain intact.
 
-The existing pitch video is not regenerated for this feature unless separately requested. Its watch page must remain untouched during the app deployment.
+The existing pitch video and player are deliberately not edited or regenerated. Their ten published files must remain byte-for-byte unchanged during every app deployment.
+
+## Combat-update verification
+
+- **131 simulation/combat unit tests passed**: twin rounds/cooldowns, swept collisions and wall-blocked muzzles, five-hit guards, bumper-only protesters, child shielding, seven 15-HP hits, zero-HP priority, terminal zero velocity, and exact 2,000-point goal victory.
+- **54 engine, 20 procedural-model, and seven world-layout tests passed**: actual transforms/palettes/decorations, maximum 64 pooled projectiles, event/input scope, HP/restart, full festive victory, resource cleanup, and StrictMode attachment. The engine unit tests mock only the GPU renderer, not models or simulation.
+- **105 gameplay E2E checks passed across all five projects**. Combat uses native keyboard/mouse/pointer input, actual WebGL 2, real snowball HP history `[100, 85, 70, 55, 40, 25, 10, 0]`, physical giant/protester approaches, and native renderer clear-color changes. No HP, goblin, projectile, simulation, or renderer events are invented.
+- The 30-case arcade accessibility suite covers the larger HUD, all eight 44px controls at 320px, real game-over/restart, live feedback, reduced motion, and honest unavailable-WebGL behavior. The game-over focus issue is fixed; terminal focus never steals focus from a workspace overlay.
+- The complete December 2 `npm run test:all` run passed **1,183 tests, zero failed, and six expected skips** (514 unit, 584 browser, 85 flow-study). The real root and `/elf-os/` builds pass six-page accessibility, candy/cheer, snowball damage/game-over, full-HP restart, workspace isolation, and renderer removal. The tested lazy 3D chunk is roughly 610KB minified / 159KB gzipped; it is not part of the initial workspace download.
+
+Test approaches use the handbrake to park: **S also reverses**, and a sampled HUD can miss its brief zero-speed crossing. This does not change the driving rules. Reduced headless/software-GPU frame rates can lengthen real-time test duration; no assertions or renderer requirements are disabled.

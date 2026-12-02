@@ -9,12 +9,12 @@ import {
   startSimulation,
   stepSimulation,
 } from './simulation'
-import { GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, RUN_SECONDS } from './types'
+import { GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, MAX_CAR_HP, PROTESTER_GOAL, RUN_SECONDS } from './types'
 import type { ChildState, CityLayout, ControlInput, GameEvent, GamePhase, Simulation } from './types'
 import { createCityLayout } from './world'
 
 const FRAME = 1 / 60
-const IDLE: ControlInput = Object.freeze({ throttle: 0, steer: 0, handbrake: false, gift: false, horn: false })
+const IDLE: ControlInput = Object.freeze({ throttle: 0, steer: 0, handbrake: false, gift: false, horn: false, shoot: false })
 
 function controls(overrides: Partial<ControlInput> = {}): ControlInput {
   return { ...IDLE, ...overrides }
@@ -22,6 +22,11 @@ function controls(overrides: Partial<ControlInput> = {}): ControlInput {
 
 function clearLayout(overrides: Partial<CityLayout> = {}): CityLayout {
   return { ...createCityLayout(), buildings: [], trees: [], children: [], goblins: [], playerStart: { x: 0, z: 0, yaw: 0 }, ...overrides }
+}
+
+function regularCityLayout(): CityLayout {
+  const layout = createCityLayout()
+  return { ...layout, goblins: layout.goblins.map(({ x, z }) => ({ x, z, kind: 'regular' })) }
 }
 
 function playing(layout: CityLayout): Simulation {
@@ -91,7 +96,7 @@ describe('Snowline Chase layout and deterministic state', () => {
     expect(layout.children[0]).toEqual({ x: 8, z: -82 })
     expect(layout.goblins[0]).toEqual({ x: 0, z: -73 })
     expect(state.player).toEqual({ x: 0, z: -88, yaw: 0, vx: 0, vz: 0 })
-    expect(state).toMatchObject({ phase: 'intro', elapsed: 0, delivered: 0, goblinsTagged: 0, score: 0, watchesLeft: INITIAL_WATCHES, gifts: [] })
+    expect(state).toMatchObject({ phase: 'intro', elapsed: 0, delivered: 0, goblinsTagged: 0, protestersTagged: 0, protesterGoal: PROTESTER_GOAL, carHp: MAX_CAR_HP, score: 0, watchesLeft: INITIAL_WATCHES, gifts: [], projectiles: [], shotsFired: 0, cooldownShoot: 0 })
     expect(state.children).toHaveLength(layout.children.length)
     expect(state.goblins).toHaveLength(layout.goblins.length)
     expect(new Set([...state.children, ...state.goblins].map((actor) => actor.id)).size).toBe(state.children.length + state.goblins.length)
@@ -136,6 +141,7 @@ describe('Snowline Chase layout and deterministic state', () => {
         handbrake: frame % 120 > 110,
         gift: frame % 90 === 0,
         horn: frame % 120 === 0,
+        shoot: frame % 30 < 10,
       })
       firstEvents.push(...stepSimulation(first, input, FRAME, layout))
       secondEvents.push(...stepSimulation(second, input, FRAME, layout))
@@ -242,7 +248,9 @@ describe('Finite controls and frame-time bounds', () => {
   })
 
   it('stays finite and inside the city through a complete, mixed-input run', () => {
-    const layout = createCityLayout()
+    // Keep the original driving/timeout regression in an explicitly regular-only
+    // city. Giant retaliation and lethal endings have separate combat coverage.
+    const layout = regularCityLayout()
     const state = playing(layout)
     for (let frame = 0; frame < RUN_SECONDS * 60 + 2; frame += 1) {
       const events = stepSimulation(state, controls({ throttle: frame % 300 < 250 ? 1 : -1, steer: Math.sin(frame / 100), handbrake: frame % 200 > 180, gift: frame % 75 === 0, horn: frame % 90 === 0 }), FRAME, layout)
@@ -654,8 +662,8 @@ describe('Rolex gift arcs, recipients, cooldowns, and ammunition', () => {
 })
 
 describe('Run lifecycle, goals, and the two-minute limit', () => {
-  it('defines eight gifts, six goblin tags, 24 watches, and exactly 120 seconds', () => {
-    expect([GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, RUN_SECONDS]).toEqual([8, 6, 24, 120])
+  it('defines eight gifts, all eight goblin tags, two protesters, 24 watches, and exactly 120 seconds', () => {
+    expect([GIFT_GOAL, GOBLIN_GOAL, PROTESTER_GOAL, INITIAL_WATCHES, RUN_SECONDS]).toEqual([8, 8, 2, 24, 120])
   })
 
   it('starts, pauses, and resumes only the appropriate active phase', () => {
@@ -678,20 +686,20 @@ describe('Run lifecycle, goals, and the two-minute limit', () => {
     expect(state.player).toEqual(before.player)
   })
 
-  it.each(['intro', 'paused', 'won', 'timeout'] satisfies GamePhase[])('does not change anything or advance the clock in %s', (phase) => {
+  it.each(['intro', 'paused', 'won', 'timeout', 'gameover'] satisfies GamePhase[])('does not change anything or advance the clock in %s', (phase) => {
     const layout = clearLayout({ children: [{ x: 8, z: 6 }], goblins: [{ x: 30, z: 30 }] })
     const state = playing(layout)
-    stepSimulation(state, controls({ gift: true, throttle: 1 }), FRAME, layout)
+    stepSimulation(state, controls({ gift: true, throttle: 1, shoot: true }), FRAME, layout)
     state.children[0].wave = 1
     state.cooldownHorn = 1
     state.phase = phase
     const before = copy(state)
 
-    expect(advance(state, layout, 2, controls({ throttle: 1, steer: 1, handbrake: true, gift: true, horn: true }))).toEqual([])
+    expect(advance(state, layout, 2, controls({ throttle: 1, steer: 1, handbrake: true, gift: true, horn: true, shoot: true }))).toEqual([])
     expect(state).toEqual(before)
   })
 
-  it.each(['won', 'timeout'] as const)('cannot resume or pause an ended %s run', (phase) => {
+  it.each(['won', 'timeout', 'gameover'] as const)('cannot resume or pause an ended %s run', (phase) => {
     const state = createSimulation(createCityLayout())
     state.phase = phase
     const before = copy(state)
@@ -708,6 +716,7 @@ describe('Run lifecycle, goals, and the two-minute limit', () => {
       goblins: Array.from({ length: GOBLIN_GOAL }, (_, index) => ({ x: 60, z: -30 + index * 10 })),
     })
     const state = playing(layout)
+    expect(state.protesterGoal).toBe(0)
     const events: GameEvent[] = []
     const giveGifts = () => state.children.forEach((child) => events.push(...deliver(state, layout, child)))
     const tagGoblins = () => state.goblins.forEach((goblin) => {
@@ -727,6 +736,8 @@ describe('Run lifecycle, goals, and the two-minute limit', () => {
     expect(state.goblinsTagged).toBe(GOBLIN_GOAL)
     expect(state.watchesLeft).toBe(INITIAL_WATCHES - GIFT_GOAL)
     expect(state.score).toBe(GIFT_GOAL * 100 + GOBLIN_GOAL * 150)
+    expect(state.score).toBe(2_000)
+    expect(state.protestersTagged).toBe(0)
     expect(state.elapsed).toBeLessThan(RUN_SECONDS)
     expect(state.phase).toBe('won')
     expect(events.filter((event) => event.type === 'gift-delivered')).toHaveLength(GIFT_GOAL)
@@ -786,9 +797,13 @@ describe('Run lifecycle, goals, and the two-minute limit', () => {
     expect(fresh.children).not.toBe(old.children)
     expect(fresh.goblins).not.toBe(old.goblins)
     expect(fresh.gifts).not.toBe(old.gifts)
+    expect(fresh.projectiles).not.toBe(old.projectiles)
     expect(fresh.phase).toBe('intro')
     expect(fresh.elapsed).toBe(0)
     expect(fresh.watchesLeft).toBe(INITIAL_WATCHES)
     expect(fresh.delivered).toBe(0)
+    expect(fresh.carHp).toBe(MAX_CAR_HP)
+    expect(fresh.projectiles).toEqual([])
+    expect(fresh.shotsFired).toBe(0)
   })
 })

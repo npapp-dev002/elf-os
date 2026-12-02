@@ -8,8 +8,15 @@ export async function verifyMinigame(page, base, screenshotPath) {
   const canvas = page.getByRole('application', { name: 'Snowline Chase 3D driving game', exact: true })
   const gifts = page.getByRole('progressbar', { name: 'Gold-watch gifts delivered', exact: true })
   const goblins = page.getByRole('progressbar', { name: 'Goblins harmlessly tagged', exact: true })
+  const health = page.getByRole('progressbar', { name: 'Car health', exact: true })
+  const cheer = page.getByRole('progressbar', { name: 'Christmas city restored', exact: true })
+  const protesters = page.getByRole('progressbar', { name: 'Protesters cleared by car', exact: true })
   await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled()
   await expect(canvas).toHaveAttribute('data-game-phase', 'intro')
+  await expect(health).toHaveAttribute('value', '100')
+  await expect(cheer).toHaveAttribute('value', '0')
+  await expect(protesters).toHaveAttribute('max', '2')
+  await expect(goblins).toHaveAttribute('max', '8')
   const renderer = await canvas.evaluate((node) => {
     const gl = node.getContext('webgl2')
     return {
@@ -32,16 +39,15 @@ export async function verifyMinigame(page, base, screenshotPath) {
   await page.keyboard.press('e')
   await expect(gifts).toHaveAttribute('value', '1', { timeout: 10_000 })
   await expect(page.locator('.arcade-inventory')).toContainText('23 watches left')
-  await page.keyboard.down('w')
-  await page.keyboard.down('f')
-  try {
-    await expect.poll(async () => Number(await goblins.getAttribute('value')), { timeout: 12_000 }).toBeGreaterThanOrEqual(1)
-    expect(Number(await canvas.getAttribute('data-player-z'))).toBeGreaterThan(-88)
-    expect(Number(await canvas.getAttribute('data-frames'))).toBeGreaterThan(renderer.frames)
-  } finally {
-    await page.keyboard.up('w')
-    await page.keyboard.up('f')
-  }
+  await expect(cheer, 'Gift deliveries must not fake city liberation').toHaveAttribute('value', '0')
+  const skyBefore = await canvas.evaluate((node) => Array.from(node.getContext('webgl2').getParameter(node.getContext('webgl2').COLOR_CLEAR_VALUE)))
+  await page.keyboard.press('q')
+  await expect(goblins).toHaveAttribute('value', '1', { timeout: 12_000 })
+  await expect(cheer).toHaveAttribute('value', '12.5')
+  expect(Number(await canvas.getAttribute('data-shots-fired'))).toBeGreaterThanOrEqual(2)
+  const skyAfter = await canvas.evaluate((node) => Array.from(node.getContext('webgl2').getParameter(node.getContext('webgl2').COLOR_CLEAR_VALUE)))
+  expect(skyAfter, 'Defeating a goblin must really change the WebGL sky, not only an HTML counter').not.toEqual(skyBefore)
+  expect(Number(await canvas.getAttribute('data-frames'))).toBeGreaterThan(renderer.frames)
   await page.getByRole('button', { name: 'Pause game', exact: true }).click()
   await expect(canvas).toHaveAttribute('data-game-phase', 'paused')
   await expectFrozen(canvas)
@@ -62,12 +68,33 @@ export async function verifyMinigame(page, base, screenshotPath) {
   await expect(gifts).toHaveAttribute('value', '0')
   await expect(goblins).toHaveAttribute('value', '0')
   await expect(page.locator('.arcade-inventory')).toContainText('24 watches left')
+  await expect(health).toHaveAttribute('value', '100')
+  await expect(cheer).toHaveAttribute('value', '0')
   expect(Number(await canvas.getAttribute('data-player-z'))).toBe(-88)
+  await page.keyboard.down('w')
+  try {
+    await expect.poll(async () => Number(await canvas.getAttribute('data-player-z')), { intervals: [25, 50], timeout: 12_000 }).toBeGreaterThan(-71)
+  } finally { await page.keyboard.up('w') }
+  // S also reverses: a sampled HUD can miss its brief zero-speed crossing.
+  // The handbrake decays velocity monotonically and gives a reliable parked shot test.
+  await page.keyboard.down('Space')
+  try {
+    await expect.poll(async () => Number.parseInt(await page.locator('.arcade-stat--speed dd').innerText(), 10), { intervals: [25, 50], timeout: 12_000 }).toBeLessThanOrEqual(2)
+  } finally { await page.keyboard.up('Space') }
+  await expect.poll(async () => Number(await health.getAttribute('value')), { timeout: 10_000 }).toBeLessThan(100)
+  await expect(health).toHaveAttribute('value', '0', { timeout: 45_000 })
+  await expect(canvas).toHaveAttribute('data-game-phase', 'gameover')
+  await expect(page.getByRole('heading', { name: 'Game over', exact: true })).toBeVisible()
+  await expectFrozen(canvas)
+  await page.getByRole('button', { name: 'Play again', exact: true }).click()
+  await expect(health).toHaveAttribute('value', '100')
+  await expect(cheer).toHaveAttribute('value', '0')
+  await expect(canvas).toHaveAttribute('data-game-phase', 'playing')
   expect(await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((key) => [key, localStorage.getItem(key)])))).toEqual(saved)
   await page.goto(`${base}#overview`)
   await expect(page.getByRole('heading', { level: 1, name: 'Good morning, Juniper', exact: true })).toBeVisible()
   await expect(canvas).toHaveCount(0)
-  return { ...renderer, giftDelivered: true, goblinTagged: true, driving: true, pausedFramesFrozen: true, overlaysRequireManualResume: true, restart: true, workspaceUnchanged: true, canvasRemoved: true }
+  return { ...renderer, giftDelivered: true, goblinTagged: true, candyGuns: true, realCityRestoration: true, driving: true, snowballDamage: true, zeroHpGameOver: true, fullHpRestart: true, pausedFramesFrozen: true, overlaysRequireManualResume: true, restart: true, workspaceUnchanged: true, canvasRemoved: true }
 }
 
 async function expectFrozen(canvas) {

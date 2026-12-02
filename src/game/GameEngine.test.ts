@@ -2,8 +2,12 @@ import * as THREE from 'three'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Mock } from 'vitest'
 import { SnowlineGame } from './GameEngine'
-import type { GameSnapshot } from './types'
-import { INITIAL_WATCHES, RUN_SECONDS } from './types'
+import * as simulationModule from './simulation'
+import type { GameSnapshot, ProjectileKind, ProjectileState, Simulation } from './types'
+import {
+  BIG_GOBLIN_HP, GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, MAX_CAR_HP,
+  PROJECTILE_LIMIT, PROTESTER_GOAL, RUN_SECONDS, SNOWBALL_DAMAGE,
+} from './types'
 import { createCityLayout } from './world'
 
 interface RendererDouble {
@@ -176,9 +180,9 @@ function key(target: EventTarget, code: string, type = 'keydown', options: Keybo
   return event
 }
 
-function tap(game: SnowlineGame, canvas: HTMLCanvasElement, action: 'gift' | 'horn', source: 'keyboard' | 'touch'): void {
+function tap(game: SnowlineGame, canvas: HTMLCanvasElement, action: 'gift' | 'horn' | 'shoot', source: 'keyboard' | 'touch'): void {
   if (source === 'keyboard') {
-    const code = action === 'gift' ? 'KeyE' : 'KeyF'
+    const code = action === 'gift' ? 'KeyE' : action === 'horn' ? 'KeyF' : 'KeyQ'
     expect(key(canvas, code).defaultPrevented).toBe(true)
     key(canvas, code, 'keyup')
   } else {
@@ -191,6 +195,59 @@ function object(scene: THREE.Scene, name: string): THREE.Object3D {
   const result = scene.getObjectByName(name)
   expect(result, `Expected the actual scene to contain ${name}`).toBeDefined()
   return result!
+}
+
+function pointer(target: EventTarget, kind = 'mouse', button = 0, options: MouseEventInit = {}): MouseEvent {
+  const event = new MouseEvent('pointerdown', { button, bubbles: true, cancelable: true, ...options })
+  Object.defineProperty(event, 'pointerType', { value: kind })
+  target.dispatchEvent(event)
+  return event
+}
+
+function projectileModels(scene: THREE.Scene, kind?: ProjectileKind): THREE.Group[] {
+  return scene.children.filter((entry): entry is THREE.Group => entry instanceof THREE.Group &&
+    typeof entry.userData.projectileId === 'string' && (!kind || entry.userData.projectileKind === kind))
+}
+
+/**
+ * Observe the real factory's return value, then restore the observer immediately.
+ * Fixtures may place actors/balls or seed earned progress, but no simulation or
+ * model implementation is replaced; hits and phase transitions still run normally.
+ * Assertions use the public store, canvas data and actual renderer scene arguments.
+ */
+function combatFixture(arrange: (state: Simulation) => void = () => {}) {
+  const factory = vi.spyOn(simulationModule, 'createSimulation')
+  let game: SnowlineGame
+  let state: Simulation
+  try {
+    game = newGame()
+    state = factory.mock.results.at(-1)!.value as Simulation
+  } finally {
+    factory.mockRestore()
+  }
+  arrange(state)
+  const fixture = createContainer()
+  game.attach(fixture.container)
+  expect(game.getSnapshot()).toMatchObject({ ready: true, error: null })
+  const canvas = fixture.container.querySelector('canvas')!
+  const renderer = graphics.instances.at(-1)!
+  return { game, state, canvas, renderer, ...fixture }
+}
+
+function placeCombatActors(state: Simulation): void {
+  // Keep the original eight-actor layout/goals, clearing only the test's firing
+  // lane. The nearby giant remains a real standing guard with real cooldowns.
+  Object.assign(state.goblins[0], { x: -72, z: -72 })
+  Object.assign(state.goblins[1], { x: 0, z: -70, attackCooldown: 100 })
+}
+
+function projectile(id: string, kind: ProjectileKind, x: number, z: number, ownerId: string): ProjectileState {
+  return { id, kind, x, y: 1.2, z, vx: 0, vy: 0, vz: 25, elapsed: 0, duration: 5, ownerId }
+}
+
+function renderedSky(renderer: RendererDouble): THREE.Color {
+  expect(renderer.scene!.background).toBeInstanceOf(THREE.Color)
+  return renderer.scene!.background as THREE.Color
 }
 
 interface DisposableResource {
@@ -231,7 +288,7 @@ function resourceObserver() {
       }
     })
   }
-  return { disposals, trackRoot }
+  return { disposals, trackRoot, track }
 }
 
 beforeEach(() => {
@@ -290,6 +347,8 @@ describe('SnowlineGame external store and mount lifecycle', () => {
         phase: 'intro', ready: false, error: null,
         remainingSeconds: RUN_SECONDS, speedKph: 0,
         delivered: 0, goblinsTagged: 0, giftsRemaining: INITIAL_WATCHES, score: 0,
+        carHp: MAX_CAR_HP, maxCarHp: MAX_CAR_HP,
+        protestersTagged: 0, protesterGoal: PROTESTER_GOAL, shotsFired: 0, cityCheer: 0,
         giftTargetDistance: 10, playerX: 0, playerZ: -88, playerYaw: 0,
         frames: 0, triangles: 0,
       })
@@ -352,6 +411,11 @@ describe('SnowlineGame external store and mount lifecycle', () => {
     expect(canvas.dataset.gamePhase).toBe('intro')
     expect(canvas.dataset.playerX).toBe('0')
     expect(canvas.dataset.playerZ).toBe('-88')
+    expect(canvas).toHaveAttribute('data-car-hp', String(MAX_CAR_HP))
+    expect(canvas).toHaveAttribute('data-max-car-hp', String(MAX_CAR_HP))
+    expect(canvas).toHaveAttribute('data-shots-fired', '0')
+    expect(canvas).toHaveAttribute('data-city-cheer', '0')
+    expect(renderedSky(renderer).getHex()).toBe(0x596357)
     advanceFrames(50, 100)
     ResizeObserverDouble.instances[0].trigger()
     expect(renderer.render).toHaveBeenCalledOnce()
@@ -464,6 +528,7 @@ describe('SnowlineGame run and controls', () => {
       phase: 'playing', ready: true, error: null, remainingSeconds: RUN_SECONDS,
       playerX: 0, playerZ: -88, playerYaw: 0, speedKph: 0,
       delivered: 0, goblinsTagged: 0, giftsRemaining: INITIAL_WATCHES, score: 0,
+      carHp: MAX_CAR_HP, protestersTagged: 0, protesterGoal: PROTESTER_GOAL, shotsFired: 0, cityCheer: 0,
     })
     expect(graphics.instances).toHaveLength(1)
     expect(child.getObjectByName('gift-beacon')!.visible).toBe(true)
@@ -517,6 +582,7 @@ describe('SnowlineGame run and controls', () => {
     for (const [code, options] of [
       ['Tab', {}], ['KeyK', { ctrlKey: true }], ['KeyK', { metaKey: true }],
       ['KeyW', { ctrlKey: true }], ['KeyD', { altKey: true }],
+      ['KeyQ', { ctrlKey: true }],
     ] as const) {
       const event = key(canvas, code, 'keydown', options)
       expect(event.defaultPrevented).toBe(false)
@@ -598,6 +664,9 @@ describe('SnowlineGame run and controls', () => {
     const child = object(renderer.scene!, 'gift-recipient-model-0')
     expect(child.getObjectByName('gift-beacon')!.visible).toBe(false)
     expect(child.getObjectByName('received-gift')!.visible).toBe(true)
+    expect(game.getSnapshot().cityCheer).toBe(0)
+    expect(canvas.dataset.cityCheer).toBe('0')
+    expect(renderedSky(renderer).getHex()).toBe(0x596357)
   })
 
   it.each(['keyboard', 'touch'] as const)('latches a short %s horn tap and tags a nearby goblin without contact', (source) => {
@@ -676,6 +745,385 @@ describe('SnowlineGame run and controls', () => {
     expect(game.getSnapshot()).toMatchObject({ phase: 'playing', remainingSeconds: RUN_SECONDS })
     expect(frames.size).toBe(1)
   }, 10_000)
+})
+
+describe('SnowlineGame candy combat and Christmas restoration', () => {
+  it('preserves real combat state and subscriptions across a same-store StrictMode reattachment', () => {
+    const { game, state, canvas, renderer, container } = combatFixture((state) => {
+      placeCombatActors(state)
+      state.carHp = MAX_CAR_HP - SNOWBALL_DAMAGE
+    })
+    const listener = vi.fn()
+    game.subscribe(listener)
+    game.start()
+    game.setControl('shoot', true)
+    advanceFrames(2)
+    const shots = state.shotsFired
+    const flight = JSON.stringify(state.projectiles)
+    const lateCallback = [...frames.values()][0]
+    expect(shots).toBeGreaterThan(0)
+    const resources = resourceObserver()
+    resources.trackRoot(renderer.scene!)
+    game.dispose()
+    const notices = listener.mock.calls.length
+    advanceFrames(30, 100)
+    expect(JSON.stringify(state.projectiles)).toBe(flight)
+    expect(frames.size).toBe(0)
+    resources.disposals.forEach((disposed) => expect(disposed).toHaveBeenCalledOnce())
+    game.attach(container)
+    const newCanvas = container.querySelector('canvas')!
+    const nextRenderer = graphics.instances.at(-1)!
+    expect(newCanvas).not.toBe(canvas)
+    expect(listener.mock.calls.length).toBeGreaterThan(notices)
+    expect(game.getSnapshot()).toMatchObject({ phase: 'playing', ready: true, carHp: MAX_CAR_HP - SNOWBALL_DAMAGE, shotsFired: shots })
+    expect(newCanvas.dataset.carHp).toBe(String(state.carHp))
+    expect(newCanvas.dataset.shotsFired).toBe(String(state.shotsFired))
+    lateCallback(now + 100)
+    expect(nextRenderer.render).toHaveBeenCalledOnce()
+    expect(frames.size).toBe(1)
+    expect(JSON.stringify(state.projectiles)).toBe(flight)
+    state.projectiles.forEach((shot) => {
+      const model = projectileModels(nextRenderer.scene!).find((entry) => entry.userData.projectileId === shot.id)!
+      expect(model.position.toArray()).toEqual([shot.x, shot.y, shot.z])
+    })
+    advanceFrames(20)
+    expect(state.shotsFired).toBe(shots) // Disposal clears the held shoot flag.
+    expect(renderer.dispose).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    ['keyboard', 'before first RAF'], ['touch', 'before first RAF'],
+    ['keyboard', 'between RAFs'], ['touch', 'between RAFs'],
+  ] as const)('latches a short %s candy tap %s and renders the real twin projectiles', (source, timing) => {
+    const { game, canvas, renderer } = mountedGame()
+    game.start()
+    if (timing === 'between RAFs') advanceFrame()
+    tap(game, canvas, 'shoot', source)
+    expect(game.getSnapshot().shotsFired).toBe(0)
+    advanceFrame()
+    if (timing === 'before first RAF') {
+      expect(game.getSnapshot().shotsFired).toBe(0)
+      advanceFrame()
+    }
+    const shots = game.getSnapshot().shotsFired
+    expect(shots).toBeGreaterThan(0)
+    expect(canvas.dataset.shotsFired).toBe(String(shots))
+    expect(canvas.dataset.carHp).toBe(String(MAX_CAR_HP))
+    const candy = projectileModels(renderer.scene!, 'candy')
+    expect(candy).toHaveLength(2)
+    candy.forEach((model) => {
+      let meshes = 0
+      model.traverse((entry) => { if (entry instanceof THREE.Mesh && entry.geometry instanceof THREE.BufferGeometry) meshes += 1 })
+      expect(meshes).toBeGreaterThan(0)
+      expect(model.position.z).toBeGreaterThan(-88)
+    })
+    expect(candy[0].position.x * candy[1].position.x).toBeLessThan(0)
+    advanceFrames(20)
+    expect(game.getSnapshot().shotsFired).toBe(shots)
+    expect(candy.every((model) => model.parent === null || model.position.z > -88)).toBe(true)
+  })
+
+  it.each(['keyboard', 'touch'] as const)('fires continuously while %s shoot is held, then stops after release', (source) => {
+    const { game, canvas } = mountedGame()
+    game.start()
+    if (source === 'keyboard') key(canvas, 'KeyQ')
+    else game.setControl('shoot', true)
+    advanceFrames(2)
+    const firstBurst = game.getSnapshot().shotsFired
+    expect(firstBurst).toBeGreaterThan(0)
+    advanceFrames(25)
+    const heldShots = game.getSnapshot().shotsFired
+    expect(heldShots).toBeGreaterThan(firstBurst)
+    if (source === 'keyboard') key(canvas, 'KeyQ', 'keyup')
+    else game.setControl('shoot', false)
+    advanceFrames(25)
+    expect(game.getSnapshot().shotsFired).toBe(heldShots)
+    expect(canvas.dataset.shotsFired).toBe(String(heldShots))
+  })
+
+  it('fires once for a mouse pointerdown/click pair even when RAF consumes the press before click', () => {
+    const { game, canvas } = mountedGame()
+    game.start()
+    expect(pointer(canvas).defaultPrevented).toBe(true)
+    advanceFrames(20)
+    const shots = game.getSnapshot().shotsFired
+    expect(shots).toBeGreaterThan(0)
+    canvas.dispatchEvent(new MouseEvent('click', { button: 0, detail: 1, bubbles: true, cancelable: true }))
+    advanceFrames(20)
+    expect(game.getSnapshot().shotsFired).toBe(shots)
+  })
+
+  it('supports a canvas-only left click, without turning app clicks or touch scrolling into shots', () => {
+    const { game, canvas } = mountedGame()
+    const button = document.createElement('button')
+    document.body.appendChild(button)
+    elements.push(button)
+    game.start()
+    expect(canvas.style.touchAction).toBe('pan-y')
+    expect(pointer(button).defaultPrevented).toBe(false)
+    button.click()
+    expect(pointer(canvas, 'touch').defaultPrevented).toBe(false)
+    canvas.dispatchEvent(new MouseEvent('click', { button: 0, detail: 1, bubbles: true, cancelable: true }))
+    expect(pointer(canvas, 'pen').defaultPrevented).toBe(false)
+    canvas.dispatchEvent(new MouseEvent('click', { button: 0, detail: 1, bubbles: true, cancelable: true }))
+    expect(pointer(canvas, 'mouse', 2).defaultPrevented).toBe(false)
+    expect(pointer(canvas, 'mouse', 0, { ctrlKey: true }).defaultPrevented).toBe(false)
+    canvas.dispatchEvent(new MouseEvent('click', { button: 0, ctrlKey: true, bubbles: true }))
+    advanceFrames(20)
+    expect(game.getSnapshot().shotsFired).toBe(0)
+    const click = new MouseEvent('click', { button: 0, detail: 1, bubbles: true, cancelable: true })
+    canvas.dispatchEvent(click)
+    expect(click.defaultPrevented).toBe(true)
+    advanceFrame()
+    expect(game.getSnapshot().shotsFired).toBeGreaterThan(0)
+    expect(document.activeElement).toBe(canvas)
+  })
+
+  it('updates the cached five-HP giant fill from real candy hits and restores cheer only on defeat', () => {
+    const { game, state, canvas, renderer } = combatFixture(placeCombatActors)
+    const giant = state.goblins[1]
+    expect(giant).toMatchObject({ kind: 'big', hp: BIG_GOBLIN_HP, maxHp: BIG_GOBLIN_HP })
+    const giantModel = renderer.scene!.children.find((entry) => entry.getObjectByName('goblin-health-fill') &&
+      entry.position.x === giant.x && entry.position.z === giant.z)!
+    expect(giantModel).toBeInstanceOf(THREE.Group)
+    const fill = giantModel.getObjectByName('goblin-health-fill')!
+    const fullScale = fill.scale.x
+    game.start()
+    tap(game, canvas, 'shoot', 'touch')
+    for (let index = 0; index < 80 && giant.hp === BIG_GOBLIN_HP; index += 1) advanceFrame()
+    expect(giant.hp).toBeGreaterThan(0)
+    expect(giant.hp).toBeLessThan(BIG_GOBLIN_HP)
+    expect(fill.scale.x).toBeCloseTo(fullScale * giant.hp / giant.maxHp)
+    expect(game.getSnapshot()).toMatchObject({ goblinsTagged: 0, cityCheer: 0 })
+    expect(renderedSky(renderer).getHex()).toBe(0x596357)
+    game.setControl('shoot', true)
+    for (let index = 0; index < 150 && !giant.tagged; index += 1) advanceFrame()
+    game.setControl('shoot', false)
+    expect(giant).toMatchObject({ hp: 0, tagged: true })
+    expect(giantModel.visible).toBe(false)
+    expect(fill.visible).toBe(false)
+    expect(game.getSnapshot()).toMatchObject({ goblinsTagged: 1, cityCheer: 1 / GOBLIN_GOAL })
+  })
+
+  it('renders real guard-fired snowballs at simulation coordinates and reports the first 15-HP hit', () => {
+    const { game, state, canvas, renderer } = combatFixture((state) => {
+      placeCombatActors(state)
+      state.goblins[1].attackCooldown = 0
+    })
+    const giant = state.goblins[1]
+    const guardPosition = { x: giant.x, z: giant.z }
+    game.start()
+    for (let index = 0; index < 100 && !state.projectiles.some((entry) => entry.kind === 'snowball'); index += 1) advanceFrame()
+    const ball = state.projectiles.find((entry) => entry.kind === 'snowball')!
+    expect(ball).toBeDefined()
+    const model = projectileModels(renderer.scene!, 'snowball').find((entry) => entry.userData.projectileId === ball.id)!
+    expect(model).toBeInstanceOf(THREE.Group)
+    expect(model.position.toArray()).toEqual([ball.x, ball.y, ball.z])
+    expect(ball.ownerId).toBe(giant.id)
+    expect({ x: giant.x, z: giant.z }).toEqual(guardPosition)
+    expect(game.getSnapshot().shotsFired).toBe(0)
+    for (let index = 0; index < 200 && game.getSnapshot().carHp === MAX_CAR_HP; index += 1) advanceFrame()
+    expect(game.getSnapshot().carHp).toBe(MAX_CAR_HP - SNOWBALL_DAMAGE)
+    expect(canvas.dataset.carHp).toBe(String(MAX_CAR_HP - SNOWBALL_DAMAGE))
+    expect(canvas.dataset.maxCarHp).toBe(String(MAX_CAR_HP))
+    expect(canvas.dataset.shotsFired).toBe('0')
+    game.pause()
+    const paused = game.getSnapshot()
+    const projectilesBefore = JSON.stringify(state.projectiles)
+    advanceFrames(40, 100)
+    expect(game.getSnapshot()).toBe(paused)
+    expect(JSON.stringify(state.projectiles)).toBe(projectilesBefore)
+  })
+  it('freezes gameover at zero HP, rejects every control except restart, and restarts at 100 HP', () => {
+    const { game, state, canvas, renderer } = combatFixture((state) => {
+      placeCombatActors(state)
+      state.projectiles.push(projectile('unit-hit-0', 'snowball', state.player.x, state.player.z - 1, state.goblins[1].id))
+    })
+    game.start()
+    expect(projectileModels(renderer.scene!, 'snowball')).toHaveLength(1)
+    advanceFrame()
+    for (let index = 0; index < Math.ceil(MAX_CAR_HP / SNOWBALL_DAMAGE); index += 1) {
+      if (index > 0) state.projectiles.push(projectile(`unit-hit-${index}`, 'snowball', state.player.x, state.player.z - 1, state.goblins[1].id))
+      state.damageCooldown = 0 // Independent collision fixtures; real damage/phase logic still executes.
+      if (index === 6) {
+        game.setControl('shoot', true)
+        game.setControl('accelerate', true)
+      }
+      advanceFrame()
+      expect(game.getSnapshot().carHp).toBe(Math.max(0, MAX_CAR_HP - (index + 1) * SNOWBALL_DAMAGE))
+    }
+    expect(game.getSnapshot()).toMatchObject({ phase: 'gameover', ready: true, error: null, carHp: 0 })
+    expect(canvas.dataset.gamePhase).toBe('gameover')
+    expect(canvas.dataset.carHp).toBe('0')
+    expect(frames.size).toBe(0)
+    const ended = game.getSnapshot()
+    const frozenSimulation = JSON.stringify(state)
+    const draws = renderer.render.mock.calls.length
+    game.setControl('shoot', true)
+    game.setControl('gift', true)
+    game.setControl('accelerate', true)
+    expect(key(canvas, 'KeyQ').defaultPrevented).toBe(false)
+    key(canvas, 'KeyP')
+    pointer(canvas)
+    canvas.dispatchEvent(new MouseEvent('click', { button: 0, bubbles: true }))
+    game.start()
+    game.resume()
+    game.pause()
+    advanceFrames(100, 100)
+    expect(game.getSnapshot()).toBe(ended)
+    expect(JSON.stringify(state)).toBe(frozenSimulation)
+    expect(renderer.render).toHaveBeenCalledTimes(draws)
+    expect(key(canvas, 'KeyR').defaultPrevented).toBe(true)
+    expect(game.getSnapshot()).toMatchObject({
+      phase: 'playing', carHp: MAX_CAR_HP, maxCarHp: MAX_CAR_HP,
+      shotsFired: 0, protestersTagged: 0, cityCheer: 0, playerZ: -88,
+    })
+    advanceFrames(20)
+    expect(game.getSnapshot()).toMatchObject({ speedKph: 0, shotsFired: 0 })
+  })
+
+  it('leaves protesters immune to candy/horn and updates the bumper-only goal and city on contact', () => {
+    const { game, state, canvas, renderer } = combatFixture((state) => {
+      placeCombatActors(state)
+      Object.assign(state.goblins[1], { x: 72, z: 12 })
+      Object.assign(state.goblins[3], { x: 0, z: -80 })
+    })
+    const protester = state.goblins[3]
+    expect(protester.kind).toBe('protester')
+    const initialHp = protester.hp
+    const model = renderer.scene!.children.find((entry) => entry.position.x === protester.x && entry.position.z === protester.z)!
+    game.start()
+    tap(game, canvas, 'shoot', 'keyboard')
+    tap(game, canvas, 'horn', 'touch')
+    advanceFrames(20)
+    expect(protester).toMatchObject({ tagged: false, hp: initialHp })
+    expect(game.getSnapshot()).toMatchObject({ protestersTagged: 0, protesterGoal: PROTESTER_GOAL, goblinsTagged: 0, cityCheer: 0 })
+    game.setControl('accelerate', true)
+    for (let index = 0; index < 150 && !protester.tagged; index += 1) advanceFrame()
+    game.setControl('accelerate', false)
+    expect(protester.tagged).toBe(true)
+    expect(model.visible).toBe(false)
+    expect(game.getSnapshot()).toMatchObject({ protestersTagged: 1, protesterGoal: PROTESTER_GOAL, goblinsTagged: 1, cityCheer: 1 / GOBLIN_GOAL })
+    expect(canvas.dataset.cityCheer).toBe(String(1 / GOBLIN_GOAL))
+  })
+
+  it('changes actual sky/fog/lights on defeat, smoothly normally and immediately with reduced motion', () => {
+    const { game, canvas, renderer } = mountedGame()
+    const coldSky = renderedSky(renderer).clone()
+    const city = object(renderer.scene!, 'original-winter-city')
+    const sun = renderer.scene!.children.find((entry): entry is THREE.DirectionalLight => entry instanceof THREE.DirectionalLight)!
+    const coldSun = sun.color.clone()
+    game.start()
+    tap(game, canvas, 'shoot', 'touch')
+    for (let index = 0; index < 100 && game.getSnapshot().goblinsTagged === 0; index += 1) advanceFrame()
+    expect(game.getSnapshot().goblinsTagged).toBe(1)
+    expect(game.getSnapshot().cityCheer).toBe(1 / createCityLayout().goblins.length)
+    expect(city.userData.cityCheer).toBeGreaterThan(0)
+    expect(city.userData.cityCheer).toBeLessThan(game.getSnapshot().cityCheer)
+    expect(renderedSky(renderer).equals(coldSky)).toBe(false)
+    expect(sun.color.equals(coldSun)).toBe(false)
+    expect((renderer.scene!.fog as THREE.Fog).color.equals(renderedSky(renderer))).toBe(true)
+    const before = game.getSnapshot()
+    game.setReducedMotion(true)
+    expect(city.userData.cityCheer).toBe(game.getSnapshot().cityCheer)
+    expect(canvas.dataset.cityVisualCheer).toBe(String(city.userData.cityCheer))
+    const expectedSky = new THREE.Color(0x596357).lerp(new THREE.Color(0x91a4ba), 1 / GOBLIN_GOAL)
+    expect(renderedSky(renderer).equals(expectedSky)).toBe(true)
+    expect(game.getSnapshot().remainingSeconds).toBe(before.remainingSeconds)
+    expect(game.getSnapshot().playerZ).toBe(before.playerZ)
+    expect(renderer.camera!.fov).toBe(58)
+  })
+
+  it('renders a fully festive victory frame before stopping RAF and resets the city on restart', () => {
+    const { game, state, canvas, renderer } = combatFixture((state) => {
+      state.delivered = GIFT_GOAL
+      state.children.slice(0, GIFT_GOAL).forEach((child) => { child.received = true })
+      state.goblins.slice(0, -1).forEach((goblin) => { goblin.tagged = true; goblin.hp = 0 })
+      state.goblinsTagged = GOBLIN_GOAL - 1
+      state.protestersTagged = PROTESTER_GOAL
+      state.score = 2000
+      Object.assign(state.goblins.at(-1)!, { x: 0, z: -73, hp: 1, attackCooldown: 100 })
+    })
+    const city = object(renderer.scene!, 'original-winter-city')
+    expect(game.getSnapshot().cityCheer).toBe((GOBLIN_GOAL - 1) / GOBLIN_GOAL)
+    game.start()
+    tap(game, canvas, 'shoot', 'touch')
+    for (let index = 0; index < 100 && game.getSnapshot().phase === 'playing'; index += 1) advanceFrame()
+    expect(game.getSnapshot()).toMatchObject({ phase: 'won', cityCheer: 1, delivered: GIFT_GOAL, goblinsTagged: GOBLIN_GOAL, protestersTagged: PROTESTER_GOAL })
+    expect(game.getSnapshot().score).toBeGreaterThanOrEqual(2000)
+    expect(state.goblins.every((goblin) => goblin.tagged)).toBe(true)
+    expect(city.userData.cityCheer).toBe(1)
+    expect(renderedSky(renderer).getHex()).toBe(0x91a4ba)
+    expect((renderer.scene!.fog as THREE.Fog).color.equals(renderedSky(renderer))).toBe(true)
+    expect(canvas.dataset.cityCheer).toBe('1')
+    expect(canvas.dataset.cityVisualCheer).toBe('1')
+    expect(frames.size).toBe(0)
+    const won = game.getSnapshot()
+    const draws = renderer.render.mock.calls.length
+    game.resume()
+    advanceFrames(30)
+    expect(game.getSnapshot()).toBe(won)
+    expect(renderer.render).toHaveBeenCalledTimes(draws)
+    game.restart()
+    expect(city.userData.cityCheer).toBe(0)
+    expect(renderedSky(renderer).getHex()).toBe(0x596357)
+    expect(game.getSnapshot()).toMatchObject({ phase: 'playing', cityCheer: 0, carHp: MAX_CAR_HP, protestersTagged: 0, shotsFired: 0 })
+  })
+
+  it('bounds the combined kind pools at 64, reuses inactive models and releases evictions and pools once', () => {
+    const { game, state, renderer } = combatFixture((state) => {
+      state.projectiles = Array.from({ length: PROJECTILE_LIMIT }, (_, index) =>
+        projectile(`pool-candy-${index}`, 'candy', -100 + index % 8, -100 + Math.floor(index / 8), 'player'))
+    })
+    const candy = projectileModels(renderer.scene!, 'candy')
+    expect(candy).toHaveLength(PROJECTILE_LIMIT)
+    const candyResources = resourceObserver()
+    candy.forEach(candyResources.trackRoot)
+    state.projectiles = []
+    game.setReducedMotion(true)
+    expect(projectileModels(renderer.scene!)).toHaveLength(0)
+    expect([...candyResources.disposals.values()].every((listener) => listener.mock.calls.length === 0)).toBe(true)
+    state.projectiles = Array.from({ length: PROJECTILE_LIMIT }, (_, index) =>
+      projectile(`pool-snow-${index}`, 'snowball', -100 + index % 8, -100 + Math.floor(index / 8), state.goblins[1].id))
+    game.setReducedMotion(false)
+    const snowballs = projectileModels(renderer.scene!, 'snowball')
+    expect(snowballs).toHaveLength(PROJECTILE_LIMIT)
+    expect(candy.every((model) => model.parent === null)).toBe(true)
+    candyResources.disposals.forEach((listener) => expect(listener).toHaveBeenCalledOnce())
+    const snowballResources = resourceObserver()
+    snowballs.forEach(snowballResources.trackRoot)
+    state.projectiles = []
+    game.setReducedMotion(true)
+    expect([...snowballResources.disposals.values()].every((listener) => listener.mock.calls.length === 0)).toBe(true)
+    state.projectiles = [
+      projectile('reused-snow-1', 'snowball', 0, -100, state.goblins[1].id),
+      projectile('reused-snow-2', 'snowball', 1, -100, state.goblins[1].id),
+    ]
+    game.setReducedMotion(false)
+    expect(projectileModels(renderer.scene!, 'snowball')).toHaveLength(2)
+    expect(projectileModels(renderer.scene!, 'snowball').every((model) => snowballs.includes(model))).toBe(true)
+    state.projectiles = []
+    game.setReducedMotion(true)
+    game.dispose()
+    game.dispose()
+    candyResources.disposals.forEach((listener) => expect(listener).toHaveBeenCalledOnce())
+    snowballResources.disposals.forEach((listener) => expect(listener).toHaveBeenCalledOnce())
+    expect(renderer.dispose).toHaveBeenCalledOnce()
+  })
+
+  it('releases cached sign textures/material variants even when they are not in an active material slot', () => {
+    const { game, renderer } = mountedGame()
+    const city = object(renderer.scene!, 'original-winter-city')
+    const unusedTexture = new THREE.CanvasTexture(document.createElement('canvas'))
+    const unusedMaterial = new THREE.MeshBasicMaterial({ map: unusedTexture })
+    city.userData.unitCachedVariants = { signs: new Map([['unused', { material: unusedMaterial }]]) }
+    const observed = resourceObserver()
+    observed.track(unusedTexture)
+    observed.track(unusedMaterial)
+    game.dispose()
+    game.dispose()
+    observed.disposals.forEach((listener) => expect(listener).toHaveBeenCalledOnce())
+  })
 })
 
 describe('SnowlineGame graphics errors, resizing and resource ownership', () => {

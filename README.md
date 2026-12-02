@@ -4,6 +4,8 @@
 
 **Watch the 2:40 Andrew pitch:** [npapp-dev002.github.io/elf-os/pitch](https://npapp-dev002.github.io/elf-os/pitch/) — English captions and transcript, no sign-in.
 
+**Play Snowline Chase:** [open Minigame](https://npapp-dev002.github.io/elf-os/#minigame) — original 3D driving and candy combat, no sign-in.
+
 A warm, modern operating system for Santa’s workshop. Original Christmas illustrations, a calm dashboard, and a genuinely interactive toy-production workflow. No accounts, backend, database, or external API keys.
 
 ## Run locally
@@ -30,7 +32,7 @@ npm run preview
 - **Toy workshop:** create a batch, search/filter, switch board/list views, inspect details, and move toys from **Queued → In production → Quality check → Ready to go**.
 - **Wish map:** explore destinations and optimize a simulated Christmas Eve route.
 - **Elf team:** find a maker and send a little cheer.
-- **Minigame:** **Snowline Chase**, a fully 3D winter-city driving arcade. An elf drives a red Lamborghini-inspired supercar, hunts cartoon goblins with harmless tags, and throws Rolex-style watch gifts to children. Keyboard and touch controls; eight gifts and six tags in a two-minute run. See [controls and technical notes](docs/minigame.md).
+- **Minigame:** **Snowline Chase**, a fully 3D city-liberation arcade. Drive an elf’s red Lamborghini-inspired supercar with twin candy guns, fight snowball-firing giants, bumper-tag anti-Christmas goblin protesters, and deliver safe Rolex-style watch gifts. The car has 100 HP; zero means game over. Clear all eight goblins and watch the gloomy city become Christmas again. Keyboard and touch controls; see [controls and technical notes](docs/minigame.md).
 - **Settings:** optional gentle snow, opt-in sound, compact navigation, and a confirmed demo reset.
 - **Everywhere:** search with **⌘K / Ctrl+K**, notifications, keyboard-friendly dialogs, and a Cocoa Corner breathing break.
 
@@ -48,7 +50,7 @@ npm run test:e2e
 npm run test:production
 ```
 
-`npm run test:all` runs lint, unit tests, desktop/mobile browser tests across Chromium, Firefox, and WebKit, the isolated flow-study suite, and root/GitHub Pages build verification. The verified full run has **1,050 passing tests and six expected skips** (421 unit, 544 browser, and 85 flow-study tests). For a smaller smoke run, use `npm run test:e2e -- --project=chromium`. See [tests/e2e/README.md](tests/e2e/README.md).
+`npm run test:all` runs lint, unit tests, desktop/mobile browser tests across Chromium, Firefox, and WebKit, the isolated flow-study suite, and root/GitHub Pages build verification. The verified full run has **1,183 passing tests and six expected skips** (514 unit, 584 browser, and 85 flow-study tests). For a smaller smoke run, use `npm run test:e2e -- --project=chromium`. See [tests/e2e/README.md](tests/e2e/README.md).
 
 Actual results and any remaining limitations are recorded in [docs/validation.md](docs/validation.md).
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createCar, createChild, createCity, createGoblin, createWatch } from './models'
+import { createCandyProjectile, createCar, createChild, createCity, createGoblin, createSnowballProjectile, createWatch, setCityCheer } from './models'
 import { createCityLayout } from './world'
 
 const roots: THREE.Object3D[] = []
@@ -86,6 +86,7 @@ describe('original procedural arcade models', () => {
     const layout = createCityLayout()
     const before = structuredClone(layout)
     const city = track(createCity(layout))
+    setCityCheer(city, 1)
     expect(layout).toEqual(before)
     expect(city.name).toBe('original-winter-city')
     const all = meshes(city)
@@ -142,12 +143,101 @@ describe('original procedural arcade models', () => {
   })
 
   it('produces only finite geometry and instance transforms in all factories', () => {
-    const models = [track(createCar().group), track(createCity(createCityLayout())), track(createChild(0).group), track(createGoblin(0).group), track(createWatch())]
+    const models = [track(createCar().group), track(createCity(createCityLayout())), track(createChild(0).group), track(createGoblin(0).group), track(createGoblin(1, 'big').group), track(createGoblin(3, 'protester').group), track(createCandyProjectile()), track(createSnowballProjectile()), track(createWatch())]
     models.forEach((model) => meshes(model).forEach((mesh) => {
       expect(mesh.geometry.getAttribute('position').count).toBeGreaterThan(2)
       expect(Array.from(mesh.geometry.getAttribute('position').array).every(Number.isFinite)).toBe(true)
       if (mesh instanceof THREE.InstancedMesh) expect(Array.from(mesh.instanceMatrix.array).every(Number.isFinite)).toBe(true)
     }))
+  })
+
+  it('mounts two original peppermint barrels in the car’s forward +Z firing direction', () => {
+    const car = createCar()
+    track(car.group)
+    const guns = car.group.getObjectByName('twin-candy-blasters')!
+    expect(guns.children).toHaveLength(2)
+    expect(guns.children.map((gun) => gun.position.x)).toEqual([-0.65, 0.65])
+    guns.children.forEach((gun) => {
+      expect(gun.position.y).toBe(1.2)
+      expect(gun.position.z).toBe(2.05)
+      expect(meshes(gun).length).toBeGreaterThan(5)
+    })
+  })
+
+  it('makes giants genuinely larger, with a snowball cannon and a visible 3D HP bar', () => {
+    const normal = track(createGoblin(0).group)
+    const big = track(createGoblin(1, 'big').group)
+    expect(big.scale.x).toBe(1.8)
+    expect(big.getObjectByName('snowball-cannon')).toBeInstanceOf(THREE.Group)
+    expect(big.getObjectByName('goblin-health-fill')).toBeInstanceOf(THREE.Mesh)
+    expect(new THREE.Box3().setFromObject(big).max.y).toBeGreaterThan(new THREE.Box3().setFromObject(normal).max.y * 1.5)
+    expect(normal.getObjectByName('snowball-cannon')).toBeUndefined()
+  })
+
+  it.each([3, 4])('gives protester %i a legible anti-Christmas placard, not a cannon', (index) => {
+    const protester = track(createGoblin(index, 'protester').group)
+    const placard = protester.getObjectByName('anti-christmas-placard') as THREE.Mesh
+    expect(placard).toBeInstanceOf(THREE.Mesh)
+    expect(placard.userData.message).toMatch(/NO CHRISTMAS|BAH HUMBUG/)
+    expect((placard.material as THREE.MeshBasicMaterial).map).toBeInstanceOf(THREE.CanvasTexture)
+    expect(protester.getObjectByName('snowball-cannon')).toBeUndefined()
+  })
+
+  it('renders candy and snowballs as distinct original 3D projectile meshes', () => {
+    const candy = track(createCandyProjectile())
+    const snowball = track(createSnowballProjectile())
+    expect(candy.name).toBe('peppermint-round')
+    expect(snowball.name).toBe('goblin-snowball')
+    expect(meshes(candy)).toHaveLength(3)
+    expect(meshes(snowball)).toHaveLength(1)
+    expect(new THREE.Box3().setFromObject(snowball).getSize(new THREE.Vector3()).x).toBeGreaterThan(new THREE.Box3().setFromObject(candy).getSize(new THREE.Vector3()).x)
+  })
+
+  it('starts anti-Christmas and progressively restores real colors, signs, wreaths, and warm windows', () => {
+    const city = track(createCity(createCityLayout()))
+    const all = meshes(city)
+    const wreaths = all.filter((mesh) => mesh.name === 'christmas-wreath')
+    const festiveSigns = all.filter((mesh) => mesh.name === 'original-shop-sign')
+    const antiSigns = all.filter((mesh) => mesh.name === 'grinch-shop-sign')
+    const surfaces = [...new Set(all.map((mesh) => mesh.material).filter((surface): surface is THREE.MeshStandardMaterial => surface instanceof THREE.MeshStandardMaterial))]
+    const coldColors = surfaces.map((surface) => surface.color.getHex())
+    const windows = surfaces.find((surface) => surface.emissive.getHex() !== 0)!
+    const coldLight = windows.emissiveIntensity
+    expect(city.userData.cityCheer).toBe(0)
+    expect(wreaths.every((mesh) => !mesh.visible)).toBe(true)
+    expect(festiveSigns.every((mesh) => !mesh.visible)).toBe(true)
+    expect(antiSigns.every((mesh) => mesh.visible)).toBe(true)
+    setCityCheer(city, 1 / 8)
+    const firstWreaths = wreaths.filter((mesh) => mesh.visible).length
+    expect(firstWreaths).toBeGreaterThan(0)
+    expect(firstWreaths).toBeLessThan(wreaths.length)
+    expect(surfaces.map((surface) => surface.color.getHex())).not.toEqual(coldColors)
+    expect(windows.emissiveIntensity).toBeGreaterThan(coldLight)
+    setCityCheer(city, 0.5)
+    expect(wreaths.filter((mesh) => mesh.visible).length).toBeGreaterThan(firstWreaths)
+    expect(wreaths.filter((mesh) => mesh.visible).length).toBeLessThan(wreaths.length)
+    setCityCheer(city, 1)
+    expect(wreaths.every((mesh) => mesh.visible)).toBe(true)
+    expect(festiveSigns.every((mesh) => mesh.visible)).toBe(true)
+    expect(antiSigns.every((mesh) => !mesh.visible)).toBe(true)
+    expect(windows.emissiveIntensity).toBe(0.65)
+    expect(city.userData.cityCheer).toBe(1)
+  })
+
+  it('reuses every geometry, material, and both sets of reachable sign textures during restoration', () => {
+    const city = track(createCity(createCityLayout()))
+    const ids = () => meshes(city).map((mesh) => `${mesh.uuid}:${mesh.geometry.uuid}:${(mesh.material as THREE.Material).uuid}`)
+    const before = ids()
+    for (let progress = 0; progress <= 1; progress += 0.05) setCityCheer(city, progress)
+    expect(ids()).toEqual(before)
+    expect(meshes(city).filter((mesh) => mesh.name === 'original-shop-sign')).toHaveLength(12)
+    expect(meshes(city).filter((mesh) => mesh.name === 'grinch-shop-sign')).toHaveLength(12)
+    setCityCheer(city, -100)
+    expect(city.userData.cityCheer).toBe(0)
+    setCityCheer(city, 100)
+    expect(city.userData.cityCheer).toBe(1)
+    setCityCheer(city, Number.NaN)
+    expect(city.userData.cityCheer).toBe(0)
   })
 
   it('does not fetch remote assets or access workshop persistence', () => {

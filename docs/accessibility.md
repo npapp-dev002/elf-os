@@ -38,11 +38,12 @@ not focus on background app controls.
 
 ## Limits and status
 
-The December 1 Snowline Chase release also passes **25 arcade accessibility tests**
+The December 2 Snowline Chase combat release passes **30 arcade accessibility tests**
 in `tests/e2e/minigame-accessibility.spec.ts`: full-document intro/live HUD/pause/
 reduced-motion/fallback scans, real canvas instructions, native keyboard activation,
-and 44px touch controls at 320px across all five projects. Its 70 additional gameplay
-tests require actual WebGL 2. The complete application verification passes 1,050
+and 44px touch controls at 320px across all five projects, including the real
+zero-HP game-over result and explicit restart focus. Its 105 gameplay tests require
+actual WebGL 2. The complete application verification passes 1,183
 tests with the same six expected mobile-only desktop skips. These results do not
 claim screen-reader certification or a fully nonvisual version of the driving game.
 

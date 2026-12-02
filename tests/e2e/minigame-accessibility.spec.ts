@@ -49,6 +49,10 @@ test('intro has full-document WCAG coverage, named goals, and instructions assoc
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(1)
   await expect(canvas(page)).toHaveAttribute('aria-describedby', 'arcade-instructions')
   await expect(canvas(page)).toHaveAccessibleDescription(/Drive & steer.+Throw Rolex gift.+Pause \/ resume/s)
+  await expect(canvas(page)).toHaveAccessibleDescription(/fire candy guns.+car HP starts at 100.+bumper hit/s)
+  await expect(page.getByRole('progressbar', { name: 'Car health', exact: true })).toHaveAttribute('value', '100')
+  await expect(page.getByRole('progressbar', { name: 'Christmas city restored', exact: true })).toHaveAttribute('value', '0')
+  await expect(page.getByRole('progressbar', { name: 'Protesters cleared by car', exact: true })).toHaveAttribute('max', '2')
   for (const name of ['Gold-watch gifts delivered', 'Goblins harmlessly tagged']) {
     await expect(page.getByRole('progressbar', { name, exact: true })).toHaveAttribute('value', '0')
   }
@@ -62,6 +66,10 @@ test('playing and paused HUD remain accessible, and delivery feedback is live wi
   await page.keyboard.press('e')
   await expect(page.getByRole('progressbar', { name: 'Gold-watch gifts delivered', exact: true })).toHaveAttribute('value', '1')
   await expect(page.getByRole('status').filter({ hasText: 'Golden watch delivered!' })).toHaveAttribute('aria-live', 'polite')
+  await expect(page.getByRole('progressbar', { name: 'Christmas city restored', exact: true }), 'Gifts alone must not manufacture city liberation').toHaveAttribute('value', '0')
+  await page.keyboard.press('q')
+  await expect(page.getByRole('progressbar', { name: 'Goblins harmlessly tagged', exact: true })).toHaveAttribute('value', '1')
+  await expect(page.getByRole('progressbar', { name: 'Christmas city restored', exact: true })).toHaveAttribute('value', '12.5')
   expect(await page.locator('.arcade-stat--clock [aria-live]').count()).toBe(0)
   await audit(page, testInfo, 'playing-delivery')
   await page.getByRole('button', { name: 'Pause game', exact: true }).click()
@@ -78,7 +86,7 @@ test('320px touch controls are named, at least 44px, and operable with native ke
   await page.keyboard.press('Enter')
   await expect(canvas(page)).toHaveAttribute('data-game-phase', 'playing')
   const controls = page.getByRole('group', { name: 'Touch and keyboard driving buttons', exact: true })
-  for (const name of ['Turn left', 'Accelerate', 'Turn right', 'Brake', 'Throw Rolex gift', 'Handbrake', 'Horn']) {
+  for (const name of ['Turn left', 'Accelerate', 'Turn right', 'Brake', 'Throw Rolex gift', 'Fire candy guns', 'Handbrake', 'Horn']) {
     const button = controls.getByRole('button', { name, exact: true })
     await expect(button).toBeVisible()
     await expect(button).toBeEnabled()
@@ -97,7 +105,7 @@ test('320px touch controls are named, at least 44px, and operable with native ke
   await reachByTab(page, accelerate, true)
   await page.keyboard.down('Enter')
   try {
-    await expect.poll(async () => Number(await canvas(page).getAttribute('data-player-z'))).toBeGreaterThan(-86)
+    await expect.poll(async () => Number(await canvas(page).getAttribute('data-player-z')), { intervals: [25, 50] }).toBeGreaterThan(-86)
   } finally { await page.keyboard.up('Enter') }
   expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth)).toBeLessThanOrEqual(1)
   await audit(page, testInfo, 'keyboard-touch-320')
@@ -142,4 +150,30 @@ test('motion preference is applied live; the intro stays still and player-contro
   finally { await page.keyboard.up('w') }
   await page.getByRole('button', { name: 'Pause game', exact: true }).click()
   await audit(page, testInfo, 'reduced-motion-paused')
+})
+
+test('real snowball defeat exposes an accessible game-over result and an explicit full-HP restart', async ({ page }, testInfo) => {
+  await openGame(page)
+  await page.getByRole('button', { name: 'Start run', exact: true }).click()
+  await page.keyboard.down('w')
+  try {
+    await expect.poll(async () => Number(await canvas(page).getAttribute('data-player-z')), { intervals: [25, 50], timeout: 12_000 }).toBeGreaterThan(-71)
+  } finally { await page.keyboard.up('w') }
+  await page.keyboard.down('Space')
+  try {
+    await expect.poll(async () => Number.parseInt(await page.locator('.arcade-stat--speed dd').innerText(), 10), { intervals: [25, 50], timeout: 12_000 }).toBeLessThanOrEqual(2)
+  } finally { await page.keyboard.up('Space') }
+  const health = page.getByRole('progressbar', { name: 'Car health', exact: true })
+  await expect.poll(async () => Number(await health.getAttribute('value')), { timeout: 30_000, intervals: [100, 200] }).toBe(0)
+  await expect(canvas(page)).toHaveAttribute('data-game-phase', 'gameover')
+  await expect(page.getByRole('heading', { name: 'Game over', exact: true })).toBeVisible()
+  const replay = page.getByRole('button', { name: 'Play again', exact: true })
+  await expect(replay).toBeEnabled()
+  await expect(replay).toBeFocused()
+  await audit(page, testInfo, 'real-game-over')
+  await replay.click()
+  await expect(health).toHaveAttribute('value', '100')
+  await expect(canvas(page)).toHaveAttribute('data-game-phase', 'playing')
+  await expect(page.getByRole('progressbar', { name: 'Christmas city restored', exact: true })).toHaveAttribute('value', '0')
+  await expect(canvas(page)).toBeFocused()
 })

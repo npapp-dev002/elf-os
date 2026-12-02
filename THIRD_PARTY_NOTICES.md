@@ -23,4 +23,4 @@ Development and test dependencies retain the licenses supplied in their packages
 
 ## Arcade models and brand references
 
-The winter city, elf, goblins, gift-recipient characters, red supercar, and gold watch gifts are original procedural models. No GTA game assets or official Lamborghini/Rolex logos or models are used. Names and inspirations describe an unofficial fictional arcade; the application is not affiliated with those brands or their owners.
+The winter city, elf, goblins, protest placards, candy blasters, snowball cannons, gift-recipient characters, red supercar, and gold watch gifts are original procedural models. No GTA game assets or official Lamborghini/Rolex logos or models are used. Names and inspirations describe an unofficial fictional arcade; the application is not affiliated with those brands or their owners.

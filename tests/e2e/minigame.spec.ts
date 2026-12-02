@@ -2,6 +2,7 @@ import { expect, test as base, type Locator, type Page, type TestInfo } from '@p
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createInitialState } from '../../src/data';
 import { STORAGE_KEY } from '../../src/lib/workspace';
+import { GIFT_GOAL, GOBLIN_GOAL } from '../../src/game/types';
 
 const GAME_NAME = 'Snowline Chase';
 const CANVAS_NAME = 'Snowline Chase 3D driving game';
@@ -78,6 +79,10 @@ function deliveredCounter(page: Page): Locator {
 
 function taggedCounter(page: Page): Locator {
   return taggedProgress(page).locator('..');
+}
+
+function goalCount(count: number, goal: number): RegExp {
+  return new RegExp(`${count}\\s*\\/\\s*${goal}`);
 }
 
 function ammunitionCounter(page: Page): Locator {
@@ -212,12 +217,12 @@ function expectFrozen(samples: CanvasSample[]): void {
 }
 
 async function expectFreshCounters(page: Page): Promise<void> {
-  await expect(deliveredProgress(page)).toHaveAttribute('max', '8');
+  await expect(deliveredProgress(page)).toHaveAttribute('max', String(GIFT_GOAL));
   await expect(deliveredProgress(page)).toHaveAttribute('value', '0');
-  await expect(deliveredCounter(page)).toContainText(/0\s*\/\s*8/);
-  await expect(taggedProgress(page)).toHaveAttribute('max', '6');
+  await expect(deliveredCounter(page)).toContainText(goalCount(0, GIFT_GOAL));
+  await expect(taggedProgress(page)).toHaveAttribute('max', String(GOBLIN_GOAL));
   await expect(taggedProgress(page)).toHaveAttribute('value', '0');
-  await expect(taggedCounter(page)).toContainText(/0\s*\/\s*6/);
+  await expect(taggedCounter(page)).toContainText(goalCount(0, GOBLIN_GOAL));
   await expect(ammunitionCounter(page)).toContainText(/\b24\b/);
 }
 
@@ -325,6 +330,7 @@ test('drives with W, pauses without changes, leaves Tab free, and pauses for Ctr
   await page.keyboard.down('w');
   await page.keyboard.press('e');
   await page.keyboard.press('f');
+  await page.keyboard.press('q');
   try { expectFrozen(await observeCanvas(canvas)); }
   finally { await page.keyboard.up('w'); }
   expect(await timerCounter(page).innerText()).toBe(timer);
@@ -365,6 +371,7 @@ test('does not capture driving keys outside the focused game canvas', async ({ p
   await page.keyboard.down('w');
   await page.keyboard.press('e');
   await page.keyboard.press('f');
+  await page.keyboard.press('q');
   try {
     const samples = await observeCanvas(canvas);
     expect(samples.every((sample) => sample.x === 0 && sample.z === INITIAL_Z)).toBe(true);
@@ -457,13 +464,13 @@ test('E delivers a real Rolex arc to the first child, and F/car contact tags a g
   await expectFreshCounters(page);
   await page.keyboard.press('e');
   await expect(ammunitionCounter(page)).toContainText(/\b23\b/);
-  await expect(deliveredCounter(page), 'The HUD must count a gift only after the real thrown arc reaches its recipient').toContainText(/1\s*\/\s*8/);
-  await expect(taggedCounter(page)).toContainText(/0\s*\/\s*6/);
+  await expect(deliveredCounter(page), 'The HUD must count a gift only after the real thrown arc reaches its recipient').toContainText(goalCount(1, GIFT_GOAL));
+  await expect(taggedCounter(page)).toContainText(goalCount(0, GOBLIN_GOAL));
   await pursueGoblin(page, canvas);
-  await expect(taggedCounter(page)).toContainText(/1\s*\/\s*6/);
+  await expect(taggedCounter(page)).toContainText(goalCount(1, GOBLIN_GOAL));
   await gameAction(page, 'Pause game').click();
   await expect(canvas).toHaveAttribute('data-game-phase', 'paused');
-  await expect(deliveredCounter(page)).toContainText(/1\s*\/\s*8/);
+  await expect(deliveredCounter(page)).toContainText(goalCount(1, GIFT_GOAL));
   await expect(ammunitionCounter(page)).toContainText(/\b23\b/);
 });
 
@@ -487,7 +494,7 @@ for (const width of [320, 390]) {
     }
     if (isMobile) await gift.tap();
     else await gift.click();
-    await expect(deliveredCounter(page)).toContainText(/1\s*\/\s*8/);
+    await expect(deliveredCounter(page)).toContainText(goalCount(1, GIFT_GOAL));
     await expect(ammunitionCounter(page)).toContainText(/\b23\b/);
 
     await accelerate.scrollIntoViewIfNeeded();
@@ -500,7 +507,7 @@ for (const width of [320, 390]) {
     } finally { await page.mouse.up(); }
     if (isMobile) await horn.tap();
     else await horn.click();
-    await expect(taggedCounter(page)).toContainText(/1\s*\/\s*6/);
+    await expect(taggedCounter(page)).toContainText(goalCount(1, GOBLIN_GOAL));
     await captureGame(page, testInfo, `pointer-game-${width}px`);
     await gameAction(page, 'Pause game').click();
     await expect(canvas).toHaveAttribute('data-game-phase', 'paused');
@@ -524,7 +531,7 @@ test('restart and reload create fresh game state while the existing v1 workshop 
   }, { key: STORAGE_KEY, raw });
   const canvas = await startRun(page, testInfo);
   await page.keyboard.press('e');
-  await expect(deliveredCounter(page)).toContainText(/1\s*\/\s*8/);
+  await expect(deliveredCounter(page)).toContainText(goalCount(1, GIFT_GOAL));
   await holdKeyUntilMoved(page, canvas, INITIAL_Z + 3);
   await gameAction(page, 'Pause game').click();
   await expect(canvas).toHaveAttribute('data-game-phase', 'paused');
@@ -557,7 +564,7 @@ test('restart and reload create fresh game state while the existing v1 workshop 
   await expectFreshCounters(page);
   expect(await playerZ(canvas)).toBe(INITIAL_Z);
   await page.keyboard.press('e');
-  await expect(deliveredCounter(page)).toContainText(/1\s*\/\s*8/);
+  await expect(deliveredCounter(page)).toContainText(goalCount(1, GIFT_GOAL));
   await page.reload();
   await loadGame(page, testInfo, false);
   await expectFreshHud(page);
@@ -648,6 +655,7 @@ test('leaving the game removes its canvas, pending animation frame, and native k
   await page.keyboard.press('w');
   await page.keyboard.press('e');
   await page.keyboard.press('f');
+  await page.keyboard.press('q');
   await expect(canvas).toHaveCount(0);
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('dialog', { name: 'Find a little magic', exact: true })).toBeVisible();

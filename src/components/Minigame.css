@@ -1490,3 +1490,204 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Combat and city liberation keep the renderer visible behind a compact HUD. */
+.arcade-city-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 19px;
+  border-bottom: 1px solid #e4edda22;
+  background: #1c3c2c;
+  color: #e0d49b;
+}
+
+.arcade-city-status > div:first-of-type {
+  min-width: 0;
+  flex: 1;
+}
+
+.arcade-city-status strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.arcade-city-status > div:first-of-type span {
+  display: block;
+  margin-top: 2px;
+  color: #c6d7bb;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.arcade-city-meter {
+  width: 145px;
+  flex: 0 0 auto;
+  font-size: 9px;
+  text-align: right;
+}
+
+.arcade-city-meter progress,
+.arcade-stat--health progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 7px;
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: #dae8c92d;
+  color: #bcd890;
+}
+
+.arcade-city-meter progress::-webkit-progress-bar,
+.arcade-stat--health progress::-webkit-progress-bar {
+  background: #dae8c92d;
+  border-radius: 10px;
+}
+
+.arcade-city-meter progress::-webkit-progress-value,
+.arcade-stat--health progress::-webkit-progress-value {
+  background: #bcd890;
+  border-radius: 10px;
+}
+
+.arcade-city-meter progress::-moz-progress-bar,
+.arcade-stat--health progress::-moz-progress-bar {
+  background: #bcd890;
+  border-radius: 10px;
+}
+
+.arcade-stat--health.arcade-stat--urgent progress {
+  color: #ffc58e;
+}
+
+.arcade-stat--health.arcade-stat--urgent progress::-webkit-progress-value {
+  background: #ffc58e;
+}
+
+.arcade-stat--health.arcade-stat--urgent progress::-moz-progress-bar {
+  background: #ffc58e;
+}
+
+.arcade-hud-top {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.arcade-mission-progress {
+  max-width: 600px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.arcade-touch-actions .arcade-control--gift {
+  grid-column: 1;
+}
+
+.arcade-control--shoot {
+  grid-column: 2;
+  grid-row: 1;
+  border-color: #f4a7a07a;
+  background: #f0b8a9;
+  color: #352b26;
+}
+
+.arcade-control--shoot:hover:not(:disabled),
+.arcade-control--shoot:active:not(:disabled) {
+  background: #f7d0be;
+}
+
+.arcade-touch-actions .arcade-control--gift,
+.arcade-control--shoot {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 8px;
+}
+
+.arcade-mouse-key {
+  color: #62735b;
+  font-size: 9px;
+}
+
+.arcade-overlay--gameover {
+  background: #271d1759;
+}
+
+.arcade-game:fullscreen .arcade-city-status {
+  flex: 0 0 auto;
+}
+
+@container arcade (max-width: 800px) {
+  .arcade-hud-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .arcade-overlay {
+    padding-top: 162px;
+  }
+
+  .arcade-run-message {
+    top: 168px;
+  }
+}
+
+@container arcade (max-width: 560px) {
+  .arcade-world {
+    height: 520px;
+    min-height: 520px;
+  }
+
+  .arcade-city-status {
+    gap: 7px;
+    padding: 11px 12px;
+  }
+
+  .arcade-city-status > div:first-of-type span {
+    display: none;
+  }
+
+  .arcade-city-meter {
+    width: 85px;
+  }
+
+  .arcade-city-status strong {
+    font-size: 9px;
+  }
+
+  .arcade-hud-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .arcade-stat dd {
+    font-size: 22px;
+  }
+
+  .arcade-stat--speed,
+  .arcade-stat--score {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .arcade-overlay {
+    padding: 148px 12px 118px;
+  }
+
+  .arcade-overlay--error {
+    padding: 15px;
+  }
+
+  .arcade-run-message {
+    top: 151px;
+  }
+
+  .arcade-objective-heading > svg {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .arcade-world {
+    height: 520px;
+    min-height: 520px;
+  }
+}

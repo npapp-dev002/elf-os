@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { CityLayout, Point2 } from './types'
+import type { CityLayout, GoblinKind, Point2 } from './types'
 
 export interface CarModel { group: THREE.Group; wheels: THREE.Object3D[]; frontWheels: THREE.Object3D[] }
 export interface CharacterModel { group: THREE.Group; leftArm: THREE.Object3D; rightArm: THREE.Object3D }
@@ -133,6 +133,24 @@ export function createCar(): CarModel {
   }
   const wheel = part(group, new THREE.TorusGeometry(0.2, 0.035, 6, 14), black, -0.44, 1.36, 0.01)
   wheel.rotation.x = 0.65
+  const blasters = new THREE.Group()
+  blasters.name = 'twin-candy-blasters'
+  group.add(blasters)
+  const candyWhite = material(0xfff4de, 0.1, 0.45)
+  for (const [index, x] of [-0.65, 0.65].entries()) {
+    const gun = new THREE.Group()
+    gun.name = `candy-gun-${index}`
+    gun.position.set(x, 1.2, 2.05)
+    blasters.add(gun)
+    box(gun, gold, 0.42, 0.12, 0.7, 0, -0.15, -0.12)
+    const barrel = part(gun, new THREE.CylinderGeometry(0.15, 0.17, 1, 12), candyWhite, 0, 0, 0)
+    barrel.rotation.x = Math.PI / 2
+    for (let stripe = 0; stripe < 5; stripe += 1) {
+      const band = part(gun, new THREE.CylinderGeometry(0.172, 0.172, 0.055, 12), red, 0, 0, -0.4 + stripe * 0.19)
+      band.rotation.x = Math.PI / 2
+    }
+    part(gun, new THREE.TorusGeometry(0.15, 0.035, 5, 14), gold, 0, 0, 0.5)
+  }
   return { group, wheels, frontWheels }
 }
 
@@ -154,14 +172,14 @@ function instances(parent: THREE.Group, geometry: THREE.BufferGeometry, surface:
   parent.add(mesh)
 }
 
-function signTexture(text: string): THREE.CanvasTexture {
+function signTexture(text: string, grinchy = false): THREE.CanvasTexture {
   const canvas = document.createElement('canvas')
   canvas.width = 512
   canvas.height = 128
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#163f35'
+  ctx.fillStyle = grinchy ? '#29372d' : '#163f35'
   ctx.fillRect(0,0,512,128)
-  ctx.strokeStyle = '#d9b56b'
+  ctx.strokeStyle = grinchy ? '#aab498' : '#d9b56b'
   ctx.lineWidth = 8
   ctx.strokeRect(5,5,502,118)
   ctx.fillStyle = '#f7f8f4'
@@ -174,10 +192,42 @@ function signTexture(text: string): THREE.CanvasTexture {
   return texture
 }
 
+interface CityMood {
+  palette: Array<{ surface: THREE.MeshStandardMaterial; cold: THREE.Color; festive: THREE.Color; glow: number; emissive: THREE.Color }>
+  decorations: Array<{ object: THREE.Object3D; unlockAt: number; anti?: THREE.Object3D }>
+}
+
+/** Changes existing 3D resources only; defeats, not a timer, drive this value. */
+export function setCityCheer(city: THREE.Group, progress: number): void {
+  const mood = city.userData.mood as CityMood | undefined
+  if (!mood) return
+  const cheer = Number.isFinite(progress) ? THREE.MathUtils.clamp(progress, 0, 1) : 0
+  city.userData.cityCheer = cheer
+  for (const entry of mood.palette) {
+    entry.surface.color.lerpColors(entry.cold, entry.festive, cheer)
+    if (entry.glow > 0) {
+      entry.surface.emissive.copy(entry.emissive).multiplyScalar(0.1 + cheer * 0.9)
+      entry.surface.emissiveIntensity = entry.glow * (0.06 + cheer * 0.94)
+    }
+  }
+  for (const entry of mood.decorations) {
+    const restored = cheer + 1e-8 >= entry.unlockAt
+    entry.object.visible = restored
+    if (entry.anti) entry.anti.visible = !restored
+  }
+}
+
 /** Instanced street details and windows keep the original city manageable on phones. */
 export function createCity(layout: CityLayout): THREE.Group {
   const root = new THREE.Group()
   root.name = 'original-winter-city'
+  const mood: CityMood = { palette: [], decorations: [] }
+  root.userData.mood = mood
+  const decorate = (object: THREE.Object3D, index: number, anti?: THREE.Object3D) => {
+    const unlockAt = (index % 8 + 1) / 8
+    object.userData.cityUnlockAt = unlockAt
+    mood.decorations.push({ object, unlockAt, anti })
+  }
   const snow = material(0xe5efec)
   const road = material(0x465761)
   const curb = material(0xb9cfcb)
@@ -215,6 +265,7 @@ export function createCity(layout: CityLayout): THREE.Group {
 
   const windows: Instance[] = []
   const signs = new Map<string,THREE.CanvasTexture>()
+  const antiSigns = new Map<string,THREE.CanvasTexture>()
   const walls = new Map<number,THREE.MeshStandardMaterial>()
   const dark = material(0x244939)
   layout.buildings.forEach((b,index) => {
@@ -244,11 +295,28 @@ export function createCity(layout: CityLayout): THREE.Group {
     }
     const wreath = part(root,new THREE.TorusGeometry(.47,.11,6,16),pine,b.x,3.1,b.z+b.depth/2+.15,false)
     wreath.name='christmas-wreath'
-    part(root,new THREE.SphereGeometry(.15,8,6),gold,b.x,2.7,b.z+b.depth/2+.2,false)
+    decorate(wreath, index)
+    decorate(part(root,new THREE.SphereGeometry(.15,8,6),gold,b.x,2.7,b.z+b.depth/2+.2,false), index)
     if (index%3===0) {
       if (!signs.has(b.label)) signs.set(b.label,signTexture(b.label))
-      const sign = part(root,new THREE.PlaneGeometry(Math.min(b.width-2,9),1.1),new THREE.MeshBasicMaterial({map:signs.get(b.label)}),b.x,Math.min(b.height-.8,4.7),b.z+b.depth/2+.12,false)
+      const festiveSurface = new THREE.MeshBasicMaterial({map:signs.get(b.label)})
+      const sign = part(root,new THREE.PlaneGeometry(Math.min(b.width-2,9),1.1),festiveSurface,b.x,Math.min(b.height-.8,4.7),b.z+b.depth/2+.12,false)
       sign.name='original-shop-sign'
+      const antiLabel = ['NO CHRISTMAS', 'GOBLIN HQ', 'BAH HUMBUG', 'NO GIFTS', 'GRAY GOODS', 'SULK CAFE'][index % 6]
+      if (!antiSigns.has(antiLabel)) antiSigns.set(antiLabel, signTexture(antiLabel, true))
+      const grinchSurface = new THREE.MeshBasicMaterial({ map: antiSigns.get(antiLabel) })
+      const anti = part(root, sign.geometry, grinchSurface, b.x, sign.position.y, sign.position.z, false)
+      anti.name = 'grinch-shop-sign'
+      decorate(sign, index, anti)
+      for (const side of [-1, 1]) {
+        const warmSide = part(root, sign.geometry, festiveSurface, b.x + side * (b.width / 2 + 0.12), sign.position.y, b.z, false)
+        warmSide.rotation.y = side * Math.PI / 2
+        warmSide.name = 'festive-side-sign'
+        const coldSide = part(root, sign.geometry, grinchSurface, warmSide.position.x, sign.position.y, b.z, false)
+        coldSide.rotation.y = warmSide.rotation.y
+        coldSide.name = 'grinch-side-sign'
+        decorate(warmSide, index, coldSide)
+      }
     }
   })
   instances(root,new THREE.BoxGeometry(1.2,1.4,.055),glow,windows)
@@ -264,7 +332,25 @@ export function createCity(layout: CityLayout): THREE.Group {
   instances(root,new THREE.ConeGeometry(.72,1.9,9),pine,treePoints.map(p=>({...p,y:5.35})),true)
   instances(root,new THREE.ConeGeometry(1.15,.55,9),snow,treePoints.map(p=>({...p,y:3.8})))
   instances(root,new THREE.ConeGeometry(.69,.45,9),snow,treePoints.map(p=>({...p,y:5.5})))
-  instances(root,new THREE.OctahedronGeometry(.2),glow,treePoints.map(p=>({...p,y:6.35})))
+  for (let stage = 0; stage < 8; stage += 1) {
+    const stars = new THREE.Group()
+    stars.name = `christmas-stars-${stage}`
+    root.add(stars)
+    instances(stars,new THREE.OctahedronGeometry(.2),glow,treePoints.filter((_, index) => index % 8 === stage).map(p=>({...p,y:6.35})))
+    decorate(stars, stage)
+  }
+  const surfaces = new Set<THREE.MeshStandardMaterial>()
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return
+    const entries = Array.isArray(object.material) ? object.material : [object.material]
+    entries.forEach((surface) => { if (surface instanceof THREE.MeshStandardMaterial) surfaces.add(surface) })
+  })
+  const cold = new THREE.Color(0x52634f)
+  surfaces.forEach((surface) => mood.palette.push({
+    surface, festive: surface.color.clone(), cold: surface.color.clone().lerp(cold, 0.78),
+    glow: surface.emissiveIntensity, emissive: surface.emissive.clone(),
+  }))
+  setCityCheer(root, 0)
   return root
 }
 
@@ -320,9 +406,10 @@ export function createChild(index: number): CharacterModel {
 }
 
 /** Comic fantasy goblins, tagged away without injury or graphic effects. */
-export function createGoblin(index: number): CharacterModel {
+export function createGoblin(index: number, kind: GoblinKind = 'regular'): CharacterModel {
   const group=new THREE.Group()
   group.name=`mischievous-goblin-${index}`
+  group.userData.kind = kind
   const skin=material(index%2===0?0x6ca953:0x85b557)
   const coat=material(index%2===0?0x805442:0x596a57)
   const boots=material(0x473b36)
@@ -343,7 +430,50 @@ export function createGoblin(index: number): CharacterModel {
     const brow=box(group,boots,.16,.025,.035,x,1.48,.3)
     brow.rotation.z=Math.sign(x)*-.18
   }
+  if (kind === 'big') {
+    group.scale.setScalar(1.8)
+    const cannon = new THREE.Group()
+    cannon.name = 'snowball-cannon'
+    cannon.position.set(0, 1.08, 0.42)
+    group.add(cannon)
+    const steel = material(0x48585c, 0.4)
+    const tube = part(cannon, new THREE.CylinderGeometry(0.23, 0.27, 0.85, 12), steel, 0, 0, 0.25)
+    tube.rotation.x = Math.PI / 2
+    part(cannon, new THREE.TorusGeometry(0.235, 0.045, 5, 14), material(0xa3c7cc), 0, 0, 0.69)
+    part(cannon, new THREE.SphereGeometry(0.17, 10, 8), material(0xf1f6f4), 0, 0, 0.68)
+    box(group, material(0x233b30), 1.45, 0.15, 0.08, 0, 2.28, 0)
+    const hp = box(group, new THREE.MeshBasicMaterial({ color: 0xc2dd8b }), 1.32, 0.075, 0.095, 0, 2.28, 0.01)
+    hp.name = 'goblin-health-fill'
+    limbs.leftArm.rotation.x = -1
+    limbs.rightArm.rotation.x = -1
+  } else if (kind === 'protester') {
+    const pole = part(group, new THREE.CylinderGeometry(0.045, 0.045, 1.6, 8), material(0x8a6541), 0.38, 1.45, 0.35)
+    pole.name = 'protest-placard-pole'
+    const text = index % 2 === 0 ? 'BAH HUMBUG' : 'NO CHRISTMAS'
+    const sign = part(group, new THREE.PlaneGeometry(2.15, 0.65), new THREE.MeshBasicMaterial({ map: signTexture(text, true), side: THREE.DoubleSide }), 0.38, 2.2, 0.35, false)
+    sign.name = 'anti-christmas-placard'
+    sign.userData.message = text
+    limbs.rightArm.rotation.x = -0.85
+  }
   return {group,...limbs}
+}
+
+export function createCandyProjectile(): THREE.Group {
+  const group = new THREE.Group()
+  group.name = 'peppermint-round'
+  part(group, new THREE.SphereGeometry(0.17, 10, 8), material(0xf8efe0, 0.05, 0.4), 0, 0, 0, false)
+  const red = new THREE.MeshBasicMaterial({ color: 0xf2534e })
+  const stripe = new THREE.TorusGeometry(0.15, 0.03, 5, 12)
+  part(group, stripe, red, 0, 0, 0, false)
+  part(group, stripe, red, 0, 0, 0, false).rotation.y = Math.PI / 2
+  return group
+}
+
+export function createSnowballProjectile(): THREE.Group {
+  const group = new THREE.Group()
+  group.name = 'goblin-snowball'
+  part(group, new THREE.SphereGeometry(0.28, 12, 8), new THREE.MeshStandardMaterial({ color: 0xe9f4f7, emissive: 0x92bec9, emissiveIntensity: 0.12, roughness: 0.8 }), 0, 0, 0, false)
+  return group
 }
 
 /** Gold bracelet, green enamel dial, bezel and hands; an original watch-shaped gift. */
