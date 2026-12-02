@@ -385,7 +385,12 @@ test('a real protester ignores an in-range horn, then one candy volley clears it
   await expect(protesters(page)).toHaveAttribute('value', '0');
   const parked = await facts(node);
   expect(parked.z, 'Park in genuine horn range, but not bumper contact, of the protester at z=17').toBeGreaterThanOrEqual(8);
-  expect(parked.z).toBeLessThanOrEqual(12);
+  // Test the actual combat ranges, not an arbitrary parking tolerance. Native
+  // input can coast a few centimeters while remaining safely outside contact.
+  const protesterDistance = Math.hypot(parked.x, 17 - parked.z);
+  expect(parked.z).toBeLessThan(17);
+  expect(protesterDistance).toBeGreaterThan(2.7);
+  expect(protesterDistance).toBeLessThanOrEqual(9);
   const palette = await clearColor(node);
   const beforeShots = parked.shots;
   const time = await remaining(page);

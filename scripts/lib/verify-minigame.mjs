@@ -90,11 +90,32 @@ export async function verifyMinigame(page, base, screenshotPath) {
   await expect(health).toHaveAttribute('value', '100')
   await expect(cheer).toHaveAttribute('value', '0')
   await expect(canvas).toHaveAttribute('data-game-phase', 'playing')
+  await page.getByRole('button', { name: 'Pause game', exact: true }).click()
+  for (const [name, difficulty, count, protesterGoal] of [['Medium', 'medium', 16, 4], ['Hard', 'hard', 24, 6]]) {
+    await page.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).check()
+    await expect(canvas).toHaveAttribute('data-game-phase', 'intro')
+    await expect(canvas).toHaveAttribute('data-difficulty', difficulty)
+    await expect(canvas).toHaveAttribute('data-goblin-count', String(count))
+    await expect(goblins).toHaveAttribute('max', String(count))
+    await expect(protesters).toHaveAttribute('max', String(protesterGoal))
+    await expect(health).toHaveAttribute('value', '100')
+  }
+  await page.getByRole('button', { name: 'Start run', exact: true }).click()
+  await page.keyboard.press('q')
+  await expect(goblins).toHaveAttribute('value', '1')
+  expect(Number(await cheer.getAttribute('value'))).toBeCloseTo(100 / 24, 5)
+  await page.getByRole('button', { name: 'Restart run', exact: true }).click()
+  await expect(canvas).toHaveAttribute('data-difficulty', 'hard')
+  await expect(canvas).toHaveAttribute('data-goblin-count', '24')
+  await expect(goblins).toHaveAttribute('value', '0')
+  await page.getByRole('button', { name: 'Pause game', exact: true }).click()
+  await page.getByRole('radio', { name: /^Easy\b/ }).check()
+  await expect(canvas).toHaveAttribute('data-goblin-count', '8')
   expect(await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((key) => [key, localStorage.getItem(key)])))).toEqual(saved)
   await page.goto(`${base}#overview`)
   await expect(page.getByRole('heading', { level: 1, name: 'Good morning, Juniper', exact: true })).toBeVisible()
   await expect(canvas).toHaveCount(0)
-  return { ...renderer, giftDelivered: true, goblinTagged: true, candyGuns: true, realCityRestoration: true, driving: true, snowballDamage: true, zeroHpGameOver: true, fullHpRestart: true, pausedFramesFrozen: true, overlaysRequireManualResume: true, restart: true, workspaceUnchanged: true, canvasRemoved: true }
+  return { ...renderer, giftDelivered: true, goblinTagged: true, candyGuns: true, realCityRestoration: true, driving: true, snowballDamage: true, zeroHpGameOver: true, fullHpRestart: true, difficultyLevels: { easy: 8, medium: 16, hard: 24 }, selectedLevelRestart: true, pausedFramesFrozen: true, overlaysRequireManualResume: true, restart: true, workspaceUnchanged: true, canvasRemoved: true }
 }
 
 async function expectFrozen(canvas) {

@@ -26,7 +26,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { SnowlineGame } from '../game/GameEngine'
-import { GIFT_GOAL, GOBLIN_GOAL, RUN_SECONDS, type ControlAction } from '../game/types'
+import { DIFFICULTY_SETTINGS, GAME_DIFFICULTIES, GIFT_GOAL, RUN_SECONDS, type ControlAction } from '../game/types'
 import './Minigame.css'
 
 interface MinigameProps {
@@ -285,6 +285,17 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
         <div className="arcade-run-ticket"><Snowflake size={17} strokeWidth={1.5} aria-hidden="true" /><span><strong>{RUN_SECONDS} seconds.</strong> Make them merry.</span></div>
       </header>
 
+      <fieldset className="arcade-levels" disabled={playing || overlayOpen}>
+        <legend>Choose your level</legend>
+        <div className="arcade-level-options">
+          {GAME_DIFFICULTIES.map((difficulty) => <label key={difficulty} className={`arcade-level-choice${snapshot.difficulty === difficulty ? ' arcade-level-choice--selected' : ''}`}>
+            <input type="radio" name="arcade-difficulty" value={difficulty} checked={snapshot.difficulty === difficulty} onChange={() => game.setDifficulty(difficulty)} />
+            <span><strong>{DIFFICULTY_SETTINGS[difficulty].label}</strong><small>{DIFFICULTY_SETTINGS[difficulty].goblinGoal} goblins{difficulty === 'easy' ? ' · Current game' : ''}</small></span>
+          </label>)}
+        </div>
+        <p className="arcade-level-note">{playing ? 'Pause the game to change level.' : 'Changing level resets this run. HP, gifts, time, and controls stay the same.'}</p>
+      </fieldset>
+
       <section ref={gameCard} className="arcade-game" data-arcade-game="" aria-label="Snowline Chase game">
         <div className="arcade-game-toolbar">
           <div className="arcade-scene-heading">
@@ -335,8 +346,8 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
                     <progress max={GIFT_GOAL} value={Math.min(GIFT_GOAL, snapshot.delivered)} aria-label="Gold-watch gifts delivered" />
                   </div>
                   <div className="arcade-objective arcade-objective--goblins">
-                    <div className="arcade-objective-heading"><Crosshair size={15} aria-hidden="true" /><span>Goblin tags</span><span className="arcade-objective-count"><strong>{snapshot.goblinsTagged}</strong> / {GOBLIN_GOAL}</span></div>
-                    <progress max={GOBLIN_GOAL} value={Math.min(GOBLIN_GOAL, snapshot.goblinsTagged)} aria-label="Goblins harmlessly tagged" />
+                    <div className="arcade-objective-heading"><Crosshair size={15} aria-hidden="true" /><span>Goblin tags</span><span className="arcade-objective-count"><strong>{snapshot.goblinsTagged}</strong> / {snapshot.goblinGoal}</span></div>
+                    <progress max={snapshot.goblinGoal} value={Math.min(snapshot.goblinGoal, snapshot.goblinsTagged)} aria-label="Goblins harmlessly tagged" />
                   </div>
                   <div className="arcade-objective arcade-objective--protesters">
                     <div className="arcade-objective-heading"><Gauge size={15} aria-hidden="true" /><span>Protesters</span><span className="arcade-objective-count"><strong>{snapshot.protestersTagged}</strong> / {snapshot.protesterGoal}</span></div>
@@ -376,12 +387,12 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
                     : gameOver ? 'Car HP reached zero. Dodge the giants’ snowballs, use your candy guns, and try a fresh run.'
                       : finished ? 'A fresh route. A full clock. More cheer to deliver.'
                       : paused ? 'Your clock is frozen. Head back into the city whenever you’re ready.'
-                        : <>Deliver {GIFT_GOAL} watches. Clear {GOBLIN_GOAL} goblins, including {snapshot.protesterGoal} protesters. Keep the car alive for {RUN_SECONDS}s.</>}
+                        : <>Deliver {GIFT_GOAL} watches. Clear {snapshot.goblinGoal} goblins, including {snapshot.protesterGoal} protesters. Keep the car alive for {RUN_SECONDS}s.</>}
                 </p>
                 {finished ? (
                   <div className="arcade-result-score"><Trophy size={22} strokeWidth={1.5} aria-hidden="true" /><div><span>Your run score</span><strong>{numberFormat.format(snapshot.score)}</strong></div></div>
                 ) : !paused && (
-                  <div className="arcade-intro-goals" aria-hidden="true"><span><Watch size={17} /><strong>{GIFT_GOAL}</strong> special deliveries</span><span><Crosshair size={17} /><strong>{GOBLIN_GOAL}</strong> harmless tags</span></div>
+                  <div className="arcade-intro-goals" aria-hidden="true"><span><Watch size={17} /><strong>{GIFT_GOAL}</strong> special deliveries</span><span><Crosshair size={17} /><strong>{snapshot.goblinGoal}</strong> harmless tags</span></div>
                 )}
                 <button ref={resultAction} type="button" className="arcade-primary" disabled={!canPlay} onClick={finished ? restartRun : paused ? resumeRun : startRun}>
                   {finished ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
@@ -417,7 +428,7 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
       <div className="arcade-help-grid">
         <section className="arcade-help-card arcade-keyboard-card" aria-labelledby="arcade-controls-title">
           <div className="arcade-card-heading"><Keyboard size={18} strokeWidth={1.7} aria-hidden="true" /><h2 id="arcade-controls-title">Your keys to the city</h2><span>HOW TO PLAY</span></div>
-          <p id="arcade-instructions" className="arcade-sr-only">Drive &amp; steer with WASD or the arrow keys. Space: handbrake. Q or mouse click: fire candy guns. E: Throw Rolex gift to a nearby child. F: horn to tag regular goblins. P: Pause / resume. R: restart run. Big goblins need five candy hits and fire snowballs; car HP starts at 100 and game over occurs at zero. Protesters with placards can be cleared with candy guns or a car bumper hit. Defeat all eight goblins to restore Christmas. Tab leaves the game. Command K or Control K opens ElfOS search. Touch driving buttons are also available on smaller screens.</p>
+          <p id="arcade-instructions" className="arcade-sr-only">Drive &amp; steer with WASD or the arrow keys. Space: handbrake. Q or mouse click: fire candy guns. E: Throw Rolex gift to a nearby child. F: horn to tag regular goblins. P: Pause / resume. R: restart the selected level. Big goblins need five candy hits and fire snowballs; car HP starts at 100 and game over occurs at zero. Protesters with placards can be cleared with candy guns or a car bumper hit. Defeat all {snapshot.goblinGoal} goblins to restore Christmas. Easy has 8 goblins, Medium 16, and Hard 24. Tab leaves the game. Command K or Control K opens ElfOS search. Touch driving buttons are also available on smaller screens.</p>
           <dl className="arcade-key-list">
             <div className="arcade-key-row arcade-key-row--drive"><dt>Drive &amp; steer</dt><dd><span className="arcade-key-combo"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>or</span><kbd><span className="arcade-sr-only">Arrow keys</span><ArrowUp size={12} aria-hidden="true" /><ArrowLeft size={12} aria-hidden="true" /><ArrowDown size={12} aria-hidden="true" /><ArrowRight size={12} aria-hidden="true" /></kbd></span></dd></div>
             <div className="arcade-key-row"><dt>Handbrake</dt><dd><kbd>Space</kbd></dd></div>
@@ -434,8 +445,8 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
           <p className="arcade-card-kicker"><Crosshair size={13} aria-hidden="true" /> YOUR MERRY LITTLE MISSION</p>
           <h2 id="arcade-mission-title">Spread cheer.<br /> Clear the streets.</h2>
           <p>Regular goblins: candy, horn, or bumper. Giants: five candy hits; dodge their snowballs. Placard protesters: candy guns or car bumper. Each defeat makes the city more Christmas-like.</p>
-          <div className="arcade-mission-facts"><span><Timer size={14} aria-hidden="true" /><strong>{RUN_SECONDS}s</strong> to shine</span><span><Watch size={14} aria-hidden="true" /><strong>{GIFT_GOAL}</strong> gifts</span><span><Crosshair size={14} aria-hidden="true" /><strong>{GOBLIN_GOAL}</strong> tags</span></div>
-          <p className="arcade-mission-tip"><MapPin size={15} aria-hidden="true" /><span>Snowballs remove 15 car HP. Zero HP means game over. Clear all goblins and both protesters, and press <kbd>E</kbd> near children to deliver safe Rolex-style watch gifts. The children are never combat targets.</span></p>
+          <div className="arcade-mission-facts"><span><Timer size={14} aria-hidden="true" /><strong>{RUN_SECONDS}s</strong> to shine</span><span><Watch size={14} aria-hidden="true" /><strong>{GIFT_GOAL}</strong> gifts</span><span><Crosshair size={14} aria-hidden="true" /><strong>{snapshot.goblinGoal}</strong> tags</span></div>
+          <p className="arcade-mission-tip"><MapPin size={15} aria-hidden="true" /><span>Snowballs remove 15 car HP. Zero HP means game over. Clear all goblins and protesters in the selected level, and press <kbd>E</kbd> near children to deliver safe Rolex-style watch gifts. The children are never combat targets.</span></p>
         </section>
       </div>
 

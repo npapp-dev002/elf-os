@@ -12,9 +12,9 @@ import {
   stepSimulation,
 } from './simulation'
 import type {
-  CityLayout, ControlAction, ControlInput, GameEvent, GameSnapshot, ProjectileKind, Simulation,
+  CityLayout, ControlAction, ControlInput, GameDifficulty, GameEvent, GameSnapshot, ProjectileKind, Simulation,
 } from './types'
-import { MAX_CAR_HP, PROJECTILE_LIMIT, RUN_SECONDS } from './types'
+import { GAME_DIFFICULTIES, MAX_CAR_HP, PROJECTILE_LIMIT, RUN_SECONDS } from './types'
 import { createCityLayout } from './world'
 
 type CarModel = ReturnType<typeof createCar>
@@ -226,7 +226,7 @@ function releaseRenderer(renderer: THREE.WebGLRenderer): void {
  * during rendering, and StrictMode can attach → dispose → attach the same store.
  */
 export class SnowlineGame {
-  private readonly layout: CityLayout
+  private layout: CityLayout
   private simulation: Simulation
   private snapshot: GameSnapshot
   private readonly listeners = new Set<() => void>()
@@ -248,8 +248,8 @@ export class SnowlineGame {
   private triangles = 0
   private wheelSpin = 0
 
-  constructor() {
-    this.layout = createCityLayout()
+  constructor(difficulty: GameDifficulty = 'easy') {
+    this.layout = createCityLayout(difficulty)
     this.simulation = createSimulation(this.layout)
     this.snapshot = Object.freeze(this.buildSnapshot())
   }
@@ -460,6 +460,22 @@ export class SnowlineGame {
     this.renderStillFrame(true)
     this.publishSnapshot()
     if (this.simulation.phase === 'playing') this.startLoop()
+  }
+
+  /** A deliberate level change resets only the arcade and waits for Start run. */
+  setDifficulty(difficulty: GameDifficulty): void {
+    if (!GAME_DIFFICULTIES.includes(difficulty) || difficulty === this.layout.difficulty) return
+    const container = this.container
+    this.dispose()
+    this.layout = createCityLayout(difficulty)
+    this.simulation = createSimulation(this.layout)
+    this.error = null
+    this.pendingGraphicsError = null
+    this.wheelSpin = 0
+    this.frames = 0
+    this.triangles = 0
+    this.publishSnapshot()
+    if (container) this.attach(container)
   }
 
   setControl(action: ControlAction, pressed: boolean): void {
@@ -927,6 +943,9 @@ export class SnowlineGame {
 
   private updateDataset(canvas: HTMLCanvasElement): void {
     canvas.dataset.gamePhase = this.simulation.phase
+    canvas.dataset.difficulty = this.layout.difficulty ?? 'easy'
+    canvas.dataset.goblinGoal = String(this.simulation.goblinGoal)
+    canvas.dataset.goblinCount = String(this.mounted?.goblins.length ?? 0)
     canvas.dataset.playerX = String(this.simulation.player.x)
     canvas.dataset.playerZ = String(this.simulation.player.z)
     canvas.dataset.frames = String(this.frames)
@@ -987,6 +1006,8 @@ export class SnowlineGame {
     const state = this.simulation
     const distance = this.giftTargetDistance()
     return {
+      difficulty: this.layout.difficulty ?? 'easy',
+      goblinGoal: state.goblinGoal,
       phase: state.phase,
       ready: this.ready,
       error: this.error,

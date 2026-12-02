@@ -1,7 +1,7 @@
 import {
   BIG_GOBLIN_FIRE_INTERVAL, BIG_GOBLIN_HP, BIG_GOBLIN_RANGE, CANDY_FIRE_INTERVAL,
   GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, MAX_CAR_HP, PROJECTILE_LIMIT,
-  PROTESTER_GOAL, RUN_SECONDS, SNOWBALL_DAMAGE,
+  RUN_SECONDS, SNOWBALL_DAMAGE,
 } from './types'
 import type {
   ChildState, CityLayout, ControlInput, GameEvent, GameEventType, GoblinState,
@@ -79,7 +79,8 @@ function initialGoblinHeading(layout: CityLayout, x: number, z: number, index: n
 
 export function createSimulation(layout: CityLayout): Simulation {
   let bigIndex = 0
-  const protesterGoal = Math.min(PROTESTER_GOAL, layout.goblins.filter((goblin) => goblin.kind === 'protester').length)
+  const protesterGoal = layout.goblins.filter((goblin) => goblin.kind === 'protester').length
+  const goblinGoal = layout.goblinGoal ?? GOBLIN_GOAL
   const state: Simulation = {
     phase: 'intro',
     elapsed: 0,
@@ -127,7 +128,8 @@ export function createSimulation(layout: CityLayout): Simulation {
     score: 0,
     delivered: 0,
     goblinsTagged: 0,
-    lastMessage: `Restore Christmas: ${GIFT_GOAL} watch gifts and ${GOBLIN_GOAL} goblins. Candy clears giant guards; use candy or the bumper on placards. Neighbors are protected!`,
+    goblinGoal,
+    lastMessage: `Restore Christmas: ${GIFT_GOAL} watch gifts and ${goblinGoal} goblins. Candy clears giant guards; use candy or the bumper on placards. Neighbors are protected!`,
     nextGiftId: 1,
     nextProjectileId: 1,
   }
@@ -438,7 +440,7 @@ function tagGoblin(state: Simulation, events: GameEvent[], goblin: GoblinState, 
   const message = goblin.kind === 'big' ? 'Giant guard cleared with candy!'
     : goblin.kind === 'protester' ? `Placard goblin ${candy ? 'candy' : 'bumper'}-tagged!` : 'Goblin playfully tagged!'
   emit(state, events, 'goblin-tagged', goblin.x, goblin.kind === 'big' ? 2 : 1, goblin.z,
-    `${message} +150 (${state.goblinsTagged}/${GOBLIN_GOAL}) Christmas cheer returns!`, goblin.id)
+    `${message} +150 (${state.goblinsTagged}/${state.goblinGoal}) Christmas cheer returns!`, goblin.id)
 }
 
 function tagGoblins(state: Simulation, events: GameEvent[], horn: boolean): void {
@@ -731,7 +733,7 @@ function finishIfNeeded(state: Simulation, events: GameEvent[]): boolean {
       'Car stopped at 0 HP. Restart for a fresh Christmas rescue!', 'player')
     return true
   }
-  if (state.delivered >= GIFT_GOAL && state.goblinsTagged >= GOBLIN_GOAL && state.protestersTagged >= state.protesterGoal) {
+  if (state.delivered >= GIFT_GOAL && state.goblinsTagged >= state.goblinGoal && state.protestersTagged >= state.protesterGoal) {
     state.phase = 'won'
     emit(state, events, 'won', state.player.x, 1.3, state.player.z,
       'Christmas restored! Watch gifts delivered, giant guards cleared, and protester goblins cleared.')
@@ -741,7 +743,7 @@ function finishIfNeeded(state: Simulation, events: GameEvent[]): boolean {
     state.elapsed = RUN_SECONDS
     state.phase = 'timeout'
     emit(state, events, 'timeout', state.player.x, 1.3, state.player.z,
-      `Time's up! ${state.delivered}/${GIFT_GOAL} watch gifts and ${state.goblinsTagged}/${GOBLIN_GOAL} goblin tags.`)
+      `Time's up! ${state.delivered}/${GIFT_GOAL} watch gifts and ${state.goblinsTagged}/${state.goblinGoal} goblin tags.`)
     return true
   }
   return false

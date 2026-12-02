@@ -29,6 +29,108 @@
   cursor: not-allowed;
 }
 
+.arcade-levels {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.arcade-levels legend {
+  margin-bottom: 9px;
+  padding: 0;
+  color: #425d43;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.arcade-level-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.arcade-level-choice {
+  display: flex;
+  min-width: 0;
+  min-height: 60px;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid #dce4d5;
+  border-radius: 12px;
+  background: #fbfcf8;
+  cursor: pointer;
+}
+
+.arcade-level-choice--selected {
+  border-color: #71946a;
+  background: #eaf2e3;
+}
+
+.arcade-level-choice input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: #406f42;
+}
+
+.arcade-level-choice input:focus-visible {
+  outline: 3px solid #bc954a;
+  outline-offset: 3px;
+}
+
+.arcade-level-choice span {
+  min-width: 0;
+}
+
+.arcade-level-choice strong,
+.arcade-level-choice small {
+  display: block;
+}
+
+.arcade-level-choice strong {
+  color: #304e32;
+  font-size: 13px;
+}
+
+.arcade-level-choice small {
+  margin-top: 2px;
+  color: #586b50;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.arcade-levels:disabled .arcade-level-choice {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.arcade-level-note {
+  margin: 8px 0 0;
+  color: #62725a;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@container arcade (max-width: 560px) {
+  .arcade-level-options {
+    gap: 6px;
+  }
+
+  .arcade-level-choice {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 9px;
+  }
+
+  .arcade-level-choice small {
+    font-size: 9px;
+  }
+}
+
 .arcade-header {
   display: flex;
   align-items: center;

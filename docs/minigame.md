@@ -4,12 +4,24 @@
 
 ## Candy combat and city liberation
 
+### Difficulty levels
+
+Choose the level before starting, or pause before changing it. **Easy is the unchanged current game.** Selecting a different level resets only the arcade run and waits for an explicit Start; Restart/R keeps the selected level. No workspace or video/player data changes.
+
+| Level | Goblins to clear | Giant guards | Protesters |
+| --- | ---: | ---: | ---: |
+| Easy | 8 | 3 | 2 |
+| Medium | 16 | 6 | 4 |
+| Hard | 24 | 9 | 6 |
+
+All levels retain 100 car HP, the 120-second clock, eight gift deliveries, 24 starting watches, candy/snowball damage, and the existing controls. The extra goblins have deterministic, safe road spawns; no giant can fire at the initial parked car. Clear every goblin/protester in the selected level to restore Christmas completely. City cheer scales by the actual selected population, not a fixed eight-goblin counter.
+
 - Twin peppermint blasters fire with **Q**, a mouse click on the city, or the touch **Fire candy guns** control. Regular goblins can also be tagged by the car or horn.
 - Three larger goblins guard the city with snowball cannons. Each has five candy-hit HP; they fire aimed snowballs within 30 metres. Buildings block projectiles, and children are protected.
 - The car starts with **100 HP**. A snowball hit removes 15 HP; zero HP immediately ends the run with **Game over**. Pause freezes attacks and projectiles, and restart restores HP and enemy state without touching saved workshop data.
 - Two unarmed goblin protesters carry comic **NO CHRISTMAS / BAH HUMBUG** placards. They can be cleared with **candy bullets or a car bumper hit**; the horn alone is ineffective. Both methods count toward the mission and city restoration. Effects are non-graphic and never target children.
-- Clear all **eight goblins**, including both protesters, and deliver eight watch gifts within the run. The minimum perfect-goal score is 2,000.
-- At the start, the city is gloomy and anti-Christmas: gray-green buildings, cold windows, anti-holiday shop signs, and hidden festive decorations. Every defeated goblin restores one eighth of the city’s cheer. Color, warm lights, festive signs, wreaths, and ornaments return progressively; all eight defeats restore Christmas fully.
+- Clear all goblins and protesters in the selected level, and deliver eight watch gifts within the run. Minimum perfect-goal scores are 2,000 (Easy), 3,200 (Medium), and 4,400 (Hard).
+- At the start, the city is gloomy and anti-Christmas: gray-green buildings, cold windows, anti-holiday shop signs, and hidden festive decorations. Every defeated goblin restores its share of the city’s cheer. Color, warm lights, festive signs, wreaths, and ornaments return progressively; clearing the selected population restores Christmas fully.
 - City cheer comes from actual defeated goblins—not time, watch deliveries, or a scripted visual. Meshes/materials are reused; the ordinary workspace and the video/player stay unchanged.
 
 ## Design contract
@@ -95,3 +107,9 @@ Candy bullets now clear placard protesters as well as regular/giant goblins. Car
 Verification: **518/518 unit tests**, including 134 simulation/combat and 55 engine checks, and **10/10 changed E2E cases across all five projects**. Both candy- and bumper-based protester victory paths, child safety, exact 2,000-point goals, native WebGL palette changes, lint, TypeScript, root, and `/elf-os/` production checks pass. These targeted checks are the latest adjustment’s verification; the complete 1,183-test run above belongs to the preceding combat release.
 
 The deployed update passed all five public browser checks. A real, stationary, out-of-bumper-range candy shot directly cleared the live protester, updated both objectives, and restored more Christmas. The video/player files remain unchanged.
+
+## Difficulty-update checks
+
+The new levels pass **535 unit tests**, including Easy/default equivalence, unique safe higher-level spawns, unchanged combat constants, level-specific victory/protester goals, retained restart settings, and cleanup/subscriptions during level changes. **20 real WebGL level cases pass across all five projects**, including increasing actual mesh counts/triangles, native radio selection and arrow keys, 320px/44px targets, Hard’s restoration ratio, and byte-for-byte workshop preservation. Both root/Pages build paths and the 85-case flow study pass.
+
+The broad browser run passed 567 cases with six expected skips and hit 42 loading/timing failures. A single-worker affected-case recheck passed 41 unchanged. The remaining test had coasted to z=12.08—still in the real nine-metre horn range and outside the 2.7-metre bumper radius, but beyond an arbitrary z=12 parking bound. It now asserts the actual combat ranges, and that case passes in all five projects. All 609 browser cases are covered by these runs/rechecks; the initial monolithic command itself did not pass. No game behavior or renderer requirements were weakened. Traces: `test-results/levels-failed-recheck/` and `test-results/levels-protester-range/`.

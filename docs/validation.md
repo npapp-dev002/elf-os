@@ -17,6 +17,7 @@ The complete local Snowline Chase candy-combat release checks passed on December
 | Isolated workshop-flow study | 85 passed across all five projects, including strict contrast review and storage isolation |
 | Complete `npm run test:all` | 1,183 passed, zero failed, six expected skips; lint, types, root build, and Pages-subpath verification passed |
 | Subsequent protester-candy adjustment | 518 unit tests and 10 changed E2E cases passed across all five projects; candy/car clears, horn immunity, score/cheer, child safety, lint/types, root and Pages builds verified |
+| Difficulty levels | Easy retains 8 goblins; Medium/Hard use 16/24. 535 unit tests, 20 dedicated five-project level cases, 85 flow cases, and root/Pages verifiers pass. All 609 browser cases are covered after affected-case rechecks; the original broad command had 42 failures, not a clean pass. See the minigame notes. |
 | Built-site verification | Passed: six pages with zero axe WCAG 2.1 A/AA violations; real 3D gameplay, lazy loading, workspace isolation, creation, all stage transitions, reload persistence, tasks, search, and local fonts verified |
 | Dependency audit | Zero reported vulnerabilities |
 | Pitch rehearsal and capture | All 13 real UI and animation checkpoints passed |

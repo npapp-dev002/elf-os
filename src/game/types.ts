@@ -3,8 +3,17 @@ export interface Point3 extends Point2 { y: number }
 export interface Obstacle extends Point2 { width: number; depth: number }
 export interface Building extends Obstacle { height: number; color: number; label: string }
 export type GoblinKind = 'regular' | 'big' | 'protester'
+export type GameDifficulty = 'easy' | 'medium' | 'hard'
+export const GAME_DIFFICULTIES: readonly GameDifficulty[] = ['easy', 'medium', 'hard']
+export const DIFFICULTY_SETTINGS: Readonly<Record<GameDifficulty, { label: string; goblinGoal: number }>> = {
+  easy: { label: 'Easy', goblinGoal: 8 },
+  medium: { label: 'Medium', goblinGoal: 16 },
+  hard: { label: 'Hard', goblinGoal: 24 },
+}
 export interface GoblinSpawn extends Point2 { kind?: GoblinKind }
 export interface CityLayout {
+  difficulty?: GameDifficulty
+  goblinGoal?: number
   size: number
   roadWidth: number
   roadLines: number[]
@@ -74,6 +83,7 @@ export interface Simulation {
   score: number
   delivered: number
   goblinsTagged: number
+  goblinGoal: number
   lastMessage: string
   nextGiftId: number
   nextProjectileId: number
@@ -81,6 +91,8 @@ export interface Simulation {
 export type GameEventType = 'gift-thrown' | 'gift-delivered' | 'goblin-tagged' | 'goblin-hit' | 'candy-fired' | 'car-damaged' | 'collision' | 'won' | 'timeout' | 'gameover'
 export interface GameEvent extends Point3 { type: GameEventType; message: string; id?: string }
 export interface GameSnapshot {
+  difficulty: GameDifficulty
+  goblinGoal: number
   phase: GamePhase
   ready: boolean
   error: string | null

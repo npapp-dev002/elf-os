@@ -152,6 +152,12 @@ history through game over and full-HP restart. No combat state or events are inj
 The latest protester-candy adjustment has ten passing changed browser cases across
 all five projects, independently proving candy clears and retained car-bumper clears.
 
+`difficulty.spec.ts` adds 20 passing cases across the five projects: Easy preserves
+the current eight-goblin game, Medium/Hard mount 16/24 real actors, goals/restoration
+scale correctly, restart retains the level, deliberate changes stop/reset the run,
+workshop storage remains identical, and the 320px radio settings support native
+arrow keys with full-document WCAG checks.
+
 `minigame-accessibility.spec.ts` adds **30 passing** full-document WCAG and native keyboard
 tests for the intro, live HUD, pause, reduced motion, and honest WebGL-unavailable
 message. It checks actual canvas instructions and 44px touch targets. Headless

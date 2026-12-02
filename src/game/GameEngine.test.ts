@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Mock } from 'vitest'
 import { SnowlineGame } from './GameEngine'
 import * as simulationModule from './simulation'
-import type { GameSnapshot, ProjectileKind, ProjectileState, Simulation } from './types'
+import type { GameDifficulty, GameSnapshot, ProjectileKind, ProjectileState, Simulation } from './types'
 import {
   BIG_GOBLIN_HP, GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, MAX_CAR_HP,
   PROJECTILE_LIMIT, PROTESTER_GOAL, RUN_SECONDS, SNOWBALL_DAMAGE,
@@ -334,6 +334,59 @@ afterEach(() => {
 })
 
 describe('SnowlineGame external store and mount lifecycle', () => {
+  it.each([['easy', 8], ['medium', 16], ['hard', 24]] as const)('constructs %s without GPU work with the correct %i-actor goal', (difficulty, goal) => {
+    const game = new SnowlineGame(difficulty)
+    games.push(game)
+    expect(game.getSnapshot()).toMatchObject({ difficulty, goblinGoal: goal, carHp: MAX_CAR_HP, phase: 'intro', ready: false })
+    expect(graphics.instances).toHaveLength(0)
+    expect(frames.size).toBe(0)
+  })
+
+  it('changes level by cleaning the old renderer, retaining subscribers, and waiting for explicit Start', () => {
+    const { game, canvas, renderer, container } = mountedGame()
+    const listener = vi.fn()
+    game.subscribe(listener)
+    game.start()
+    game.setControl('accelerate', true)
+    game.setControl('shoot', true)
+    advanceFrames(20)
+    game.setDifficulty('medium')
+    const next = container.querySelector('canvas')!
+    expect(canvas.isConnected).toBe(false)
+    expect(next).not.toBe(canvas)
+    expect(renderer.dispose).toHaveBeenCalledOnce()
+    expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
+    expect(listener).toHaveBeenCalled()
+    expect(game.getSnapshot()).toMatchObject({ difficulty: 'medium', goblinGoal: 16, protestersTagged: 0, protesterGoal: 4, phase: 'intro', ready: true, carHp: MAX_CAR_HP, shotsFired: 0, cityCheer: 0, playerZ: -88 })
+    expect(next.dataset.goblinCount).toBe('16')
+    expect(next.dataset.goblinGoal).toBe('16')
+    expect(next.dataset.difficulty).toBe('medium')
+    expect(frames.size).toBe(0)
+    const scene = graphics.instances.at(-1)!.scene!
+    expect(scene.children.filter((object) => object.name.startsWith('mischievous-goblin-'))).toHaveLength(16)
+    game.start()
+    game.setControl('shoot', true)
+    advanceFrames(20)
+    game.restart()
+    expect(game.getSnapshot()).toMatchObject({ difficulty: 'medium', goblinGoal: 16, phase: 'playing', carHp: MAX_CAR_HP, shotsFired: 0, cityCheer: 0, goblinsTagged: 0 })
+    expect(container.querySelector('canvas')).toBe(next)
+  })
+
+  it('keeps invalid or unchanged level selections as no-ops and can select Hard before mounting', () => {
+    const game = newGame()
+    const initial = game.getSnapshot()
+    game.setDifficulty('easy')
+    game.setDifficulty('unexpected' as GameDifficulty)
+    expect(game.getSnapshot()).toBe(initial)
+    game.setDifficulty('hard')
+    expect(game.getSnapshot()).toMatchObject({ difficulty: 'hard', goblinGoal: 24, protesterGoal: 6, phase: 'intro', ready: false })
+    expect(graphics.instances).toHaveLength(0)
+    const { container } = createContainer()
+    game.attach(container)
+    expect(container.querySelector('canvas')!.dataset.goblinCount).toBe('24')
+    expect(game.getSnapshot().ready).toBe(true)
+  })
+
   it('constructs without window/document/WebGL and returns a stable immutable initial snapshot', () => {
     vi.stubGlobal('document', undefined)
     vi.stubGlobal('window', undefined)
