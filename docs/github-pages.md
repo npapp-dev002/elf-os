@@ -33,7 +33,17 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 
 ## Verified publication
 
-### Latest published release — candy clears protesters too
+### Latest published release — Easy, Medium, and Hard levels
+
+- Source commit: `b6f9bd7f8c52c84e254efc97e593f9b75e3a2a63`.
+- Static `gh-pages` commit: `91fdb66b187c9c31abf8b749bdb2387afceba80e`, appended after `bb5698a`.
+- [Successful Pages deployment](https://github.com/npapp-dev002/elf-os/actions/runs/46883866973).
+- Easy preserves the current eight-goblin game. Medium/Hard have 16/24 actual goblins and matching clear/restoration goals; HP, time, gifts, and controls are unchanged. Changing level deliberately resets only the arcade; restart keeps the selected level.
+- Local verification: 535 unit tests, 20 dedicated five-project level cases, all 609 browser cases after affected-case rechecks, 85 flow-study cases, and root/Pages build checks. The initial broad browser command had loading/timing failures; see the explicit recheck record in `docs/minigame.md`, not a claim that it passed cleanly.
+- Live five-browser verification passed: native level selection, real WebGL with actual 8/16/24 mounted goblins, Hard restoration ratio, retained restart, reset-to-intro, accessibility, and no asset/browser/third-party-request errors. Evidence: `artifacts/public-levels-check.json`.
+- All ten video/player files remain unchanged, with the same pitch subtree `e2a208a7fd21b5488f4f1e3d918ff1df7367dc95`.
+
+### Previous published release — candy clears protesters too
 
 - Source commit: `b22e57c2f53fe311723b1ede84d167e5dd08e3f7`.
 - Static `gh-pages` commit: `bb5698af6f72a6b43a8eb526ff0d363e7723f60d`, appended normally after `e9c1392`.

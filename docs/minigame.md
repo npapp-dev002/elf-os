@@ -1,6 +1,6 @@
 # Snowline Chase — 3D arcade mode
 
-**Play the latest update:** https://npapp-dev002.github.io/elf-os/#minigame . Candy bullets now clear protesters too. Source `b22e57c`, static release `bb5698a`; [Pages deployment succeeded](https://github.com/npapp-dev002/elf-os/actions/runs/46866464408). The latest adjustment passes 518 unit tests, its changed browser cases in all five projects, and both build verifiers. The preceding complete combat release was `d08eb0a` / `e9c1392` with 1,183 passing full-suite tests.
+**Play the latest levels:** https://npapp-dev002.github.io/elf-os/#minigame . Choose Easy (current 8 goblins), Medium (16), or Hard (24). Source `b6f9bd7`, static release `91fdb66`; [Pages deployment succeeded](https://github.com/npapp-dev002/elf-os/actions/runs/46883866973). All three levels passed live verification in five browser contexts. Candy still clears protesters, and the video/player remain untouched. Historical combat releases were `b22e57c` / `bb5698a` and `d08eb0a` / `e9c1392`.
 
 ## Candy combat and city liberation
 
@@ -113,3 +113,5 @@ The deployed update passed all five public browser checks. A real, stationary, o
 The new levels pass **535 unit tests**, including Easy/default equivalence, unique safe higher-level spawns, unchanged combat constants, level-specific victory/protester goals, retained restart settings, and cleanup/subscriptions during level changes. **20 real WebGL level cases pass across all five projects**, including increasing actual mesh counts/triangles, native radio selection and arrow keys, 320px/44px targets, Hard’s restoration ratio, and byte-for-byte workshop preservation. Both root/Pages build paths and the 85-case flow study pass.
 
 The broad browser run passed 567 cases with six expected skips and hit 42 loading/timing failures. A single-worker affected-case recheck passed 41 unchanged. The remaining test had coasted to z=12.08—still in the real nine-metre horn range and outside the 2.7-metre bumper radius, but beyond an arbitrary z=12 parking bound. It now asserts the actual combat ranges, and that case passes in all five projects. All 609 browser cases are covered by these runs/rechecks; the initial monolithic command itself did not pass. No game behavior or renderer requirements were weakened. Traces: `test-results/levels-failed-recheck/` and `test-results/levels-protester-range/`.
+
+The published levels were verified again in Chromium, Firefox, WebKit, mobile Chromium, and mobile WebKit. `artifacts/public-levels-check.json` records actual mounted counts, valid WebGL, native/touch radio selection, Hard’s one-of-24 cheer increase, retained restart setting, deliberate reset, zero axe violations, and no horizontal overflow or browser/asset/external-request errors.
