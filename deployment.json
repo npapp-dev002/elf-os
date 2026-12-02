@@ -1,8 +1,8 @@
 {
   "application": "ElfOS",
-  "sourceCommit": "b22e57c2f53fe311723b1ede84d167e5dd08e3f7",
+  "sourceCommit": "b6f9bd7f8c52c84e254efc97e593f9b75e3a2a63",
   "basePath": "/elf-os/",
-  "builtAt": "2026-12-02T10:56:58.727Z",
+  "builtAt": "2026-12-02T12:41:29.820Z",
   "prototype": true,
   "heroMotion": "single arrival with static reduced-motion alternative",
   "flowStudyIntegrated": false,
@@ -21,6 +21,12 @@
       "bumper"
     ],
     "goblinGoal": 8,
+    "defaultDifficulty": "easy",
+    "difficultyLevels": {
+      "easy": 8,
+      "medium": 16,
+      "hard": 24
+    },
     "cityRestoration": "defeat-driven"
   },
   "preservedPitchTree": "e2a208a7fd21b5488f4f1e3d918ff1df7367dc95"
