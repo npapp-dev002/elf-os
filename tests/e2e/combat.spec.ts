@@ -2,6 +2,7 @@ import { expect, test as base, type Locator, type Page, type TestInfo } from '@p
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createInitialState } from '../../src/data';
 import { STORAGE_KEY } from '../../src/lib/workspace';
+import { ARCADE_STORAGE_KEY } from '../../src/game/profile';
 import { GIFT_GOAL, GOBLIN_GOAL, INITIAL_WATCHES, MAX_CAR_HP, PROTESTER_GOAL, SNOWBALL_DAMAGE } from '../../src/game/types';
 
 const CANVAS_NAME = 'Snowline Chase 3D driving game';
@@ -118,7 +119,7 @@ async function load(page: Page, testInfo: TestInfo): Promise<Locator> {
   const node = canvas(page);
   await expect(node).toBeVisible();
   await expect(node).toHaveAttribute('data-game-phase', 'intro');
-  await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled({ timeout: 45_000 });
   const renderer = await node.evaluate((element) => {
     const canvas = element as HTMLCanvasElement;
     const gl = canvas.getContext('webgl2');
@@ -512,7 +513,9 @@ test('genuine aimed giant snowballs take 100 HP to zero, freeze game over, and r
   await expect(node).toHaveAttribute('data-game-phase', 'playing');
   await fresh(page, node);
   expect(await clearColor(node), 'Restart must really restore the grinchy scene, not only reset metadata').toEqual(initialPalette);
-  expect(await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((key) => [key, localStorage.getItem(key)])))).toEqual(storage);
+  const afterStorage = await page.evaluate((arcadeKey) => Object.fromEntries(Object.keys(localStorage).filter((key) => key !== arcadeKey).sort().map((key) => [key, localStorage.getItem(key)])), ARCADE_STORAGE_KEY);
+  const unchangedStorage = Object.fromEntries(Object.entries(storage).filter(([key]) => key !== ARCADE_STORAGE_KEY));
+  expect(afterStorage, 'Only the dedicated arcade profile may change; every workspace/foreign storage byte must remain intact').toEqual(unchangedStorage);
   expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(raw);
 });
 
@@ -534,12 +537,19 @@ for (const width of [320, 390]) {
     expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
     await page.mouse.down();
-    try { await expect(tags(page)).toHaveAttribute('value', '1', { timeout: 15_000 }); }
+    try { await expect.poll(async () => Number(await tags(page).getAttribute('value')), { timeout: 15_000 }).toBeGreaterThanOrEqual(1); }
     finally { await page.mouse.up(); }
     expect((await facts(node)).shots).toBeGreaterThanOrEqual(2);
     await expect(gifts(page)).toHaveAttribute('value', '0');
     await expect(inventory(page)).toContainText(/\b24\b/);
-    await expect(city(page)).toHaveAttribute('value', String(100 / GOBLIN_GOAL));
+    // Holding fire can clear another enemy before the native release arrives.
+    // Sample both bars atomically: cheer must match the actual selected-level count.
+    await expect.poll(() => game(page).evaluate((root) => {
+      const tagged = root.querySelector<HTMLProgressElement>('progress[aria-label="Goblins harmlessly tagged"]');
+      const restored = root.querySelector<HTMLProgressElement>('progress[aria-label="Christmas city restored"]');
+      if (!tagged || !restored || tagged.max <= 0) return NaN;
+      return restored.value - tagged.value / tagged.max * 100;
+    })).toBeCloseTo(0, 5);
     await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth)).toBeLessThanOrEqual(1);
     await screenshot(page, testInfo, `real-candy-pointer-${width}px`);
     await action(page, 'Pause game').click();

@@ -607,7 +607,7 @@
 
 .arcade-overlay {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   inset: 0;
   display: grid;
   place-items: center;
@@ -1792,4 +1792,118 @@
     height: 520px;
     min-height: 520px;
   }
+}
+
+.arcade-settings { padding: 18px 20px; border-bottom: 1px solid #dce9cf30; background: #183c2d; }
+.arcade-settings-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
+.arcade-settings h2 { margin: 0; color: #fff4d7; font-size: 18px; letter-spacing: -0.4px; }
+.arcade-settings-heading p { max-width: 600px; margin: 6px 0 0; color: #c7d9bd; font-size: 10px; line-height: 1.6; }
+.arcade-settings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.arcade-settings-grid > label { display: flex; min-width: 0; flex-direction: column; gap: 6px; color: #e5eeda; font-size: 11px; line-height: 1.5; }
+.arcade-settings select { width: 100%; min-width: 0; min-height: 44px; padding: 9px; border: 1px solid #d2dfc4; border-radius: 8px; background: #f8fbf0; color: #30462e; font: inherit; font-size: 11px; }
+.arcade-settings select:focus-visible, .arcade-settings input:focus-visible { outline: 3px solid #f1d49a; outline-offset: 3px; }
+.arcade-settings-grid > .arcade-sound-setting { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; }
+.arcade-sound-setting input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: #c5dda2; }
+.arcade-sound-setting small { display: block; color: #c3d6b9; font-size: 9px; line-height: 1.5; }
+.arcade-controller-note { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; color: #d2e0c5; font-size: 10px; line-height: 1.65; }
+.arcade-controller-note svg { flex: 0 0 auto; margin-top: 2px; color: #e3c686; }
+.arcade-setting-warning { color: #ffe0aa; font-size: 11px; line-height: 1.6; }
+.arcade-gamepad-status { display: flex; align-items: center; gap: 4px; margin-top: 2px; color: #d7e3c9; font-size: 8px; line-height: 1.4; }
+
+.arcade-minimap { position: absolute; top: 112px; right: 18px; width: 164px; padding: 9px; border: 1px solid #dce5c84d; border-radius: 12px; background: #102a20ee; box-shadow: 0 4px 18px #09201825; }
+.arcade-minimap-heading { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; color: #f2ebca; font-size: 9px; }
+.arcade-minimap-heading span { color: #c0d2b4; font-size: 8px; }
+.arcade-minimap svg { display: block; width: 100%; height: auto; border-radius: 7px; overflow: hidden; }
+.arcade-district-status { margin: 6px 0 0; color: #c7dbb7; font-size: 8px; line-height: 1.5; }
+.arcade-district-status strong { display: block; color: #f0e4bc; font-size: 9px; font-weight: 600; }
+.arcade-district-status span { display: block; }
+.arcade-minimap-legend { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 7px 0 0; color: #d3dfc5; font-size: 7px; line-height: 1.5; }
+.arcade-minimap-legend span { display: flex; align-items: center; gap: 3px; }
+.radar-key { width: 5px; height: 5px; border-radius: 50%; }
+.radar-key--goblin { background: #a8d784; }
+.radar-key--child { background: #ffe19a; }
+.radar-key--threat { background: #b9e8f4; }
+.arcade-run-message { top: 112px; left: 18px; max-width: calc(100% - 205px); transform: none; text-align: left; }
+.arcade-target-status { position: absolute; top: 155px; left: 18px; display: flex; max-width: calc(100% - 205px); align-items: center; gap: 7px; margin: 0; padding: 8px 11px; border: 1px solid #d2dbb946; border-radius: 9px; background: #143025eb; color: #e5e9cd; font-size: 10px; line-height: 1.5; }
+.arcade-target-status svg { flex: 0 0 auto; color: #e7cb8b; }
+.arcade-target-status strong { display: block; color: #cde4b7; font-size: 9px; font-weight: 500; }
+.arcade-aim-reticle { position: absolute; display: grid; place-items: center; width: 34px; height: 34px; transform: translate(-50%, -50%); color: #ffe5b1; filter: drop-shadow(0 1px 2px #1a251b); }
+.arcade-aim-reticle--aligned { color: #d4f3b6; }
+.arcade-threat-warning { position: absolute; top: 211px; left: 18px; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 205px); margin: 0; padding: 8px 10px; border: 1px solid #f3d0a07a; border-radius: 9px; background: #4b3228eb; color: #ffe2b1; font-size: 10px; line-height: 1.5; }
+.arcade-loading-progress { margin-top: 12px; }
+.arcade-loading-progress p { margin: 0 0 7px; color: #d1dfc3; font-size: 10px; }
+.arcade-loading-progress progress { display: block; width: 100%; height: 5px; accent-color: #e4c283; }
+
+.arcade-game[data-touch-layout="left-handed"] .arcade-touch-controls { grid-template-columns: minmax(94px, 1fr) minmax(144px, 1fr); }
+.arcade-game[data-touch-layout="left-handed"] .arcade-touch-steering { order: 2; }
+.arcade-game[data-touch-layout="left-handed"] .arcade-touch-actions { order: 1; }
+.arcade-game[data-touch-size="large"] .arcade-touch-steering, .arcade-game[data-touch-size="large"] .arcade-touch-actions { grid-template-rows: repeat(2, 64px); }
+.arcade-game[data-touch-size="large"] .arcade-control { min-height: 64px; }
+.arcade-game[data-hud-size="compact"] .arcade-stat { padding: 9px 11px; }
+.arcade-game[data-hud-size="compact"] .arcade-stat dt > svg { display: none; }
+.arcade-game[data-hud-size="compact"] .arcade-stat dd { font-size: 22px; }
+.arcade-game[data-hud-size="compact"] .arcade-objective { padding: 8px; }
+.arcade-game[data-hud-size="compact"] .arcade-minimap { width: 130px; top: 98px; }
+.arcade-game[data-hud-size="compact"] .arcade-minimap-legend { display: none; }
+.arcade-game[data-hud-size="large"] .arcade-stat dd { font-size: 32px; }
+.arcade-game[data-hud-size="large"] .arcade-objective-heading { font-size: 12px; }
+.arcade-game[data-hud-size="large"] .arcade-minimap { top: 124px; }
+
+.arcade-rewards { padding: 22px 23px; border: 1px solid #e1e7d9; border-radius: 18px; background: #fff; color: #2d4832; }
+.arcade-rewards-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.arcade-rewards-heading h2 { margin: 0; font-size: 23px; font-weight: 600; letter-spacing: -0.6px; }
+.arcade-rewards-heading > span { color: #63715b; font-size: 10px; line-height: 1.6; }
+.arcade-best-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.arcade-best-scores > div { padding: 12px 14px; border: 1px solid #e0e7d7; border-radius: 11px; background: #f5f8ee; }
+.arcade-best-scores span { display: block; color: #566c4c; font-size: 10px; }
+.arcade-best-scores strong { display: block; margin-top: 4px; color: #345238; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.arcade-achievements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 15px; }
+.arcade-achievement { display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid #e3e8dd; border-radius: 11px; background: #fafbf8; }
+.arcade-achievement > svg { flex: 0 0 auto; margin-top: 2px; color: #79846c; }
+.arcade-achievement h3 { margin: 0; font-size: 12px; font-weight: 600; }
+.arcade-achievement p { margin: 4px 0 0; color: #63725a; font-size: 10px; line-height: 1.5; }
+.arcade-achievement span { display: block; margin-top: 5px; color: #647259; font-size: 9px; }
+.arcade-achievement--earned { border-color: #a6bd8b; background: #f0f6e7; }
+.arcade-achievement--earned > svg { color: #9c7935; }
+.arcade-cosmetic-shelf { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 16px; }
+.arcade-cosmetic-shelf > span { display: grid; grid-template-columns: 22px auto; gap: 2px 7px; align-items: center; }
+.arcade-cosmetic-shelf i { grid-row: 1 / 3; width: 22px; height: 22px; border: 2px solid #e1e6d8; border-radius: 7px; }
+.arcade-cosmetic-shelf strong { font-size: 10px; font-weight: 600; }
+.arcade-cosmetic-shelf small { color: #65735d; font-size: 8px; }
+.arcade-rewards-note { margin: 14px 0 0; color: #65725d; font-size: 10px; line-height: 1.6; }
+
+@container arcade (max-width: 800px) {
+  .arcade-settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arcade-minimap { top: 168px; }
+  .arcade-run-message { top: 168px; }
+  .arcade-target-status { top: 211px; }
+  .arcade-threat-warning { top: 267px; }
+}
+@container arcade (max-width: 560px) {
+  .arcade-settings { padding: 15px 12px; }
+  .arcade-settings-grid { grid-template-columns: minmax(0, 1fr); }
+  .arcade-settings-heading { flex-direction: column; }
+  .arcade-minimap { top: 151px; right: 11px; width: 112px; padding: 6px; border-radius: 9px; }
+  .arcade-minimap-heading { font-size: 8px; flex-direction: column; align-items: flex-start; gap: 1px; }
+  .arcade-minimap-legend { display: none; }
+  .arcade-district-status { font-size: 7px; }
+  .arcade-district-status strong { font-size: 8px; }
+  .arcade-run-message { top: 151px; left: 11px; max-width: calc(100% - 142px); }
+  .arcade-target-status { top: 207px; left: 11px; max-width: calc(100% - 142px); padding: 7px; font-size: 9px; }
+  .arcade-target-status strong { font-size: 8px; }
+  .arcade-threat-warning { top: 271px; left: 11px; max-width: calc(100% - 142px); padding: 7px; font-size: 9px; }
+  .arcade-game[data-hud-size="compact"] .arcade-stat dd { font-size: 18px; }
+  .arcade-game[data-hud-size="compact"] .arcade-minimap { width: 94px; top: 132px; }
+  .arcade-game[data-hud-size="large"] .arcade-stat dd { font-size: 26px; }
+  .arcade-game[data-hud-size="large"] .arcade-objective-heading { font-size: 9px; }
+  .arcade-game[data-hud-size="large"] .arcade-minimap { top: 184px; width: 120px; }
+  .arcade-game[data-hud-size="large"] .arcade-run-message { top: 184px; }
+  .arcade-game[data-hud-size="large"] .arcade-target-status { top: 237px; }
+  .arcade-game[data-hud-size="large"] .arcade-threat-warning { top: 301px; }
+  .arcade-rewards { padding: 18px 15px; }
+  .arcade-rewards-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .arcade-achievements { grid-template-columns: minmax(0, 1fr); }
+  .arcade-best-scores { gap: 6px; }
+  .arcade-best-scores > div { padding: 10px 8px; }
+  .arcade-best-scores strong { font-size: 21px; }
 }

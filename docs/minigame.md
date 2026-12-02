@@ -36,6 +36,8 @@ An original, browser-based winter-city driving minigame, separate from the North
 
 ## Controls
 
+The five arcade upgrades are documented in [the upgrade contract](arcade-upgrades.md): live radar/targeting, separate local records and unlockable paint, HUD/touch/controller settings, graphics/loading controls, and neighborhood-specific decorations with optional sound. Local verification is complete; the link above still identifies the published levels release until the new publication is verified.
+
 | Action | Keyboard |
 | --- | --- |
 | Accelerate / brake or reverse | W / S or up / down |
@@ -49,20 +51,26 @@ An original, browser-based winter-city driving minigame, separate from the North
 
 Touch controls expose the same actions with large targets. Keyboard input is scoped to the game canvas; Tab and ElfOS search/navigation remain available.
 
+**Game settings** offers Compact/Standard/Large HUD sizes, left-/right-handed touch placement, larger touch targets, Low/Medium/High graphics, unlocked car finishes, and opt-in festive sound. Opening settings pauses; closing requires a manual resume. A standard gamepad uses left stick/triggers to drive, A for candy, B for gifts, X for horn, LB for handbrake, Start for start/pause/resume, and Y for restart.
+
 Open **Minigame** under “A little extra magic,” use `#minigame`, or search for “Snowline” in the command palette. Press **Start run** to begin. Slow down within 16 metres of a waiting child before throwing; the gift follows a real 3D arc and scores 100 only on arrival. A cleared goblin scores 150; its kind determines whether the candy guns, horn, or bumper can clear it. Restart replenishes 24 watches and resets the run, not your workshop.
 
 ## Implementation
 
-- `src/game/world.ts`: deterministic, original 210-metre city layout with 36 buildings, ten protected recipients, and eight roaming goblins.
-- `src/game/models.ts`: procedural meshes for the red roadster/elf and twin candy barrels, giant cannon guards, unarmed placard protesters, candy/snowball projectiles, gold watches, and protected recipients. Street details/windows are instanced. City materials, signs, lights, and decorations are reused across eight restoration stages.
+- `src/game/world.ts`: deterministic, original 210-metre city layout with 36 buildings, ten protected recipients, eight named territories, and 8/16/24 goblins by difficulty.
+- `src/game/models.ts`: procedural meshes for the roadster/elf and twin candy barrels, giant cannon guards, unarmed placard protesters, candy/snowball projectiles, gold watches, and protected recipients. Street details/windows, rooftop lights, and presents are instanced. Cached paint and independent neighborhood palettes/signs/decorations avoid per-frame GPU-resource allocation.
 - `src/game/simulation.ts`: isolated deterministic driving, swept car/projectile collisions, protected child zones, five-hit giants, candy/bumper-cleared protesters, snowball damage, HP/game-over priority, watch trajectories, cooldowns, score, and run phases.
-- `src/game/GameEngine.ts`: a DOM-free store constructor, real WebGL 2 rendering, chase camera, scoped/latching inputs, bounded pixel ratio, manual-resume recovery, and StrictMode-safe resource cleanup.
-- `src/components/Minigame.tsx`: responsive HP/mission/restoration HUD, accessible instructions, keyboard/touch shooting and driving, game-over/restart, fullscreen, and an honest unsupported-WebGL message.
+- `src/game/GameEngine.ts`: a DOM-free store constructor, real WebGL 2 rendering/async shader loading, projected aiming, immutable radar snapshots, chase camera, scoped/latching keyboard/touch/gamepad inputs, quality tiers, manual-resume locks, and StrictMode-safe resource cleanup.
+- `src/game/profile.ts` and `src/hooks/useArcadeProfile.ts`: bounded, validated local records/achievements/cosmetics/preferences in the dedicated `elfos-arcade-profile-v1` key, with effect/event-driven writes and honest storage-failure fallback.
+- `src/game/GameAudio.ts`: default-off, gesture-unlocked procedural celebration chimes with bounded voices and pause/hidden/dispose cleanup.
+- `src/components/Minigame.tsx` and `src/components/ArcadeMinimap.tsx`: responsive HP/mission/neighborhood HUD, actual actor/threat markers, accessible instructions, local rewards/settings, keyboard/touch shooting and driving, game-over/restart, fullscreen, and an honest unsupported-WebGL message.
 - `src/App.tsx`: lazy menu/hash/command-palette integration and overlay pause; no workspace schema change.
 
 ## Isolation, performance, and access
 
 The menu loads the game through a lazy module. Three.js, city meshes, and the renderer are not required to open the ordinary dashboard. Game simulation uses its own in-memory state; it does not change toy batches, tasks, preferences, or the workspace v1 schema.
+
+Arcade records and arcade preferences use their own validated local save, not the workshop key. Corrupt/blocked/quota-limited storage cannot stop play; unsaved changes remain in memory only while the arcade is open. Audio is off by default, never starts on module mount or saved-preference restore, and does not alter the pitch video/player.
 
 The scene is still before a run starts and while paused. Opening a system overlay, hiding the tab, or navigating away pauses/disposes the game. Reduced motion removes optional character effects, sparkles, and gift spinning; player-controlled movement and the calm, fixed-FOV chase camera are essential gameplay and start only after an explicit Start action. No audio autoplays.
 

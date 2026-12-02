@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createCandyProjectile, createCar, createChild, createCity, createGoblin, createSnowballProjectile, createWatch, setCityCheer } from './models'
-import { createCityLayout } from './world'
+import { createCandyProjectile, createCar, createChild, createCity, createGoblin, createSnowballProjectile, createWatch, setCarCosmetic, setCityCheer, setCityRestoration } from './models'
+import type { CarCosmetic, CityLayout } from './types'
+import { createCityLayout, districtForPoint } from './world'
 
 const roots: THREE.Object3D[] = []
 const drawing = {
@@ -18,6 +19,46 @@ function meshes(root: THREE.Object3D): THREE.Mesh[] {
   const result: THREE.Mesh[] = []
   root.traverse((object) => { if (object instanceof THREE.Mesh) result.push(object) })
   return result
+}
+
+function standard(mesh: THREE.Mesh): THREE.MeshStandardMaterial {
+  expect(mesh.material).toBeInstanceOf(THREE.MeshStandardMaterial)
+  return mesh.material as THREE.MeshStandardMaterial
+}
+
+function neighborhood(city: THREE.Group, id: string): THREE.Group {
+  const group = city.children.find(object => object.userData.districtId === id)
+  expect(group).toBeInstanceOf(THREE.Group)
+  return group as THREE.Group
+}
+
+function pairedNeighborhoods(): CityLayout {
+  return {
+    ...createCityLayout(), size: 80, roadLines: [0], children: [], goblins: [],
+    districts: [
+      { id: 'west', name: 'West Workshop', x: -24, z: 18 },
+      { id: 'east', name: 'East Workshop', x: 24, z: 18 },
+    ],
+    buildings: [-24, 24].map(x => ({ x, z: 18, width: 15, depth: 15, height: 8, color: 0xb85c55, label: 'TOY SHOP' })),
+    trees: [{ x: -24, z: 30 }, { x: 24, z: 30 }],
+  }
+}
+
+function resourceIds(root: THREE.Object3D): string[] {
+  return meshes(root).map(mesh => {
+    const surfaces = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    const materials = surfaces.map(surface => {
+      const textures = Object.values(surface).filter((value): value is THREE.Texture => value instanceof THREE.Texture)
+      return `${surface.uuid}:${textures.map(texture => texture.uuid).join(',')}`
+    })
+    return `${mesh.uuid}:${mesh.geometry.uuid}:${materials.join('|')}`
+  })
+}
+
+function surfaceUniforms(surface: THREE.Material): (number | string)[] {
+  if (surface instanceof THREE.MeshStandardMaterial) return [surface.uuid, surface.color.getHex(), surface.emissive.getHex(), surface.emissiveIntensity, surface.metalness, surface.roughness, surface.opacity]
+  if (surface instanceof THREE.MeshBasicMaterial) return [surface.uuid, surface.color.getHex(), surface.opacity]
+  return [surface.uuid, surface.opacity]
 }
 
 beforeEach(() => {
@@ -92,10 +133,14 @@ describe('original procedural arcade models', () => {
     const all = meshes(city)
     const instanced = all.filter((mesh): mesh is THREE.InstancedMesh => mesh instanceof THREE.InstancedMesh)
     expect(instanced.length).toBeGreaterThanOrEqual(10)
-    expect(instanced.some((mesh) => mesh.count > 400)).toBe(true)
+    const windows = instanced.filter(mesh => mesh.name === 'district-windows')
+    expect(windows.reduce((total, mesh) => total + mesh.count, 0)).toBeGreaterThan(400)
     expect(all.filter((mesh) => mesh.name === 'christmas-wreath')).toHaveLength(layout.buildings.length)
-    expect(all.filter((mesh) => mesh.name === 'original-shop-sign')).toHaveLength(12)
-    expect(all.filter((mesh) => mesh.material instanceof THREE.MeshStandardMaterial && mesh.material.color.getHex() === 0xe5efec).length).toBeGreaterThan(layout.buildings.length)
+    expect(all.filter((mesh) => mesh.name === 'original-shop-sign').length).toBeGreaterThanOrEqual(12)
+    const roofs = instanced.filter(mesh => mesh.name === 'snow-roofs')
+    expect(roofs.reduce((total, mesh) => total + mesh.count, 0)).toBe(layout.buildings.length)
+    roofs.forEach(mesh => expect(standard(mesh).color.getHex()).toBe(0xe5efec))
+    expect(new Set(all.filter(mesh => mesh.name === 'original-shop-sign').map(mesh => mesh.userData.districtId))).toEqual(new Set(layout.districts!.map(district => district.id)))
     const textures = all.flatMap((mesh) => {
       const material = mesh.material as THREE.MeshBasicMaterial
       return material.map ? [material.map] : []
@@ -230,14 +275,210 @@ describe('original procedural arcade models', () => {
     const before = ids()
     for (let progress = 0; progress <= 1; progress += 0.05) setCityCheer(city, progress)
     expect(ids()).toEqual(before)
-    expect(meshes(city).filter((mesh) => mesh.name === 'original-shop-sign')).toHaveLength(12)
-    expect(meshes(city).filter((mesh) => mesh.name === 'grinch-shop-sign')).toHaveLength(12)
+    const festive = meshes(city).filter((mesh) => mesh.name === 'original-shop-sign')
+    const anti = meshes(city).filter((mesh) => mesh.name === 'grinch-shop-sign')
+    expect(festive.length).toBeGreaterThanOrEqual(12)
+    expect(anti).toHaveLength(festive.length)
     setCityCheer(city, -100)
     expect(city.userData.cityCheer).toBe(0)
     setCityCheer(city, 100)
     expect(city.userData.cityCheer).toBe(1)
     setCityCheer(city, Number.NaN)
     expect(city.userData.cityCheer).toBe(0)
+  })
+
+  it('assigns buildings, roofs, windows and tree details to the same fixed nearest districts as the world', () => {
+    const layout = createCityLayout()
+    const city = track(createCity(layout))
+    const groups = city.children.filter(object => object.userData.districtId !== undefined)
+    expect(groups).toHaveLength(layout.districts!.length)
+    groups.forEach(group => group.traverse(object => expect(object.userData.districtId).toBe(group.userData.districtId)))
+    const walls = meshes(city).filter(mesh => mesh.name === 'district-building')
+    expect(walls).toHaveLength(layout.buildings.length)
+    walls.forEach(wall => {
+      const building = layout.buildings[wall.userData.buildingIndex as number]
+      expect(wall.userData.districtId).toBe(districtForPoint(layout.districts, building))
+      expect(wall.parent).toBe(neighborhood(city, wall.userData.districtId as string))
+    })
+    const matrix = new THREE.Matrix4()
+    const position = new THREE.Vector3()
+    meshes(city).filter(mesh => mesh.name === 'snow-roofs').forEach(mesh => {
+      const roofs = mesh as THREE.InstancedMesh
+      for (let index = 0; index < roofs.count; index += 1) {
+        roofs.getMatrixAt(index, matrix)
+        position.setFromMatrixPosition(matrix)
+        expect(mesh.userData.districtId).toBe(districtForPoint(layout.districts, { x: position.x, z: position.z }))
+      }
+    })
+    expect(meshes(city).filter(mesh => mesh.name === 'district-windows')).toHaveLength(layout.districts!.length)
+  })
+
+  it('restores only the liberated neighborhood, with independent colors, snow roofs, warm windows and signs', () => {
+    const city = track(createCity(pairedNeighborhoods()))
+    const west = neighborhood(city, 'west')
+    const east = neighborhood(city, 'east')
+    const westWall = meshes(west).find(mesh => mesh.name === 'district-building')!
+    const eastWall = meshes(east).find(mesh => mesh.name === 'district-building')!
+    const westWindow = meshes(west).find(mesh => mesh.name === 'district-windows')!
+    const eastWindow = meshes(east).find(mesh => mesh.name === 'district-windows')!
+    const eastCold = standard(eastWall).color.clone()
+    const westMaterials = new Set(meshes(west).map(mesh => mesh.material))
+    expect(meshes(east).every(mesh => !westMaterials.has(mesh.material))).toBe(true)
+    expect(standard(westWall).color.equals(eastCold)).toBe(true)
+    expect(standard(westWindow).emissiveIntensity).toBe(0)
+    expect(standard(eastWindow).emissiveIntensity).toBe(0)
+
+    const facts = city.userData.districtRestoration as Record<string, number>
+    setCityRestoration(city, 0.5, [{ id: 'west', cheer: 1 }, { id: 'east', cheer: 0 }])
+    expect(city.userData.cityCheer).toBe(0.5)
+    expect(city.userData.districtRestoration).toBe(facts)
+    expect({ ...facts }).toEqual({ west: 1, east: 0 })
+    expect(west.userData.cheer).toBe(1)
+    expect(east.userData.cheer).toBe(0)
+    expect(standard(westWall).color.getHex()).toBe(0xb85c55)
+    expect(standard(eastWall).color.equals(eastCold)).toBe(true)
+    expect(standard(westWindow).emissiveIntensity).toBe(0.65)
+    expect(standard(eastWindow).emissiveIntensity).toBe(0)
+    expect(standard(meshes(west).find(mesh => mesh.name === 'snow-roofs')!).color.getHex()).toBe(0xe5efec)
+    expect(standard(meshes(east).find(mesh => mesh.name === 'snow-roofs')!).color.getHex()).not.toBe(0xe5efec)
+    expect(west.getObjectByName('christmas-wreath')!.visible).toBe(true)
+    expect(east.getObjectByName('christmas-wreath')!.visible).toBe(false)
+    expect(west.getObjectByName('original-shop-sign')!.visible).toBe(true)
+    expect(west.getObjectByName('grinch-shop-sign')!.visible).toBe(false)
+    expect(east.getObjectByName('original-shop-sign')!.visible).toBe(false)
+    expect(east.getObjectByName('grinch-shop-sign')!.visible).toBe(true)
+
+    // Overall cheer must never bleach a still-occupied district, or dim a freed one.
+    setCityRestoration(city, 0.05, [{ id: 'west', cheer: 1 }, { id: 'east', cheer: 0.5 }])
+    expect(standard(westWall).color.getHex()).toBe(0xb85c55)
+    expect(standard(eastWall).color.equals(eastCold.clone().lerp(new THREE.Color(0xb85c55), 0.5))).toBe(true)
+    expect(standard(eastWindow).emissiveIntensity).toBe(0.325)
+    expect(city.userData.cityCheer).toBe(0.05)
+    expect(facts.east).toBe(0.5)
+  })
+
+  it('unlocks instanced red/green/gold roof lights and actual ribboned presents only at full district liberation', () => {
+    const city = track(createCity(pairedNeighborhoods()))
+    const west = neighborhood(city, 'west').getObjectByName('district-rooftop-decorations')!
+    const east = neighborhood(city, 'east').getObjectByName('district-rooftop-decorations')!
+    expect(west.visible).toBe(false)
+    expect(east.visible).toBe(false)
+    expect(meshes(west).every(mesh => !mesh.visible)).toBe(true)
+    setCityRestoration(city, 0.8, [{ id: 'west', cheer: 1 }, { id: 'east', cheer: 0.999 }])
+    expect(west.visible).toBe(true)
+    expect(east.visible).toBe(false)
+    expect(meshes(east).every(mesh => !mesh.visible)).toBe(true)
+    for (const color of ['red', 'green', 'gold']) {
+      const bulbs = west.getObjectByName(`christmas-rooftop-bulbs-${color}`) as THREE.InstancedMesh
+      expect(bulbs).toBeInstanceOf(THREE.InstancedMesh)
+      expect(bulbs.visible).toBe(true)
+      expect(bulbs.count).toBeGreaterThan(0)
+      expect(standard(bulbs).emissiveIntensity).toBe(1.2)
+      expect(bulbs.geometry).toBe((east.getObjectByName(bulbs.name) as THREE.Mesh).geometry)
+    }
+    const presents = meshes(west).filter(mesh => mesh.name === 'christmas-rooftop-presents') as THREE.InstancedMesh[]
+    expect(presents.reduce((total, mesh) => total + mesh.count, 0)).toBe(2)
+    expect(west.getObjectByName('christmas-present-ribbons')).toBeInstanceOf(THREE.InstancedMesh)
+    const lights: THREE.Object3D[] = []
+    city.traverse(object => { if (object instanceof THREE.Light) lights.push(object) })
+    expect(lights).toHaveLength(0)
+    setCityRestoration(city, 1, [{ id: 'west', cheer: 1 }, { id: 'east', cheer: 1 }])
+    expect(east.visible).toBe(true)
+  })
+
+  it('retains uniform compatibility and clamps district facts without inventing unknown neighborhoods', () => {
+    const city = track(createCity(pairedNeighborhoods()))
+    const facts = city.userData.districtRestoration as Record<string, number>
+    setCityRestoration(city, 1, [{ id: 'west', cheer: 1 }, { id: 'east', cheer: 1 }])
+    for (const progress of [0, 0.125, 0.5, 1]) {
+      setCityCheer(city, progress)
+      expect(city.userData.cityCheer).toBe(progress)
+      expect({ ...facts }).toEqual({ west: progress, east: progress })
+      expect(standard(meshes(neighborhood(city, 'west')).find(mesh => mesh.name === 'district-building')!).color.equals(standard(meshes(neighborhood(city, 'east')).find(mesh => mesh.name === 'district-building')!).color)).toBe(true)
+    }
+    setCityRestoration(city, 50, [{ id: 'west', cheer: -5 }, { id: 'east', cheer: 20 }, { id: 'unknown', cheer: 1 }])
+    expect(city.userData.cityCheer).toBe(1)
+    expect({ ...facts }).toEqual({ west: 0, east: 1 })
+    setCityRestoration(city, Number.NaN, [{ id: 'west', cheer: Number.POSITIVE_INFINITY }])
+    expect(city.userData.cityCheer).toBe(0)
+    expect({ ...facts }).toEqual({ west: 0, east: 0 })
+
+    const legacyLayout = pairedNeighborhoods()
+    delete legacyLayout.districts
+    const legacy = track(createCity(legacyLayout))
+    setCityRestoration(legacy, 0.5, [])
+    expect({ ...legacy.userData.districtRestoration }).toEqual({ 'winter-city': 0.5 })
+  })
+
+  it('keeps both district sign variants, cached matrices and every GPU resource reachable across repeated changes', () => {
+    const city = track(createCity(pairedNeighborhoods()))
+    const before = resourceIds(city)
+    const matrices = meshes(city).filter((mesh): mesh is THREE.InstancedMesh => mesh instanceof THREE.InstancedMesh).map(mesh => mesh.instanceMatrix)
+    const canvasCalls = drawing.fillText.mock.calls.length
+    const facts = city.userData.districtRestoration
+    for (let frame = 0; frame < 90; frame += 1) {
+      setCityRestoration(city, frame / 89, [{ id: 'west', cheer: frame % 2 }, { id: 'east', cheer: frame / 89 }])
+      setCityCheer(city, frame / 89)
+    }
+    expect(resourceIds(city)).toEqual(before)
+    expect(meshes(city).filter((mesh): mesh is THREE.InstancedMesh => mesh instanceof THREE.InstancedMesh).map(mesh => mesh.instanceMatrix)).toEqual(matrices)
+    expect(drawing.fillText.mock.calls.length).toBe(canvasCalls)
+    expect(city.userData.districtRestoration).toBe(facts)
+    for (const id of ['west', 'east']) {
+      const group = neighborhood(city, id)
+      const festive = group.getObjectByName('original-shop-sign') as THREE.Mesh
+      const anti = group.getObjectByName('grinch-shop-sign') as THREE.Mesh
+      expect(festive).toBeInstanceOf(THREE.Mesh)
+      expect(anti).toBeInstanceOf(THREE.Mesh)
+      expect(festive.geometry).toBe(anti.geometry)
+      expect((festive.material as THREE.MeshBasicMaterial).map).toBeInstanceOf(THREE.CanvasTexture)
+      expect((anti.material as THREE.MeshBasicMaterial).map).toBeInstanceOf(THREE.CanvasTexture)
+      expect((festive.material as THREE.MeshBasicMaterial).map).not.toBe((anti.material as THREE.MeshBasicMaterial).map)
+    }
+    const westFestive = neighborhood(city, 'west').getObjectByName('original-shop-sign') as THREE.Mesh
+    const eastFestive = neighborhood(city, 'east').getObjectByName('original-shop-sign') as THREE.Mesh
+    expect(westFestive.material).not.toBe(eastFestive.material)
+    expect((westFestive.material as THREE.MeshBasicMaterial).map).toBe((eastFestive.material as THREE.MeshBasicMaterial).map)
+  })
+
+  it('applies five cached body-only cosmetic finishes, with original scarlet as the default', () => {
+    const car = createCar()
+    track(car.group)
+    const paints = car.group.userData.paintMaterials as THREE.MeshStandardMaterial[]
+    expect(paints.map(paint => paint.name)).toEqual(['car-body-paint', 'car-accent-paint'])
+    expect(car.group.userData.cosmetic).toBe('scarlet')
+    expect(paints.every(paint => paint.color.getHex() === 0xe23730)).toBe(true)
+    const allMaterials = new Set(meshes(car.group).flatMap(mesh => Array.isArray(mesh.material) ? mesh.material : [mesh.material]))
+    paints.forEach(paint => expect(allMaterials.has(paint)).toBe(true))
+    const nonPaints = [...allMaterials].filter(surface => !paints.includes(surface as THREE.MeshStandardMaterial))
+    const otherUniforms = () => nonPaints.map(surfaceUniforms)
+    const originalOtherUniforms = otherUniforms()
+    const before = resourceIds(car.group)
+    const elf = car.group.getObjectByName('elf-driver')!
+    const elfColors = meshes(elf).map(mesh => standard(mesh).color.getHex())
+    const protectedModels = [track(createChild(2).group), track(createWatch()), track(createGoblin(1, 'big').group)]
+    const originalProtected = protectedModels.map(resourceIds)
+    const protectedUniforms = () => protectedModels.map(model => meshes(model).flatMap(mesh => (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map(surfaceUniforms)))
+    const originalProtectedUniforms = protectedUniforms()
+    const finishes: readonly CarCosmetic[] = ['scarlet', 'emerald', 'glacier', 'gold', 'aurora']
+    const colors = new Set<number>()
+    for (const finish of finishes) {
+      setCarCosmetic(car.group, finish)
+      expect(car.group.userData.cosmetic).toBe(finish)
+      colors.add(paints[0].color.getHex())
+      expect(resourceIds(car.group)).toEqual(before)
+      expect(otherUniforms()).toEqual(originalOtherUniforms)
+      expect(meshes(elf).map(mesh => standard(mesh).color.getHex())).toEqual(elfColors)
+      expect(protectedModels.map(resourceIds)).toEqual(originalProtected)
+      expect(protectedUniforms()).toEqual(originalProtectedUniforms)
+    }
+    expect(colors.size).toBe(finishes.length)
+    expect(paints[0].color.getHex()).not.toBe(paints[1].color.getHex())
+    setCarCosmetic(car.group, 'scarlet')
+    expect(paints.every(paint => paint.color.getHex() === 0xe23730 && paint.metalness === 0.28 && paint.roughness === 0.3)).toBe(true)
+    expect(car.wheels).toHaveLength(4)
+    expect(car.frontWheels).toHaveLength(2)
+    expect(car.group.getObjectByName('twin-candy-blasters')!.children).toHaveLength(2)
   })
 
   it('does not fetch remote assets or access workshop persistence', () => {

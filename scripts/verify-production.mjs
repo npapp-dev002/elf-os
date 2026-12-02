@@ -120,7 +120,7 @@ try {
   report.checks.push('Global search finds the saved batch and closes with one Escape')
 
   report.minigame = await verifyMinigame(page, url, join(root, basePath === '/' ? 'artifacts/production-minigame.png' : 'artifacts/production-pages-minigame.png'))
-  report.checks.push('Real built WebGL2 game: candy guns, city restoration, snowball HP damage/gameover, full-HP restart, driving, gifts, pause, overlays, cleanup, and unchanged workspace')
+  report.checks.push('Real built WebGL2 game: radar, neighborhood restoration, local rewards/unlocked paint, adjustable HUD/touch, graphics quality, default-off sound, candy combat, HP/gameover, levels, manual resume, cleanup, and unchanged workspace')
 
   expect(fontRequests.some((request) => request.includes('dm-sans'))).toBe(true)
   expect(fontRequests.some((request) => request.includes('manrope'))).toBe(true)

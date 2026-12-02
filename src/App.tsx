@@ -224,7 +224,7 @@ export function App() {
           {page === 'workshop' && <Workshop key={workshopKey} batches={state.batches} onAdvance={progressBatch} onCreate={() => openModal('create')} onInspect={inspect} />}
           {page === 'wishes' && <WishMap onNotify={notify} />}
           {page === 'team' && <ElfTeam onNotify={notify} />}
-          {page === 'minigame' && <Suspense fallback={<section className="page-heading"><h1>Minigame</h1><p role="status">Preparing the 3D winter city…</p></section>}><Minigame overlayOpen={Boolean(modal || commandOpen || selectedBatchId || mobileOpen)} /></Suspense>}
+          {page === 'minigame' && <Suspense fallback={<section className="page-heading"><h1>Snowline Chase</h1><p role="status">Loading the arcade module. Your 3D city will follow…</p><progress aria-label="Arcade module loading" /></section>}><Minigame overlayOpen={Boolean(modal || commandOpen || selectedBatchId || mobileOpen)} /></Suspense>}
           {page === 'settings' && <Settings preferences={state.preferences} saved={saved} onPreferencesChange={(preferences) => setState((current) => ({ ...current, preferences }))} onReset={() => openModal('reset')} />}
           <footer className="page-footer"><span><Heart size={12} strokeWidth={1.7} aria-hidden="true" />Made with a little North Pole magic.</span><span><span className={`save-indicator${saved ? '' : ' save-indicator--warning'}`} />{saved ? 'Demo workspace · Saved on this device' : 'Demo workspace · Changes kept for this session'}</span></footer>
         </main>

@@ -2,6 +2,7 @@ import { expect, test as base, type Locator, type Page, type TestInfo } from '@p
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createInitialState } from '../../src/data';
 import { STORAGE_KEY } from '../../src/lib/workspace';
+import { ARCADE_STORAGE_KEY } from '../../src/game/profile';
 import { GIFT_GOAL, GOBLIN_GOAL } from '../../src/game/types';
 
 const GAME_NAME = 'Snowline Chase';
@@ -148,7 +149,7 @@ async function loadGame(page: Page, testInfo: TestInfo, visit = true): Promise<L
   await expect(canvas).toBeVisible();
   await expect(canvas).toHaveAttribute('tabindex', '0');
   await expect(canvas).toHaveAttribute('data-game-phase', 'intro');
-  await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled({ timeout: 45_000 });
   return canvas;
 }
 
@@ -569,7 +570,9 @@ test('restart and reload create fresh game state while the existing v1 workshop 
   await loadGame(page, testInfo, false);
   await expectFreshHud(page);
   expect(await playerZ(gameCanvas(page))).toBe(INITIAL_Z);
-  expect(await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((key) => [key, localStorage.getItem(key)])))).toEqual(storageBefore);
+  const afterStorage = await page.evaluate((arcadeKey) => Object.fromEntries(Object.keys(localStorage).filter((key) => key !== arcadeKey).sort().map((key) => [key, localStorage.getItem(key)])), ARCADE_STORAGE_KEY);
+  const unchangedStorage = Object.fromEntries(Object.entries(storageBefore).filter(([key]) => key !== ARCADE_STORAGE_KEY));
+  expect(afterStorage, 'Arcade records may use only their own key; all original workspace and foreign storage must remain byte-for-byte intact').toEqual(unchangedStorage);
   await navigate(page, 'Toy workshop');
   await expect(page.getByRole('article', { name: 'Preserved v1 workshop batch, Quality check', exact: true })).toBeVisible();
   await navigate(page, 'Overview');

@@ -170,3 +170,19 @@ npx playwright test tests/e2e/minigame.spec.ts tests/e2e/combat.spec.ts tests/e2
 
 See [the arcade notes](../../docs/minigame.md) for unit-test scope, controls, and
 limitations. Earlier suite results above describe their original verified release.
+
+### Five arcade upgrades
+
+`arcade-upgrades.spec.ts` adds 55 five-project checks for real shader loading/retry,
+radar/targets/threats and district clears, local achievements/records/unlocked paint,
+quality changes without resets, 320px HUD/touch settings and full-document axe,
+storage-failure isolation, standard Gamepad API handling, and native opt-in audio.
+All cases are covered after the affected-case rechecks recorded in
+[`docs/arcade-upgrades.md`](../../docs/arcade-upgrades.md); the initial broad commands
+are not claimed to have passed cleanly.
+
+Only `elfos-arcade-profile-v1` may change during arcade play. Workshop and foreign
+local/session storage remain byte-identical. Native DOM observation records actual
+HP, radar, and incoming-warning events even when braking finishes after game over
+has removed the projectiles. Controller/failure API injection is explicit; positive
+WebGL, simulation, and native audio implementations are never replaced.

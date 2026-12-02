@@ -15,13 +15,14 @@ const actions = (page: Page) => page.getByRole('group', { name: 'Game actions', 
 async function open(page: Page) {
   await page.goto('/#minigame')
   await expect(page.getByRole('heading', { name: 'Snowline Chase', exact: true, level: 1 })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled({ timeout: 45_000 })
   await expect(radio(page, 'Easy')).toBeChecked()
 }
 
 async function expectLevel(page: Page, difficulty: string, goal: number, protesters: number) {
   const node = canvas(page)
   await expect(node).toBeVisible()
+  await expect.poll(async () => Number(await node.getAttribute('data-loading-progress')), { message: 'Real shader preparation must finish before measuring a rebuilt level', timeout: 45_000 }).toBe(1)
   await expect(node).toHaveAttribute('data-difficulty', difficulty)
   await expect(node).toHaveAttribute('data-goblin-goal', String(goal))
   await expect(node, 'Actual mounted 3D goblins, not only a new HUD goal, must increase').toHaveAttribute('data-goblin-count', String(goal))
@@ -119,7 +120,7 @@ test('level changes and repeated renderer rebuilds leave the saved workshop byte
   for (const level of ['Medium', 'Hard', 'Easy', 'Hard', 'Medium']) {
     await radio(page, level).check()
     await expect(canvas(page)).toHaveAttribute('data-difficulty', level.toLowerCase())
-    await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled({ timeout: 45_000 })
     expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(raw)
     expect(await page.evaluate(() => localStorage.getItem('another-app'))).toBe('keep')
   }

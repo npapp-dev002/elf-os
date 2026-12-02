@@ -7,6 +7,7 @@ import type {
   ChildState, CityLayout, ControlInput, GameEvent, GameEventType, GoblinState,
   PlayerState, Point2, Point3, ProjectileKind, ProjectileState, Simulation,
 } from './types'
+import { districtForPoint } from './world'
 
 const MAX_DT = 0.1
 const PHYSICS_DT = 1 / 120
@@ -101,6 +102,7 @@ export function createSimulation(layout: CityLayout): Simulation {
         heading: initialGoblinHeading(layout, goblin.x, goblin.z, index),
         tagged: false,
         kind,
+        districtId: districtForPoint(layout.districts, goblin),
         hp: maxHp,
         maxHp,
         attackCooldown: kind === 'big' ? 0.65 + bigIndex++ * 0.45 : 0,

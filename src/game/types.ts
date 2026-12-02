@@ -4,6 +4,20 @@ export interface Obstacle extends Point2 { width: number; depth: number }
 export interface Building extends Obstacle { height: number; color: number; label: string }
 export type GoblinKind = 'regular' | 'big' | 'protester'
 export type GameDifficulty = 'easy' | 'medium' | 'hard'
+export type GraphicsQuality = 'low' | 'medium' | 'high'
+export type HudSize = 'compact' | 'standard' | 'large'
+export type TouchLayout = 'right-handed' | 'left-handed'
+export type TouchSize = 'standard' | 'large'
+export type CarCosmetic = 'scarlet' | 'emerald' | 'glacier' | 'gold' | 'aurora'
+export interface ArcadePreferences {
+  graphics: GraphicsQuality
+  hudSize: HudSize
+  touchLayout: TouchLayout
+  touchSize: TouchSize
+  sound: boolean
+}
+export interface DistrictLayout extends Point2 { id: string; name: string }
+export interface DistrictProgress extends DistrictLayout { cleared: number; total: number; cheer: number }
 export const GAME_DIFFICULTIES: readonly GameDifficulty[] = ['easy', 'medium', 'hard']
 export const DIFFICULTY_SETTINGS: Readonly<Record<GameDifficulty, { label: string; goblinGoal: number }>> = {
   easy: { label: 'Easy', goblinGoal: 8 },
@@ -14,6 +28,7 @@ export interface GoblinSpawn extends Point2 { kind?: GoblinKind }
 export interface CityLayout {
   difficulty?: GameDifficulty
   goblinGoal?: number
+  districts?: DistrictLayout[]
   size: number
   roadWidth: number
   roadLines: number[]
@@ -39,6 +54,7 @@ export interface GoblinState extends Point2 {
   heading: number
   tagged: boolean
   kind: GoblinKind
+  districtId: string
   hp: number
   maxHp: number
   attackCooldown: number
@@ -90,7 +106,30 @@ export interface Simulation {
 }
 export type GameEventType = 'gift-thrown' | 'gift-delivered' | 'goblin-tagged' | 'goblin-hit' | 'candy-fired' | 'car-damaged' | 'collision' | 'won' | 'timeout' | 'gameover'
 export interface GameEvent extends Point3 { type: GameEventType; message: string; id?: string }
+export interface RadarGoblin extends Point2 { id: string; kind: GoblinKind; hp: number; maxHp: number }
+export interface RadarChild extends Point2 { id: string }
+export interface RadarThreat extends Point2 { id: string; vx: number; vz: number }
+export interface RadarSnapshot {
+  size: number
+  roads: readonly number[]
+  goblins: readonly RadarGoblin[]
+  children: readonly RadarChild[]
+  threats: readonly RadarThreat[]
+  districts: readonly DistrictProgress[]
+}
+export interface AimTarget {
+  id: string
+  kind: GoblinKind
+  hp: number
+  maxHp: number
+  distance: number
+  screenX: number
+  screenY: number
+  aligned: boolean
+}
+export interface IncomingThreat { distance: number; angle: number }
 export interface GameSnapshot {
+  runId: number
   difficulty: GameDifficulty
   goblinGoal: number
   phase: GamePhase
@@ -108,6 +147,18 @@ export interface GameSnapshot {
   shotsFired: number
   score: number
   cityCheer: number
+  quality: GraphicsQuality
+  cosmetic: CarCosmetic
+  soundEnabled: boolean
+  soundAvailable: boolean | null
+  loadingStage: string
+  loadingProgress: number
+  gamepadConnected: boolean
+  radar: RadarSnapshot
+  aim: AimTarget | null
+  incoming: IncomingThreat | null
+  giftTargetId: string | null
+  giftInRange: boolean
   giftTargetDistance: number | null
   playerX: number
   playerZ: number

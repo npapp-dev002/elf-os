@@ -1,5 +1,27 @@
 import { DIFFICULTY_SETTINGS } from './types'
-import type { CityLayout, GameDifficulty, GoblinSpawn } from './types'
+import type { CityLayout, DistrictLayout, GameDifficulty, GoblinSpawn, Point2 } from './types'
+
+const DISTRICTS: readonly DistrictLayout[] = [
+  { id: 'district-0', name: 'Snowline Gate', x: 0, z: -73 },
+  { id: 'district-1', name: 'Cocoa Lane', x: 0, z: -44 },
+  { id: 'district-2', name: 'Toy Quarter', x: 36, z: -20 },
+  { id: 'district-3', name: 'Jingle Square', x: 0, z: 17 },
+  { id: 'district-4', name: 'Pine Plaza', x: -15, z: 36 },
+  { id: 'district-5', name: 'Lantern Row', x: 72, z: 12 },
+  { id: 'district-6', name: 'Glacier Gate', x: -72, z: -22 },
+  { id: 'district-7', name: 'Gift Harbor', x: 36, z: 68 },
+]
+
+/** Spawn territories remain fixed even while a regular goblin roams away. */
+export function districtForPoint(districts: readonly DistrictLayout[] | undefined, point: Point2): string {
+  let nearest = 'winter-city'
+  let distance = Infinity
+  for (const district of districts ?? []) {
+    const next = Math.hypot(point.x - district.x, point.z - district.z)
+    if (next < distance) { nearest = district.id; distance = next }
+  }
+  return nearest
+}
 
 const EXTRA_GOBLINS: readonly GoblinSpawn[] = [
   { x: -36, z: -52, kind: 'big' }, { x: 36, z: 12, kind: 'big' }, { x: -72, z: 44, kind: 'big' },
@@ -25,6 +47,7 @@ export function createCityLayout(difficulty: GameDifficulty = 'easy'): CityLayou
   return {
     difficulty: level,
     goblinGoal,
+    districts: DISTRICTS.map((district) => ({ ...district })),
     size: 210,
     roadWidth: 11,
     roadLines: [-72, -36, 0, 36, 72],
