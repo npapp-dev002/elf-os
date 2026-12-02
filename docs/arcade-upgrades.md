@@ -1,6 +1,6 @@
 # Snowline Chase — arcade upgrade contract
 
-The five requested upgrades are implemented and verified locally; publication is pending. The ordinary workshop and all video/player files are out of scope and remain unchanged. See [the deployment record](github-pages.md) for the verified public release.
+**Live:** https://npapp-dev002.github.io/elf-os/#minigame . All five upgrades are deployed and verified in five public browser contexts. Source `862c00c`, Pages `8cfc2ca`. The ordinary workshop and all ten video/player files remain unchanged. See [the deployment record](github-pages.md).
 
 ## Radar and targeting
 

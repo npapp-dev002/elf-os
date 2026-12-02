@@ -1,6 +1,6 @@
 # Snowline Chase — 3D arcade mode
 
-**Play the latest levels:** https://npapp-dev002.github.io/elf-os/#minigame . Choose Easy (current 8 goblins), Medium (16), or Hard (24). Source `b6f9bd7`, static release `91fdb66`; [Pages deployment succeeded](https://github.com/npapp-dev002/elf-os/actions/runs/46883866973). All three levels passed live verification in five browser contexts. Candy still clears protesters, and the video/player remain untouched. Historical combat releases were `b22e57c` / `bb5698a` and `d08eb0a` / `e9c1392`.
+**Play the upgraded arcade:** https://npapp-dev002.github.io/elf-os/#minigame . Radar/targeting, local rewards and paint, HUD/touch/gamepad options, graphics/loading controls, and neighborhood decorations with optional sound are live. Easy/Medium/Hard retain 8/16/24 goblins. Source `862c00c`, static release `8cfc2ca`; GitHub Pages reports that exact release as `built`, and all five public browser checks pass. Workshop data and the video/player remain untouched. The preceding levels release was `b6f9bd7` / `91fdb66`; historical combat releases were `b22e57c` / `bb5698a` and `d08eb0a` / `e9c1392`.
 
 ## Candy combat and city liberation
 
@@ -36,7 +36,7 @@ An original, browser-based winter-city driving minigame, separate from the North
 
 ## Controls
 
-The five arcade upgrades are documented in [the upgrade contract](arcade-upgrades.md): live radar/targeting, separate local records and unlockable paint, HUD/touch/controller settings, graphics/loading controls, and neighborhood-specific decorations with optional sound. Local verification is complete; the link above still identifies the published levels release until the new publication is verified.
+The five deployed arcade upgrades are documented in [the upgrade contract](arcade-upgrades.md), including their verification scope and limitations. Older release-specific verification sections below remain historical records.
 
 | Action | Keyboard |
 | --- | --- |

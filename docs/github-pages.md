@@ -2,7 +2,7 @@
 
 **Live prototype:** https://npapp-dev002.github.io/elf-os/
 
-This deployment publishes the working prototype—not the unrelated brainstorming proposals. Snowline Chase’s candy-combat update was published on December 2, 2026 after the complete 1,183-test verification. The ordinary workspace and video/player remain unchanged.
+This deployment publishes the working prototype—not the unrelated brainstorming proposals. Snowline Chase’s five arcade upgrades were published on December 2, 2026 after local verification and passed public checks in five browser contexts. The ordinary workspace and video/player remain unchanged.
 
 ## Build and verify
 
@@ -33,7 +33,17 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 
 ## Verified publication
 
-### Latest published release — Easy, Medium, and Hard levels
+### Latest published release — five arcade upgrades
+
+- Source commit: `862c00ca1ae04a325c54feeea98ae8b34dfe7a9a`.
+- Static `gh-pages` commit: `8cfc2ca217b210e619c9953a1c371cebb3433c95`, appended normally after `91fdb66`.
+- GitHub Pages API reports `built` for that exact commit, with no error, updated `2026-12-02T16:12:18Z`. Public `deployment.json` identifies the tested source above.
+- Live radar/targeting, separate local scores/achievements/unlocked paint, adjustable HUD/touch and standard gamepad support, Low/Medium/High graphics and genuine shader loading, and eight defeat-driven neighborhoods with lights/decorations and default-off opt-in chimes.
+- Local verification: 656 unit tests, all 664 browser cases covered after affected-case rechecks with six expected desktop skips of mobile-only checks, 85 flow-study tests, root/Pages checks, and a five-browser built upgrade sweep. The original broad commands did not all pass cleanly; see the explicit correction/recheck record in `docs/arcade-upgrades.md`.
+- Public verification passed in Chromium, Firefox, WebKit, mobile Chromium, and mobile WebKit: actual WebGL, native level/gift/candy actions, radar and neighborhood clears, unlocked paint/quality changes without resets, reload persistence, 320px settings, zero axe violations, and no browser/asset/third-party-request errors. Evidence: `artifacts/public-upgrades-check.json`.
+- Every app file was copied from the tested Pages build. Older hashed assets were retained. All ten video/player files and pitch subtree `e2a208a7fd21b5488f4f1e3d918ff1df7367dc95` remain byte-identical; no video/player edits or regeneration were made.
+
+### Previous published release — Easy, Medium, and Hard levels
 
 - Source commit: `b6f9bd7f8c52c84e254efc97e593f9b75e3a2a63`.
 - Static `gh-pages` commit: `91fdb66b187c9c31abf8b749bdb2387afceba80e`, appended after `bb5698a`.
