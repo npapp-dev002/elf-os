@@ -1,8 +1,8 @@
 {
   "application": "ElfOS",
-  "sourceCommit": "d08eb0afe4cee264ecf0221ce28ec356a4f1244f",
+  "sourceCommit": "b22e57c2f53fe311723b1ede84d167e5dd08e3f7",
   "basePath": "/elf-os/",
-  "builtAt": "2026-12-02T10:10:35.851Z",
+  "builtAt": "2026-12-02T10:56:58.727Z",
   "prototype": true,
   "heroMotion": "single arrival with static reduced-motion alternative",
   "flowStudyIntegrated": false,
@@ -15,7 +15,11 @@
     "candyGuns": true,
     "carHp": 100,
     "giantGuards": 3,
-    "bumperOnlyProtesters": 2,
+    "protesterGoblins": 2,
+    "protesterMethods": [
+      "candy",
+      "bumper"
+    ],
     "goblinGoal": 8,
     "cityRestoration": "defeat-driven"
   },
