@@ -1,8 +1,8 @@
 {
   "application": "ElfOS",
-  "sourceCommit": "b6f9bd7f8c52c84e254efc97e593f9b75e3a2a63",
+  "sourceCommit": "862c00ca1ae04a325c54feeea98ae8b34dfe7a9a",
   "basePath": "/elf-os/",
-  "builtAt": "2026-12-02T12:41:29.820Z",
+  "builtAt": "2026-12-02T16:11:15.048Z",
   "prototype": true,
   "heroMotion": "single arrival with static reduced-motion alternative",
   "flowStudyIntegrated": false,
@@ -27,7 +27,38 @@
       "medium": 16,
       "hard": 24
     },
-    "cityRestoration": "defeat-driven"
+    "cityRestoration": "defeat-driven",
+    "neighborhoodRestoration": true,
+    "radar": [
+      "goblins",
+      "waiting children",
+      "snowballs"
+    ],
+    "targeting": "camera-projected, no auto-aim",
+    "neighborhoods": 8,
+    "localProfileKey": "elfos-arcade-profile-v1",
+    "localRewards": [
+      "best scores",
+      "achievements",
+      "unlockable car cosmetics"
+    ],
+    "graphicsQuality": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "loading": "actual shader compilation",
+    "hudSizes": [
+      "compact",
+      "standard",
+      "large"
+    ],
+    "touchLayouts": [
+      "right-handed",
+      "left-handed"
+    ],
+    "gamepad": "standard mapping",
+    "festiveSound": "opt-in, default off"
   },
   "preservedPitchTree": "e2a208a7fd21b5488f4f1e3d918ff1df7367dc95"
 }
