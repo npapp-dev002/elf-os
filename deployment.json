@@ -1,8 +1,8 @@
 {
   "application": "ElfOS",
-  "sourceCommit": "53379d1a0cfb457217c76d4965039d5a4f8c633e",
+  "sourceCommit": "d08eb0afe4cee264ecf0221ce28ec356a4f1244f",
   "basePath": "/elf-os/",
-  "builtAt": "2026-12-01T22:35:13.203Z",
+  "builtAt": "2026-12-02T10:10:35.851Z",
   "prototype": true,
   "heroMotion": "single arrival with static reduced-motion alternative",
   "flowStudyIntegrated": false,
@@ -11,7 +11,13 @@
     "route": "#minigame",
     "renderer": "Three.js r187 / WebGL 2",
     "originalProceduralAssets": true,
-    "isolatedWorkspace": true
+    "isolatedWorkspace": true,
+    "candyGuns": true,
+    "carHp": 100,
+    "giantGuards": 3,
+    "bumperOnlyProtesters": 2,
+    "goblinGoal": 8,
+    "cityRestoration": "defeat-driven"
   },
   "preservedPitchTree": "e2a208a7fd21b5488f4f1e3d918ff1df7367dc95"
 }
