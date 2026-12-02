@@ -32,7 +32,7 @@ npm run preview
 - **Toy workshop:** create a batch, search/filter, switch board/list views, inspect details, and move toys from **Queued → In production → Quality check → Ready to go**.
 - **Wish map:** explore destinations and optimize a simulated Christmas Eve route.
 - **Elf team:** find a maker and send a little cheer.
-- **Minigame:** **Snowline Chase**, a fully 3D city-liberation arcade. Drive an elf’s red Lamborghini-inspired supercar with twin candy guns, fight snowball-firing giants, bumper-tag anti-Christmas goblin protesters, and deliver safe Rolex-style watch gifts. The car has 100 HP; zero means game over. Clear all eight goblins and watch the gloomy city become Christmas again. Keyboard and touch controls; see [controls and technical notes](docs/minigame.md).
+- **Minigame:** **Snowline Chase**, a fully 3D city-liberation arcade. Drive an elf’s red Lamborghini-inspired supercar with twin candy guns, fight snowball-firing giants, clear anti-Christmas goblin protesters with candy or the bumper, and deliver safe Rolex-style watch gifts. The car has 100 HP; zero means game over. Clear all eight goblins and watch the gloomy city become Christmas again. Keyboard and touch controls; see [controls and technical notes](docs/minigame.md).
 - **Settings:** optional gentle snow, opt-in sound, compact navigation, and a confirmed demo reset.
 - **Everywhere:** search with **⌘K / Ctrl+K**, notifications, keyboard-friendly dialogs, and a Cocoa Corner breathing break.
 
@@ -50,7 +50,7 @@ npm run test:e2e
 npm run test:production
 ```
 
-`npm run test:all` runs lint, unit tests, desktop/mobile browser tests across Chromium, Firefox, and WebKit, the isolated flow-study suite, and root/GitHub Pages build verification. The verified full run has **1,183 passing tests and six expected skips** (514 unit, 584 browser, and 85 flow-study tests). For a smaller smoke run, use `npm run test:e2e -- --project=chromium`. See [tests/e2e/README.md](tests/e2e/README.md).
+`npm run test:all` runs lint, unit tests, desktop/mobile browser tests across Chromium, Firefox, and WebKit, the isolated flow-study suite, and root/GitHub Pages build verification. The last complete combat-release run passed **1,183 tests and six expected skips**. The subsequent protester-candy adjustment passes **518 unit tests**, its changed browser cases in all five projects, lint/types, and both build verifiers. For a smaller smoke run, use `npm run test:e2e -- --project=chromium`. See [tests/e2e/README.md](tests/e2e/README.md).
 
 Actual results and any remaining limitations are recorded in [docs/validation.md](docs/validation.md).
 

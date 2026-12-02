@@ -339,8 +339,8 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
                     <progress max={GOBLIN_GOAL} value={Math.min(GOBLIN_GOAL, snapshot.goblinsTagged)} aria-label="Goblins harmlessly tagged" />
                   </div>
                   <div className="arcade-objective arcade-objective--protesters">
-                    <div className="arcade-objective-heading"><Gauge size={15} aria-hidden="true" /><span>Bumper tags</span><span className="arcade-objective-count"><strong>{snapshot.protestersTagged}</strong> / {snapshot.protesterGoal}</span></div>
-                    <progress max={Math.max(1, snapshot.protesterGoal)} value={snapshot.protestersTagged} aria-label="Protesters cleared by car" />
+                    <div className="arcade-objective-heading"><Gauge size={15} aria-hidden="true" /><span>Protesters</span><span className="arcade-objective-count"><strong>{snapshot.protestersTagged}</strong> / {snapshot.protesterGoal}</span></div>
+                    <progress max={Math.max(1, snapshot.protesterGoal)} value={snapshot.protestersTagged} aria-label="Protesters cleared" />
                   </div>
                 </div>
                 <div className="arcade-delivery-hud">
@@ -376,7 +376,7 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
                     : gameOver ? 'Car HP reached zero. Dodge the giants’ snowballs, use your candy guns, and try a fresh run.'
                       : finished ? 'A fresh route. A full clock. More cheer to deliver.'
                       : paused ? 'Your clock is frozen. Head back into the city whenever you’re ready.'
-                        : <>Deliver {GIFT_GOAL} watches. Clear {GOBLIN_GOAL} goblins, including {snapshot.protesterGoal} bumper-only protesters. Keep the car alive for {RUN_SECONDS}s.</>}
+                        : <>Deliver {GIFT_GOAL} watches. Clear {GOBLIN_GOAL} goblins, including {snapshot.protesterGoal} protesters. Keep the car alive for {RUN_SECONDS}s.</>}
                 </p>
                 {finished ? (
                   <div className="arcade-result-score"><Trophy size={22} strokeWidth={1.5} aria-hidden="true" /><div><span>Your run score</span><strong>{numberFormat.format(snapshot.score)}</strong></div></div>
@@ -417,7 +417,7 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
       <div className="arcade-help-grid">
         <section className="arcade-help-card arcade-keyboard-card" aria-labelledby="arcade-controls-title">
           <div className="arcade-card-heading"><Keyboard size={18} strokeWidth={1.7} aria-hidden="true" /><h2 id="arcade-controls-title">Your keys to the city</h2><span>HOW TO PLAY</span></div>
-          <p id="arcade-instructions" className="arcade-sr-only">Drive &amp; steer with WASD or the arrow keys. Space: handbrake. Q or mouse click: fire candy guns. E: Throw Rolex gift to a nearby child. F: horn to tag regular goblins. P: Pause / resume. R: restart run. Big goblins need five candy hits and fire snowballs; car HP starts at 100 and game over occurs at zero. Protesters with placards require a car bumper hit. Defeat all eight goblins to restore Christmas. Tab leaves the game. Command K or Control K opens ElfOS search. Touch driving buttons are also available on smaller screens.</p>
+          <p id="arcade-instructions" className="arcade-sr-only">Drive &amp; steer with WASD or the arrow keys. Space: handbrake. Q or mouse click: fire candy guns. E: Throw Rolex gift to a nearby child. F: horn to tag regular goblins. P: Pause / resume. R: restart run. Big goblins need five candy hits and fire snowballs; car HP starts at 100 and game over occurs at zero. Protesters with placards can be cleared with candy guns or a car bumper hit. Defeat all eight goblins to restore Christmas. Tab leaves the game. Command K or Control K opens ElfOS search. Touch driving buttons are also available on smaller screens.</p>
           <dl className="arcade-key-list">
             <div className="arcade-key-row arcade-key-row--drive"><dt>Drive &amp; steer</dt><dd><span className="arcade-key-combo"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>or</span><kbd><span className="arcade-sr-only">Arrow keys</span><ArrowUp size={12} aria-hidden="true" /><ArrowLeft size={12} aria-hidden="true" /><ArrowDown size={12} aria-hidden="true" /><ArrowRight size={12} aria-hidden="true" /></kbd></span></dd></div>
             <div className="arcade-key-row"><dt>Handbrake</dt><dd><kbd>Space</kbd></dd></div>
@@ -433,7 +433,7 @@ export default function Minigame({ overlayOpen = false }: MinigameProps) {
         <section className="arcade-help-card arcade-mission-card" aria-labelledby="arcade-mission-title">
           <p className="arcade-card-kicker"><Crosshair size={13} aria-hidden="true" /> YOUR MERRY LITTLE MISSION</p>
           <h2 id="arcade-mission-title">Spread cheer.<br /> Clear the streets.</h2>
-          <p>Regular goblins: candy, horn, or bumper. Giants: five candy hits; dodge their snowballs. Placard protesters: car bumper only. Each defeat makes the city more Christmas-like.</p>
+          <p>Regular goblins: candy, horn, or bumper. Giants: five candy hits; dodge their snowballs. Placard protesters: candy guns or car bumper. Each defeat makes the city more Christmas-like.</p>
           <div className="arcade-mission-facts"><span><Timer size={14} aria-hidden="true" /><strong>{RUN_SECONDS}s</strong> to shine</span><span><Watch size={14} aria-hidden="true" /><strong>{GIFT_GOAL}</strong> gifts</span><span><Crosshair size={14} aria-hidden="true" /><strong>{GOBLIN_GOAL}</strong> tags</span></div>
           <p className="arcade-mission-tip"><MapPin size={15} aria-hidden="true" /><span>Snowballs remove 15 car HP. Zero HP means game over. Clear all goblins and both protesters, and press <kbd>E</kbd> near children to deliver safe Rolex-style watch gifts. The children are never combat targets.</span></p>
         </section>

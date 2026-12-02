@@ -982,7 +982,7 @@ describe('SnowlineGame candy combat and Christmas restoration', () => {
     expect(game.getSnapshot()).toMatchObject({ speedKph: 0, shotsFired: 0 })
   })
 
-  it('leaves protesters immune to candy/horn and updates the bumper-only goal and city on contact', () => {
+  it.each(['shoot', 'accelerate'] as const)('clears protesters with %s, leaves horns ineffective, and updates the goal and city', (control) => {
     const { game, state, canvas, renderer } = combatFixture((state) => {
       placeCombatActors(state)
       Object.assign(state.goblins[1], { x: 72, z: 12 })
@@ -993,17 +993,17 @@ describe('SnowlineGame candy combat and Christmas restoration', () => {
     const initialHp = protester.hp
     const model = renderer.scene!.children.find((entry) => entry.position.x === protester.x && entry.position.z === protester.z)!
     game.start()
-    tap(game, canvas, 'shoot', 'keyboard')
     tap(game, canvas, 'horn', 'touch')
     advanceFrames(20)
     expect(protester).toMatchObject({ tagged: false, hp: initialHp })
     expect(game.getSnapshot()).toMatchObject({ protestersTagged: 0, protesterGoal: PROTESTER_GOAL, goblinsTagged: 0, cityCheer: 0 })
-    game.setControl('accelerate', true)
+    if (control === 'shoot') tap(game, canvas, 'shoot', 'keyboard')
+    else game.setControl('accelerate', true)
     for (let index = 0; index < 150 && !protester.tagged; index += 1) advanceFrame()
     game.setControl('accelerate', false)
     expect(protester.tagged).toBe(true)
     expect(model.visible).toBe(false)
-    expect(game.getSnapshot()).toMatchObject({ protestersTagged: 1, protesterGoal: PROTESTER_GOAL, goblinsTagged: 1, cityCheer: 1 / GOBLIN_GOAL })
+    expect(game.getSnapshot()).toMatchObject({ protestersTagged: 1, protesterGoal: PROTESTER_GOAL, goblinsTagged: 1, cityCheer: 1 / GOBLIN_GOAL, score: 150, carHp: MAX_CAR_HP, shotsFired: control === 'shoot' ? 2 : 0 })
     expect(canvas.dataset.cityCheer).toBe(String(1 / GOBLIN_GOAL))
   })
 

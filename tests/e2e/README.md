@@ -145,9 +145,12 @@ manufactured by the tests. Coverage includes lazy menu/deep-link/search entry,
 driving and steering, watch delivery, goblin tags, pause/restart, 320/390px native
 pointer controls, context-loss recovery, workspace isolation, and cleanup.
 
-`combat.spec.ts` checks actual twin-gun inputs, five-hit giants, bumper-only
+`combat.spec.ts` checks actual twin-gun inputs, five-hit giants, candy/bumper-cleared
 protesters, native WebGL palette changes, and the exact seven-hit snowball HP
 history through game over and full-HP restart. No combat state or events are injected.
+
+The latest protester-candy adjustment has ten passing changed browser cases across
+all five projects, independently proving candy clears and retained car-bumper clears.
 
 `minigame-accessibility.spec.ts` adds **30 passing** full-document WCAG and native keyboard
 tests for the intro, live HUD, pause, reduced motion, and honest WebGL-unavailable

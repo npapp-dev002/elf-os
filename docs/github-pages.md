@@ -2,7 +2,7 @@
 
 **Live prototype:** https://npapp-dev002.github.io/elf-os/
 
-This deployment publishes the working prototype—not the unrelated brainstorming proposals. The base Snowline Chase minigame was publicly verified on December 1, 2026. Its candy-combat update passed the complete 1,183-test local verification on December 2 and is being published.
+This deployment publishes the working prototype—not the unrelated brainstorming proposals. Snowline Chase’s candy-combat update was published on December 2, 2026 after the complete 1,183-test verification. The ordinary workspace and video/player remain unchanged.
 
 ## Build and verify
 
@@ -33,7 +33,19 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 
 ## Verified publication
 
-### Latest published release — Snowline Chase base game
+### Latest published release — candy combat and city liberation
+
+- Source commit: `d08eb0afe4cee264ecf0221ce28ec356a4f1244f`.
+- Static `gh-pages` commit: `e9c1392abaef98ea1001674cc1d87ce2614c2fd6`, appended normally after `8dae3ba`.
+- [Successful Pages deployment](https://github.com/npapp-dev002/elf-os/actions/runs/46858763394).
+- Full local run: **1,183 passed, zero failed, six expected skips** (514 unit, 584 browser, 85 flow-study tests). Both root and `/elf-os/` builds passed.
+- Published features: twin candy guns, five-hit giant snowball guards, 100 car HP/zero-HP game over, bumper-only protesters, and defeat-driven restoration from a grinchy city to full Christmas after all eight goblins are cleared.
+- Public hosted checks passed without authentication: all six pages, real candy fire, WebGL sky changes, snowball damage, game over/full-HP restart, ordinary workflow, saved workspace, local assets, and accessibility.
+- The live combat game then passed in **five fresh browser contexts** (Chromium, Firefox, desktop WebKit, mobile Chromium, mobile WebKit), including native mobile gift/candy taps, real HP/game-over, restoration, and zero live-page axe violations or external requests.
+- Every prepared app asset matches the tested build byte-for-byte. All ten `pitch/` files and subtree `e2a208a7fd21b5488f4f1e3d918ff1df7367dc95` are unchanged; no video or player edits/regeneration were made.
+- Evidence: `artifacts/hosted-check.json`, `artifacts/minigame-pages-preparation.json`, and `artifacts/public-minigame-check.json`.
+
+### Previous published release — Snowline Chase base game
 
 - Source commit: `53379d1a0cfb457217c76d4965039d5a4f8c633e`.
 - Static `gh-pages` commit: `8dae3baf499b2332cf7b2ff8a48f3c38a8297ef6`, appended normally to the existing deployment history.
@@ -43,7 +55,7 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 - The existing workspace, hero, and **all ten independent `pitch/` files** were preserved. The pitch subtree remains `e2a208a7fd21b5488f4f1e3d918ff1df7367dc95`; video and player code were not edited or regenerated.
 - Evidence: `artifacts/hosted-check.json`, `artifacts/public-minigame-check.json`, and `artifacts/minigame-pages-preparation.json`. Old hashed assets are retained for cached pages.
 
-The subsequent candy guns, hostile giants, car HP, protesters, and city-restoration work is not included in this base release.
+The subsequent candy guns, hostile giants, car HP, protesters, and city-restoration work is included in the latest release above, not in this historical base build.
 
 ### Previous tested release — sleigh arrival
 

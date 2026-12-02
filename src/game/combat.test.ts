@@ -450,29 +450,67 @@ describe('Five-hit guarded giants and aimed snowball retaliation', () => {
   })
 })
 
-describe('Bumper-only protesters and required mission goals', () => {
-  it('is immune to both a front-facing horn and candy intersections, without phantom tag counts', () => {
+describe('Candy or bumper protesters and required mission goals', () => {
+  it('remains immune to a front-facing horn without phantom tag counts or damage', () => {
     const layout = arena({ goblins: [{ x: 0, z: 8, kind: 'protester' }, { x: 60, z: 60, kind: 'protester' }] })
     const state = playing(layout)
     expect(state.protesterGoal).toBe(PROTESTER_GOAL)
     const hp = state.goblins[0].hp
-    const events = stepSimulation(state, input({ horn: true }), FRAME, layout)
-    for (let hit = 0; hit < 6; hit += 1) {
-      state.projectiles = [projectile('candy', { id: `protester-candy-${hit}` })]
-      events.push(...stepSimulation(state, IDLE, 0.02, layout))
-    }
+    const events = advance(state, layout, 2, input({ horn: true }))
     expect(state.goblins[0].hp).toBe(hp)
     expect(state.goblins[0].tagged).toBe(false)
     expect(state.protestersTagged).toBe(0)
     expect(state.goblinsTagged).toBe(0)
     expect(state.score).toBe(0)
-    expect(events.filter((event) => event.type === 'goblin-tagged')).toEqual([])
-    // The documented goblin-hit event also carries harmless placard-fizzle
-    // feedback; it must not be confused with damage or a successful defeat.
-    const feedback = events.filter((event) => event.type === 'goblin-hit')
-    expect(feedback).toHaveLength(1)
-    expect(feedback[0].id).toBe(state.goblins[0].id)
-    expect(feedback[0].message).toMatch(/fizzles.*placard.*bumper/i)
+    expect(events.filter((event) => event.type === 'goblin-hit' || event.type === 'goblin-tagged')).toEqual([])
+  })
+
+  it('clears a one-HP protester with a natural candy volley, counts both goals once, and never repeats the 150-point reward', () => {
+    const layout = arena({ goblins: [{ x: 0, z: 8, kind: 'protester' }, { x: 60, z: 60, kind: 'protester' }] })
+    const state = playing(layout)
+    expect(state.goblins[0].hp).toBe(1)
+    expect(state.protesterGoal).toBe(PROTESTER_GOAL)
+    const events = stepSimulation(state, input({ shoot: true }), FRAME, layout)
+    events.push(...advance(state, layout, 0.6))
+    expect(state.goblins[0]).toMatchObject({ hp: 0, tagged: true })
+    expect(state.goblins[1]).toMatchObject({ hp: 1, tagged: false })
+    expect(state.protestersTagged).toBe(1)
+    expect(state.goblinsTagged).toBe(1)
+    expect(state.score).toBe(150)
+    expect(state.shotsFired).toBe(2)
+    expect(state.player).toMatchObject({ x: 0, z: 0 })
+    expect(state.watchesLeft).toBe(INITIAL_WATCHES)
+    expect(events.filter((event) => event.type === 'goblin-hit')).toHaveLength(1)
+    const tagged = events.filter((event) => event.type === 'goblin-tagged')
+    expect(tagged).toHaveLength(1)
+    expect(tagged[0].id).toBe(state.goblins[0].id)
+    expect(tagged[0].message).toMatch(/placard.*candy-tagged/i)
+    const later = advance(state, layout, 3, input({ shoot: true, horn: true }))
+    expect(later.filter((event) => event.type === 'goblin-tagged')).toEqual([])
+    expect(state.protestersTagged).toBe(1)
+    expect(state.goblinsTagged).toBe(1)
+    expect(state.score).toBe(150)
+  })
+
+  it('still fizzles protester-bound candy at a protected child while independently delivering the child a watch', () => {
+    const layout = arena({ children: [{ x: 0, z: 6 }], goblins: [{ x: 0, z: 10, kind: 'protester' }, { x: 60, z: 60, kind: 'protester' }] })
+    const state = playing(layout)
+    const events = stepSimulation(state, input({ shoot: true, gift: true }), FRAME, layout)
+    events.push(...advance(state, layout, 1.2))
+    expect(state.goblins[0]).toMatchObject({ hp: 1, tagged: false })
+    expect(state.protestersTagged).toBe(0)
+    expect(state.goblinsTagged).toBe(0)
+    expect(state.shotsFired).toBe(2)
+    expect(state.projectiles).toEqual([])
+    expect(state.delivered).toBe(1)
+    expect(state.watchesLeft).toBe(INITIAL_WATCHES - 1)
+    expect(state.score).toBe(100)
+    expect(state.carHp).toBe(MAX_CAR_HP)
+    expect(state.children[0].received).toBe(true)
+    expect(state.children[0].wave).toBeGreaterThan(0)
+    expectProtected(state.children[0])
+    expect(events.filter((event) => event.type === 'gift-delivered')).toHaveLength(1)
+    expect(events.filter((event) => event.type === 'goblin-hit' || event.type === 'goblin-tagged' || event.type === 'car-damaged')).toEqual([])
   })
 
   it('counts a real bumper contact once in both the protester and total-goblin objectives', () => {
@@ -483,7 +521,9 @@ describe('Bumper-only protesters and required mission goals', () => {
     expect(state.protestersTagged).toBe(1)
     expect(state.goblinsTagged).toBe(1)
     expect(state.score).toBe(150)
-    expect(events.filter((event) => event.type === 'goblin-tagged')).toHaveLength(1)
+    const tagged = events.filter((event) => event.type === 'goblin-tagged')
+    expect(tagged).toHaveLength(1)
+    expect(tagged[0].message).toMatch(/placard.*bumper-tagged/i)
     Object.assign(state.player, { x: state.goblins[0].x, z: state.goblins[0].z, vx: 0, vz: 0 })
     advance(state, layout, 3, input({ horn: true, shoot: true }))
     expect(state.protestersTagged).toBe(1)
@@ -502,7 +542,7 @@ describe('Bumper-only protesters and required mission goals', () => {
     expect(events.filter((event) => event.type === 'won')).toEqual([])
   })
 
-  it('wins the actual eight-actor city only after real gifts, five-hit giants, and both bumper-only protesters, at exactly 2,000 points', () => {
+  it.each(['bumper', 'candy'] as const)('wins the actual eight-actor city after real gifts, five-hit giants, and protesters cleared by %s, at exactly 2,000 points', (method) => {
     const layout = createCityLayout()
     const state = playing(layout)
     // Isolate mission completion from retaliation. Separate tests above exercise
@@ -528,8 +568,15 @@ describe('Bumper-only protesters and required mission goals', () => {
     expect(state.protestersTagged).toBe(0)
     expect(state.phase).toBe('playing')
     for (const goblin of state.goblins.filter((item) => item.kind === 'protester')) {
-      Object.assign(state.player, { x: goblin.x, z: goblin.z, vx: 0, vz: 0 })
-      events.push(...stepSimulation(state, IDLE, FRAME, layout))
+      if (method === 'candy') {
+        Object.assign(state.player, { x: goblin.x, z: goblin.z - 8, yaw: 0, vx: 0, vz: 0 })
+        events.push(...stepSimulation(state, input({ shoot: true }), FRAME, layout))
+        events.push(...advance(state, layout, 0.6))
+      } else {
+        Object.assign(state.player, { x: goblin.x, z: goblin.z, vx: 0, vz: 0 })
+        events.push(...stepSimulation(state, IDLE, FRAME, layout))
+      }
+      expect(goblin.tagged).toBe(true)
     }
     expect(state).toMatchObject({ phase: 'won', delivered: GIFT_GOAL, goblinsTagged: GOBLIN_GOAL, protestersTagged: PROTESTER_GOAL, carHp: MAX_CAR_HP })
     expect(state.score).toBe(GIFT_GOAL * 100 + GOBLIN_GOAL * 150)
@@ -537,6 +584,10 @@ describe('Bumper-only protesters and required mission goals', () => {
     expect(events.filter((event) => event.type === 'won')).toHaveLength(1)
     expect(events.filter((event) => event.type === 'gift-delivered')).toHaveLength(GIFT_GOAL)
     expect(events.filter((event) => event.type === 'goblin-tagged')).toHaveLength(GOBLIN_GOAL)
+    const protesterIds = state.goblins.filter((goblin) => goblin.kind === 'protester').map((goblin) => goblin.id)
+    const protesterEvents = events.filter((event) => event.type === 'goblin-tagged' && protesterIds.includes(event.id ?? ''))
+    expect(protesterEvents).toHaveLength(PROTESTER_GOAL)
+    expect(protesterEvents.every((event) => event.message.includes(`${method}-tagged`))).toBe(true)
     expect(state.children.every((child) => !('hp' in child) && !('health' in child))).toBe(true)
   })
 })

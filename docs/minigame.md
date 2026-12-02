@@ -1,13 +1,13 @@
 # Snowline Chase — 3D arcade mode
 
-**Published base game:** https://npapp-dev002.github.io/elf-os/#minigame . Source `53379d1`, static release `8dae3ba`; real public gameplay passed in five browser contexts. The candy-combat update has passed all local verification and is being published.
+**Play the published combat update:** https://npapp-dev002.github.io/elf-os/#minigame . Source `d08eb0a`, static release `e9c1392`; [Pages deployment succeeded](https://github.com/npapp-dev002/elf-os/actions/runs/46858763394). The complete 1,183-test suite and real public combat/workspace checks passed, including all five browser contexts and native mobile candy/gift taps. The earlier base game was source `53379d1` / static `8dae3ba`.
 
 ## Candy combat and city liberation
 
 - Twin peppermint blasters fire with **Q**, a mouse click on the city, or the touch **Fire candy guns** control. Regular goblins can also be tagged by the car or horn.
 - Three larger goblins guard the city with snowball cannons. Each has five candy-hit HP; they fire aimed snowballs within 30 metres. Buildings block projectiles, and children are protected.
 - The car starts with **100 HP**. A snowball hit removes 15 HP; zero HP immediately ends the run with **Game over**. Pause freezes attacks and projectiles, and restart restores HP and enemy state without touching saved workshop data.
-- Two unarmed goblin protesters carry comic **NO CHRISTMAS / BAH HUMBUG** placards. They can only be cleared with a car bumper hit—not candy or the horn. Effects are non-graphic and never target children.
+- Two unarmed goblin protesters carry comic **NO CHRISTMAS / BAH HUMBUG** placards. They can be cleared with **candy bullets or a car bumper hit**; the horn alone is ineffective. Both methods count toward the mission and city restoration. Effects are non-graphic and never target children.
 - Clear all **eight goblins**, including both protesters, and deliver eight watch gifts within the run. The minimum perfect-goal score is 2,000.
 - At the start, the city is gloomy and anti-Christmas: gray-green buildings, cold windows, anti-holiday shop signs, and hidden festive decorations. Every defeated goblin restores one eighth of the city’s cheer. Color, warm lights, festive signs, wreaths, and ornaments return progressively; all eight defeats restore Christmas fully.
 - City cheer comes from actual defeated goblins—not time, watch deliveries, or a scripted visual. Meshes/materials are reused; the ordinary workspace and the video/player stay unchanged.
@@ -43,7 +43,7 @@ Open **Minigame** under “A little extra magic,” use `#minigame`, or search f
 
 - `src/game/world.ts`: deterministic, original 210-metre city layout with 36 buildings, ten protected recipients, and eight roaming goblins.
 - `src/game/models.ts`: procedural meshes for the red roadster/elf and twin candy barrels, giant cannon guards, unarmed placard protesters, candy/snowball projectiles, gold watches, and protected recipients. Street details/windows are instanced. City materials, signs, lights, and decorations are reused across eight restoration stages.
-- `src/game/simulation.ts`: isolated deterministic driving, swept car/projectile collisions, protected child zones, five-hit giants, bumper-only protesters, snowball damage, HP/game-over priority, watch trajectories, cooldowns, score, and run phases.
+- `src/game/simulation.ts`: isolated deterministic driving, swept car/projectile collisions, protected child zones, five-hit giants, candy/bumper-cleared protesters, snowball damage, HP/game-over priority, watch trajectories, cooldowns, score, and run phases.
 - `src/game/GameEngine.ts`: a DOM-free store constructor, real WebGL 2 rendering, chase camera, scoped/latching inputs, bounded pixel ratio, manual-resume recovery, and StrictMode-safe resource cleanup.
 - `src/components/Minigame.tsx`: responsive HP/mission/restoration HUD, accessible instructions, keyboard/touch shooting and driving, game-over/restart, fullscreen, and an honest unsupported-WebGL message.
 - `src/App.tsx`: lazy menu/hash/command-palette integration and overlay pause; no workspace schema change.
@@ -76,7 +76,7 @@ The December 1, 2026 complete `npm run test:all` run passed **1,050 tests, zero 
 
 The existing pitch video and player are deliberately not edited or regenerated. Their ten published files must remain byte-for-byte unchanged during every app deployment.
 
-## Combat-update verification
+## Original combat-release verification (`d08eb0a`)
 
 - **131 simulation/combat unit tests passed**: twin rounds/cooldowns, swept collisions and wall-blocked muzzles, five-hit guards, bumper-only protesters, child shielding, seven 15-HP hits, zero-HP priority, terminal zero velocity, and exact 2,000-point goal victory.
 - **54 engine, 20 procedural-model, and seven world-layout tests passed**: actual transforms/palettes/decorations, maximum 64 pooled projectiles, event/input scope, HP/restart, full festive victory, resource cleanup, and StrictMode attachment. The engine unit tests mock only the GPU renderer, not models or simulation.
@@ -85,3 +85,11 @@ The existing pitch video and player are deliberately not edited or regenerated. 
 - The complete December 2 `npm run test:all` run passed **1,183 tests, zero failed, and six expected skips** (514 unit, 584 browser, 85 flow-study). The real root and `/elf-os/` builds pass six-page accessibility, candy/cheer, snowball damage/game-over, full-HP restart, workspace isolation, and renderer removal. The tested lazy 3D chunk is roughly 610KB minified / 159KB gzipped; it is not part of the initial workspace download.
 
 Test approaches use the handbrake to park: **S also reverses**, and a sampled HUD can miss its brief zero-speed crossing. This does not change the driving rules. Reduced headless/software-GPU frame rates can lengthen real-time test duration; no assertions or renderer requirements are disabled.
+
+Public verification is recorded in `artifacts/public-minigame-check.json` and `artifacts/hosted-check.json`: real WebGL 2 in all five contexts, **76,030 desktop / 63,930 mobile triangles** in the initial grinchy views, candy fire, snowball damage and zero-HP game over, full-HP restart, progressive sky restoration, unchanged workspace, no horizontal overflow, and zero browser/asset/third-party-request errors. The video/player subtree remains byte-identical.
+
+## Latest adjustment — candy also clears protesters
+
+Candy bullets now clear placard protesters as well as regular/giant goblins. Car bumper hits remain effective; the horn alone remains ineffective. A candy clear awards 150 points once, counts toward both goblin/protester goals, and restores the same city cheer as a bumper clear. The HUD and instructions say **Protesters cleared**, not “by car.”
+
+Verification: **518/518 unit tests**, including 134 simulation/combat and 55 engine checks, and **10/10 changed E2E cases across all five projects**. Both candy- and bumper-based protester victory paths, child safety, exact 2,000-point goals, native WebGL palette changes, lint, TypeScript, root, and `/elf-os/` production checks pass. These targeted checks are the latest adjustment’s verification; the complete 1,183-test run above belongs to the preceding combat release.

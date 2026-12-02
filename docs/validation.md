@@ -16,11 +16,12 @@ The complete local Snowline Chase candy-combat release checks passed on December
 | Arcade accessibility and native keyboard controls | 30 passed across all five projects; full-document axe, game-over focus/restart, and 320px/44px controls |
 | Isolated workshop-flow study | 85 passed across all five projects, including strict contrast review and storage isolation |
 | Complete `npm run test:all` | 1,183 passed, zero failed, six expected skips; lint, types, root build, and Pages-subpath verification passed |
+| Subsequent protester-candy adjustment | 518 unit tests and 10 changed E2E cases passed across all five projects; candy/car clears, horn immunity, score/cheer, child safety, lint/types, root and Pages builds verified |
 | Built-site verification | Passed: six pages with zero axe WCAG 2.1 A/AA violations; real 3D gameplay, lazy loading, workspace isolation, creation, all stage transitions, reload persistence, tasks, search, and local fonts verified |
 | Dependency audit | Zero reported vulnerabilities |
 | Pitch rehearsal and capture | All 13 real UI and animation checkpoints passed |
 | Narrated video | Fresh Andrew export: 160 seconds, H.264/AAC, 39 word-aligned caption cues, full decoding passed, zero recording errors |
-| GitHub Pages | Base game published from `53379d1`; verified candy-combat build ready for publication |
+| GitHub Pages | Candy combat published from `d08eb0a` on static `e9c1392`; successful deployment, unauthenticated six-page verification, and real combat/HP/restoration in all five browser contexts |
 | Public watch page | Playback, captions, transcript, no autoplay, and layout verified in five browser contexts; existing app files unchanged |
 
 ## Browser coverage
@@ -45,7 +46,7 @@ The reliability suite covers blocked storage, corrupted/legacy data, quota recov
 - The arcade uses real WebGL 2, original finite meshes, and an outward-facing red car body; fast gift/horn taps are latched and steering matches the +Z chase camera.
 - The game canvas describes its actual keyboard controls, not only a help-section heading; touch controls also work through native keyboard activation.
 - Pause, app overlays, graphics interruptions, and navigation stop input/rendering appropriately; restart never resets workshop data.
-- Giant guards require five candy hits; protesters ignore candy/horns and require bumper contact. Seven actual snowball hits take car HP from 100 to zero, stopping the car and ending the run.
+- Giant guards require five candy hits; protesters can be cleared with candy or bumper contact, but not the horn alone. Seven actual snowball hits take car HP from 100 to zero, stopping the car and ending the run.
 - Defeating goblins changes real WebGL sky/fog and reusable city materials/decorations. Watch gifts and time do not fake restoration; all eight defeats restore Christmas fully.
 
 ## Artifacts and remaining handoff

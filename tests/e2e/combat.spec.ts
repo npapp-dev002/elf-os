@@ -54,7 +54,7 @@ function action(page: Page, name: 'Pause game' | 'Resume game' | 'Restart run'):
   return game(page).getByRole('group', { name: 'Game actions', exact: true }).getByRole('button', { name, exact: true });
 }
 function health(page: Page): Locator { return game(page).getByRole('progressbar', { name: 'Car health', exact: true }); }
-function protesters(page: Page): Locator { return game(page).getByRole('progressbar', { name: 'Protesters cleared by car', exact: true }); }
+function protesters(page: Page): Locator { return game(page).getByRole('progressbar', { name: 'Protesters cleared', exact: true }); }
 function city(page: Page): Locator { return game(page).getByRole('progressbar', { name: 'Christmas city restored', exact: true }); }
 function tags(page: Page): Locator { return game(page).getByRole('progressbar', { name: 'Goblins harmlessly tagged', exact: true }); }
 function gifts(page: Page): Locator { return game(page).getByRole('progressbar', { name: 'Gold-watch gifts delivered', exact: true }); }
@@ -166,6 +166,28 @@ async function fresh(page: Page, node: Locator): Promise<void> {
 
 async function speed(page: Page): Promise<number> {
   return Number.parseInt(await game(page).getByText('Speed', { exact: true }).locator('..').locator('dd').innerText(), 10);
+}
+
+async function score(page: Page): Promise<number> {
+  const text = await game(page).getByText('Run score', { exact: true }).locator('..').locator('dd').innerText();
+  const result = Number(text.replace(/,/g, '').trim());
+  expect(Number.isFinite(result), 'The real HUD must expose a finite run score').toBe(true);
+  return result;
+}
+
+async function clearStreetFromSpawn(page: Page, node: Locator): Promise<void> {
+  await node.focus();
+  expect((await facts(node)).z).toBe(INITIAL_Z);
+  await page.keyboard.down('q');
+  try {
+    // Candy travels only 60 units from the muzzle. From the stationary spawn it
+    // clears the normal and giant, but cannot reach the protester at z=17.
+    await expect(tags(page)).toHaveAttribute('value', '2', { timeout: 30_000 });
+  } finally { await page.keyboard.up('q'); }
+  expect((await facts(node)).z).toBe(INITIAL_Z);
+  await expect(protesters(page)).toHaveAttribute('value', '0');
+  expect(await score(page)).toBe(300);
+  await expect(health(page)).toHaveAttribute('value', String(MAX_CAR_HP));
 }
 
 async function remaining(page: Page): Promise<number> {
@@ -354,10 +376,11 @@ test('a guarded giant survives the horn and car approach, then real twin-gun can
   await screenshot(page, testInfo, 'real-giant-candy-defeat');
 });
 
-test('a real placard protester ignores candy and an in-range horn, then only the moving car clears it and restores more Christmas', async ({ page }, testInfo) => {
+test('a real protester ignores an in-range horn, then one candy volley clears it once and restores more Christmas', async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   const node = await start(page, testInfo);
-  await parkAt(page, node, 9, true, true);
+  await clearStreetFromSpawn(page, node);
+  await parkAt(page, node, 9, false, true);
   await expect(tags(page)).toHaveAttribute('value', '2');
   await expect(protesters(page)).toHaveAttribute('value', '0');
   const parked = await facts(node);
@@ -370,25 +393,57 @@ test('a real placard protester ignores candy and an in-range horn, then only the
   await page.keyboard.down('f');
   try { await expect.poll(() => remaining(page), { intervals: [50, 100], timeout: 15_000 }).toBeLessThanOrEqual(time - 2); }
   finally { await page.keyboard.up('f'); }
-  await page.keyboard.down('q');
-  try { await expect.poll(async () => (await facts(node)).shots, { intervals: [50, 100], timeout: 15_000 }).toBeGreaterThanOrEqual(beforeShots + 8); }
-  finally { await page.keyboard.up('q'); }
-  await expect(protesters(page), 'Repeated real candy and horn inputs must not clear a placard protester').toHaveAttribute('value', '0');
+  await expect(protesters(page), 'A genuine front-facing horn must still not clear a protester').toHaveAttribute('value', '0');
   await expect(tags(page)).toHaveAttribute('value', '2');
+  expect(await score(page)).toBe(300);
   expect((await facts(node)).cheer).toBe(2 / GOBLIN_GOAL);
   expect(await clearColor(node)).toEqual(palette);
 
+  await page.keyboard.press('q');
+  await expect(protesters(page), 'One actual candy volley must defeat the one-HP protester without bumper contact').toHaveAttribute('value', '1', { timeout: 15_000 });
+  await expect(tags(page)).toHaveAttribute('value', '3');
+  await expect(protesters(page)).toHaveAttribute('max', String(PROTESTER_GOAL));
+  const cleared = await facts(node);
+  expect(cleared.shots).toBe(beforeShots + 2);
+  expect(cleared.z, 'Candy clearing must occur outside the 2.7-unit bumper tag radius').toBeLessThan(17 - 2.7);
+  expect(cleared.cheer).toBe(3 / GOBLIN_GOAL);
+  expect(cleared.cheer - parked.cheer).toBe(1 / GOBLIN_GOAL);
+  expect(await score(page)).toBe(450);
+  expect(await clearColor(node)).not.toEqual(palette);
+  await expect(city(page)).toHaveAttribute('value', String(3 * 100 / GOBLIN_GOAL));
+  await expect(gifts(page)).toHaveAttribute('value', '0');
+  await expect(inventory(page)).toContainText(/\b24\b/);
+  await observe(node);
+  await expect(protesters(page)).toHaveAttribute('value', '1');
+  await expect(tags(page)).toHaveAttribute('value', '3');
+  expect(await score(page)).toBe(450);
+  await screenshot(page, testInfo, 'real-candy-protester');
+});
+
+test('a real protester still clears with the moving car, without firing candy during the approach or bumper tag', async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  const node = await start(page, testInfo);
+  await clearStreetFromSpawn(page, node);
+  await parkAt(page, node, 9, false, true);
+  await expect(protesters(page)).toHaveAttribute('value', '0');
+  await expect(tags(page)).toHaveAttribute('value', '2');
+  const parked = await facts(node);
+  expect(parked.z).toBeGreaterThanOrEqual(8);
+  expect(parked.z).toBeLessThanOrEqual(12);
+  const palette = await clearColor(node);
+  await node.focus();
   await page.keyboard.down('w');
   try { await expect(protesters(page)).toHaveAttribute('value', '1', { timeout: 15_000 }); }
   finally { await page.keyboard.up('w'); }
   await handbrakeToRest(page, node);
   await expect(tags(page)).toHaveAttribute('value', '3');
-  await expect(protesters(page)).toHaveAttribute('max', String(PROTESTER_GOAL));
+  expect((await facts(node)).shots).toBe(parked.shots);
   expect((await facts(node)).cheer).toBe(3 / GOBLIN_GOAL);
+  expect(await score(page)).toBe(450);
   expect(await clearColor(node)).not.toEqual(palette);
   await expect(gifts(page)).toHaveAttribute('value', '0');
   await expect(inventory(page)).toContainText(/\b24\b/);
-  await screenshot(page, testInfo, 'real-bumper-only-protester');
+  await screenshot(page, testInfo, 'real-bumper-protester');
 });
 
 test('genuine aimed giant snowballs take 100 HP to zero, freeze game over, and restart restores full health without changing v1 data', async ({ page, context }, testInfo) => {

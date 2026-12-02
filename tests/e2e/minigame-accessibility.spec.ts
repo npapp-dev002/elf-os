@@ -52,7 +52,7 @@ test('intro has full-document WCAG coverage, named goals, and instructions assoc
   await expect(canvas(page)).toHaveAccessibleDescription(/fire candy guns.+car HP starts at 100.+bumper hit/s)
   await expect(page.getByRole('progressbar', { name: 'Car health', exact: true })).toHaveAttribute('value', '100')
   await expect(page.getByRole('progressbar', { name: 'Christmas city restored', exact: true })).toHaveAttribute('value', '0')
-  await expect(page.getByRole('progressbar', { name: 'Protesters cleared by car', exact: true })).toHaveAttribute('max', '2')
+  await expect(page.getByRole('progressbar', { name: 'Protesters cleared', exact: true })).toHaveAttribute('max', '2')
   for (const name of ['Gold-watch gifts delivered', 'Goblins harmlessly tagged']) {
     await expect(page.getByRole('progressbar', { name, exact: true })).toHaveAttribute('value', '0')
   }

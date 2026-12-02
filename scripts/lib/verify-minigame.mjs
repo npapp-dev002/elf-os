@@ -10,7 +10,7 @@ export async function verifyMinigame(page, base, screenshotPath) {
   const goblins = page.getByRole('progressbar', { name: 'Goblins harmlessly tagged', exact: true })
   const health = page.getByRole('progressbar', { name: 'Car health', exact: true })
   const cheer = page.getByRole('progressbar', { name: 'Christmas city restored', exact: true })
-  const protesters = page.getByRole('progressbar', { name: 'Protesters cleared by car', exact: true })
+  const protesters = page.getByRole('progressbar', { name: 'Protesters cleared', exact: true })
   await expect(page.getByRole('button', { name: 'Start run', exact: true })).toBeEnabled()
   await expect(canvas).toHaveAttribute('data-game-phase', 'intro')
   await expect(health).toHaveAttribute('value', '100')
