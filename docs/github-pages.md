@@ -33,7 +33,17 @@ For future releases, rebuild, verify, and commit the generated output on `gh-pag
 
 ## Verified publication
 
-### Latest published release — candy combat and city liberation
+### Latest published release — candy clears protesters too
+
+- Source commit: `b22e57c2f53fe311723b1ede84d167e5dd08e3f7`.
+- Static `gh-pages` commit: `bb5698af6f72a6b43a8eb526ff0d363e7723f60d`, appended normally after `e9c1392`.
+- [Successful Pages deployment](https://github.com/npapp-dev002/elf-os/actions/runs/46866464408).
+- Candy bullets now clear protester goblins as well as car bumper hits. Both methods score once and restore city cheer; horn immunity, giant HP, car HP, and child protection remain intact.
+- Latest-delta verification: **518 unit tests**, ten changed native-WebGL browser cases across all five projects, ESLint/TypeScript, and both six-page root/Pages production checks passed. The complete preceding combat-release suite remains the 1,183-test record below.
+- All published assets match the tested build; the video/player’s ten files and subtree `e2a208a7fd21b5488f4f1e3d918ff1df7367dc95` remain unchanged.
+- Live verification then passed in all five fresh unauthenticated browser contexts. A native Chromium approach and candy shot directly cleared a live placard protester without bumper contact, counted the goal, and increased city restoration. See `protesterCandyVerified: true` in `artifacts/public-minigame-check.json`; no browser/asset/third-party errors were recorded.
+
+### Previous published release — candy combat and city liberation
 
 - Source commit: `d08eb0afe4cee264ecf0221ce28ec356a4f1244f`.
 - Static `gh-pages` commit: `e9c1392abaef98ea1001674cc1d87ce2614c2fd6`, appended normally after `8dae3ba`.

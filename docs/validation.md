@@ -21,7 +21,7 @@ The complete local Snowline Chase candy-combat release checks passed on December
 | Dependency audit | Zero reported vulnerabilities |
 | Pitch rehearsal and capture | All 13 real UI and animation checkpoints passed |
 | Narrated video | Fresh Andrew export: 160 seconds, H.264/AAC, 39 word-aligned caption cues, full decoding passed, zero recording errors |
-| GitHub Pages | Candy combat published from `d08eb0a` on static `e9c1392`; successful deployment, unauthenticated six-page verification, and real combat/HP/restoration in all five browser contexts |
+| GitHub Pages | Latest protester-candy change published from `b22e57c` on static `bb5698a`; successful deployment, all five public browser checks, and direct live candy/protester verification |
 | Public watch page | Playback, captions, transcript, no autoplay, and layout verified in five browser contexts; existing app files unchanged |
 
 ## Browser coverage

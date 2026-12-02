@@ -1,6 +1,6 @@
 # Snowline Chase — 3D arcade mode
 
-**Play the published combat update:** https://npapp-dev002.github.io/elf-os/#minigame . Source `d08eb0a`, static release `e9c1392`; [Pages deployment succeeded](https://github.com/npapp-dev002/elf-os/actions/runs/46858763394). The complete 1,183-test suite and real public combat/workspace checks passed, including all five browser contexts and native mobile candy/gift taps. The earlier base game was source `53379d1` / static `8dae3ba`.
+**Play the latest update:** https://npapp-dev002.github.io/elf-os/#minigame . Candy bullets now clear protesters too. Source `b22e57c`, static release `bb5698a`; [Pages deployment succeeded](https://github.com/npapp-dev002/elf-os/actions/runs/46866464408). The latest adjustment passes 518 unit tests, its changed browser cases in all five projects, and both build verifiers. The preceding complete combat release was `d08eb0a` / `e9c1392` with 1,183 passing full-suite tests.
 
 ## Candy combat and city liberation
 
@@ -93,3 +93,5 @@ Public verification is recorded in `artifacts/public-minigame-check.json` and `a
 Candy bullets now clear placard protesters as well as regular/giant goblins. Car bumper hits remain effective; the horn alone remains ineffective. A candy clear awards 150 points once, counts toward both goblin/protester goals, and restores the same city cheer as a bumper clear. The HUD and instructions say **Protesters cleared**, not “by car.”
 
 Verification: **518/518 unit tests**, including 134 simulation/combat and 55 engine checks, and **10/10 changed E2E cases across all five projects**. Both candy- and bumper-based protester victory paths, child safety, exact 2,000-point goals, native WebGL palette changes, lint, TypeScript, root, and `/elf-os/` production checks pass. These targeted checks are the latest adjustment’s verification; the complete 1,183-test run above belongs to the preceding combat release.
+
+The deployed update passed all five public browser checks. A real, stationary, out-of-bumper-range candy shot directly cleared the live protester, updated both objectives, and restored more Christmas. The video/player files remain unchanged.
